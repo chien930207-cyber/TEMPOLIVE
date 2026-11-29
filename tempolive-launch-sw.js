@@ -1,40 +1,167 @@
-/* TEMPOLIVE launch-r2-bilingual: confined to /TEMPOLIVE/; network only, no CacheStorage.
-   Never unregister, read, write or delete sibling-app caches or application data.
-   A browser/OS shortcut bound to another app still needs to be recreated. */
+/* TEMPOLIVE Service Worker (launch-r2-offline):
+   Confined to this app's base directory. Network-first with CacheStorage fallback
+   so solo metronome, setlists, and rhythm practice open offline as a PWA.
+   Never reads, writes, or deletes sibling-app caches. */
 'use strict';
-const ROOT = '/TEMPOLIVE/';
-const OWN_BASE = new URL(ROOT,self.location.origin);
+
+const OWN_BASE = new URL('./', self.location.href);
+const ROOT = OWN_BASE.pathname;
 const EXPECTED_SCOPE = OWN_BASE.href;
-const ENTRY_PATHS = new Set([ROOT,ROOT+'index.html',ROOT+'live.html',ROOT+'tempolive.html',ROOT+'tempolive-interface.html']);
-const CORRECT_SCOPE = self.registration.scope === EXPECTED_SCOPE && new URL(self.location.href).pathname === ROOT+'tempolive-launch-sw.js';
+const CACHE_NAME = 'tempolive-app-v2.5.1-r4';
+
+const ENTRY_PATHS = new Set([
+  ROOT,
+  ROOT + 'index.html',
+  ROOT + 'live.html',
+  ROOT + 'tempolive.html',
+  ROOT + 'tempolive-interface.html'
+]);
+
+const PRECACHE_ASSETS = [
+  'index.html',
+  'rhythm-game.html',
+  'site.webmanifest',
+  'styles/tokens.css',
+  'styles/base.css',
+  'styles/stage.css',
+  'styles/band.css',
+  'styles/dialogs.css',
+  'scripts/launch-safety.js',
+  'scripts/i18n.js',
+  'scripts/core.js',
+  'scripts/room.js',
+  'scripts/ui.js',
+  'scripts/band.js',
+  'scripts/guide-tour.js',
+  'scripts/stage-media.js',
+  'scripts/prompts-tools.js',
+  'scripts/recovery-dialog.js',
+  'app-icon-192.png',
+  'app-icon-512.png',
+  'apple-touch-icon.png',
+  'icon-compare-tempolive.png',
+  'tempolive-cover.png',
+  'tempolive-share-preview.png',
+  'favicon.ico'
+].map(asset => new URL(asset, OWN_BASE).href);
+
+const CORRECT_SCOPE =
+  self.registration.scope === EXPECTED_SCOPE &&
+  new URL(self.location.href).pathname === ROOT + 'tempolive-launch-sw.js';
+
 if (CORRECT_SCOPE) {
-  self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
-  self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
-  self.addEventListener('fetch',event=>{
-    const request=event.request;
-    const url=new URL(request.url);
-    if(request.method!=='GET' || url.origin!==OWN_BASE.origin || !url.pathname.startsWith(ROOT))return;
-    if(request.mode==='navigate' && ENTRY_PATHS.has(url.pathname))event.respondWith(loadEntry(url));
+  self.addEventListener('install', event => {
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.allSettled(
+        PRECACHE_ASSETS.map(url =>
+          fetch(url, { cache: 'no-cache', credentials: 'same-origin' })
+            .then(res => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      );
+      await self.skipWaiting();
+    })());
+  });
+
+  self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter(key => key.startsWith('tempolive-app-') && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      );
+      await self.clients.claim();
+    })());
+  });
+
+  self.addEventListener('fetch', event => {
+    const request = event.request;
+    if (request.method !== 'GET')
+      return;
+    const url = new URL(request.url);
+    if (url.origin !== OWN_BASE.origin || !url.pathname.startsWith(ROOT))
+      return;
+
+    if (request.mode === 'navigate' && ENTRY_PATHS.has(url.pathname)) {
+      event.respondWith(loadEntry(url));
+      return;
+    }
+
+    if (request.mode !== 'navigate') {
+      event.respondWith(networkFirstAsset(request));
+    }
   });
 }
+
+function isTempoliveHtml(source) {
+  return (
+    /<meta\b(?=[^>]*\bname\s*=\s*["']application-name["'])(?=[^>]*\bcontent\s*=\s*["']TEMPOLIVE["'])[^>]*>/i.test(source) &&
+    /<title[^>]*>\s*TEMPOLIVE(?:\s|<)/i.test(source)
+  );
+}
+
 async function loadEntry(from) {
-  const target=new URL('index.html',OWN_BASE);
-  target.search=from.search;
+  const target = new URL('index.html', OWN_BASE);
+  target.search = from.search;
+  const cacheKey = new URL('index.html', OWN_BASE).href;
+
   try {
-    // Never follow an accidental redirect into a different application.
-    const response=await fetch(target.href,{cache:'no-store',redirect:'manual',credentials:'same-origin',headers:{Accept:'text/html'}});
-    if(!response.ok || response.type==='opaqueredirect' || response.redirected)throw new Error('Invalid entry response');
-    if(response.url && new URL(response.url).pathname!==ROOT+'index.html')throw new Error('Wrong entry path');
-    const source=await response.clone().text();
-    const isTempolive=/<meta\b(?=[^>]*\bname\s*=\s*["']application-name["'])(?=[^>]*\bcontent\s*=\s*["']TEMPOLIVE["'])[^>]*>/i.test(source) && /<title[^>]*>\s*TEMPOLIVE(?:\s|<)/i.test(source);
-    if(!isTempolive)throw new Error('Wrong application content');
+    const response = await fetch(target.href, {
+      cache: 'no-store',
+      redirect: 'manual',
+      credentials: 'same-origin',
+      headers: { Accept: 'text/html' }
+    });
+    if (!response.ok || response.type === 'opaqueredirect' || response.redirected)
+      throw new Error('Invalid entry response');
+    if (response.url && new URL(response.url).pathname !== ROOT + 'index.html')
+      throw new Error('Wrong entry path');
+
+    const copy = response.clone();
+    const source = await copy.text();
+    if (!isTempoliveHtml(source))
+      throw new Error('Wrong application content');
+
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(cacheKey, response.clone());
     return response;
-  } catch(error) {
-    // Fail closed instead of displaying another application's HTML. Do not loop.
+  }
+  catch (_) {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(cacheKey);
+    if (cached)
+      return cached;
     return safeError();
   }
 }
+
+async function networkFirstAsset(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request, { credentials: 'same-origin' });
+    if (response && response.ok && response.type === 'basic') {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  }
+  catch (_) {
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached)
+      return cached;
+    return new Response('', { status: 503, statusText: 'Offline' });
+  }
+}
+
 function safeError() {
-  const text='<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEMPOLIVE</title><meta name="application-name" content="TEMPOLIVE"><style>body{font:16px/1.7 system-ui,sans-serif;max-width:32rem;margin:12vh auto;padding:24px;background:#f7f7f5;color:#20211f}h1{font-size:24px}a{display:inline-block;padding:12px 20px;border:1px solid;border-radius:12px;color:inherit}small{display:block;margin-top:20px;opacity:.7}</style></head><body><h1>TEMPOLIVE</h1><p>\u76ee\u524d\u7121\u6cd5\u78ba\u8a8d\u6b63\u78ba\u7684 TEMPOLIVE \u9801\u9762\u3002\u8acb\u78ba\u8a8d\u7db2\u8def\u8207\u7db2\u7ad9\u66f4\u65b0\u5df2\u5b8c\u6210\uff0c\u518d\u8a66\u4e00\u6b21\u3002</p><p>Unable to verify the TEMPOLIVE page. Check your connection and deployment, then retry.</p><a href="/TEMPOLIVE/index.html?launch-retry=1">\u91cd\u65b0\u958b\u555f TEMPOLIVE</a><small>launch-r2-bilingual \u00b7 No app data was deleted.</small></body></html>';
-  return new Response(text,{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Tempolive-Launch':'blocked-or-offline'}});
+  const text = '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEMPOLIVE</title><meta name="application-name" content="TEMPOLIVE"><style>body{font:16px/1.7 system-ui,sans-serif;max-width:32rem;margin:12vh auto;padding:24px;background:#f6f6f4;color:#181816}h1{font-size:24px}a{display:inline-block;padding:12px 20px;border:1px solid;border-radius:12px;color:inherit;text-decoration:none}small{display:block;margin-top:20px;opacity:.7}</style></head><body><h1>TEMPOLIVE</h1><p>目前離線且尚未快取主畫面。請先連上網路開啟一次 TEMPOLIVE，之後即可離線使用單人節拍器與歌單。</p><p>You are offline and the app has not been cached yet. Open TEMPOLIVE once online to enable offline solo practice and setlists.</p><a href="./index.html?launch-retry=1">重新開啟 TEMPOLIVE</a><small>launch-r2-offline · No app data was deleted.</small></body></html>';
+  return new Response(text, {
+    status: 503,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Tempolive-Launch': 'offline-uncached'
+    }
+  });
 }

@@ -1,0 +1,790 @@
+<!DOCTYPE html><html lang="zh-Hant" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>節奏記憶挑戰</title>
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--soft:#f2f2f0;--ink:#20211f;--muted:#6c6d67;--line:#e5e5df;--strong:#232420;--on-strong:#fff;--track:#b0b1a8}
+:root[data-theme=dark]{--bg:#191a18;--surface:#232421;--soft:#2d2e2a;--ink:#f3f3ed;--muted:#b0b1a8;--line:#3b3c36;--strong:#eeeee7;--on-strong:#20211f;--track:#777970}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{font-family:Inter,"Noto Sans TC","Noto Sans CJK TC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--surface);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;position:relative}button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}button:focus-visible{outline:3px solid var(--muted);outline-offset:4px}h1,h2,p{margin:0}.hidden,[hidden]{display:none!important}.muted{color:var(--muted)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-weight:600}.btn:hover{background:var(--soft)}.btn.primary{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}.btn.primary:hover{opacity:.90}.game-top{display:flex;align-items:center;gap:20px;justify-content:space-between;padding:16px 25px;border-bottom:1px solid var(--line);flex-shrink:0;background:var(--surface)}.scoreboard{display:flex;align-items:center;gap:28px;flex:1}.stat{min-width:44px}.stat-label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.stat-value{font-size:20px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}.lives-value{letter-spacing:4px;font-size:19px}.pause-btn{min-height:44px;padding:8px 14px;font-size:14px;white-space:nowrap}.pause-btn svg{height:16px;width:16px;stroke:currentColor;stroke-width:2;fill:none}.game-main{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}.track-region{position:relative;flex:1 1 45%;min-height:100px;border-bottom:1px solid var(--line);background:var(--bg);padding:0}.track-legend{position:absolute;left:22px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}.tap-region{flex:1 1 55%;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;position:relative;background:var(--surface);gap:10px}#game-canvas{width:100%;height:100%;display:block}#player-btn{width:176px;height:176px;border:2px solid var(--line);border-radius:50%;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:none;transition:transform .08s,background .08s,border-color .08s;color:var(--ink);flex-shrink:0}#player-btn:hover{border-color:var(--track)}.tap-title{font-size:27px;font-weight:650;letter-spacing:.04em;pointer-events:none}.tap-key{font-size:13px;color:var(--muted);pointer-events:none}.tap-caption{font-size:12px;color:var(--muted)}#player-btn.glow-blue{border-color:var(--strong);background:var(--strong);color:var(--on-strong);transform:scale(1.025)}#player-btn.glow-blue .tap-key{color:var(--on-strong)}#player-btn.glow-green{border-color:var(--strong);background:var(--soft);transform:scale(.965);box-shadow:0 0 0 5px var(--line)}#player-btn.glow-red{border-color:var(--strong);border-style:dashed;transform:translateX(2px)}#msg-overlay{position:absolute;left:16px;right:16px;top:18px;z-index:5;display:flex;justify-content:center;pointer-events:none}#status-text{display:inline-block;font-size:23px;line-height:1.3;font-weight:650;letter-spacing:.02em;text-align:center;color:var(--ink);padding:8px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);transition:opacity .2s,transform .2s;box-shadow:0 2px 12px #00000005}.scale-0{transform:scale(.96)}.scale-100{transform:scale(1)}.opacity-0{opacity:0}.opacity-100{opacity:1}.game-screen{position:absolute;inset:0;background:var(--surface);z-index:10;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;text-align:center}.screen-inner{max-width:480px;width:100%;margin:auto}.game-mark{width:61px;height:61px;border:1px solid var(--line);border-radius:19px;display:flex;align-items:center;justify-content:center;background:var(--soft);margin:0 auto 19px}.game-mark svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.eyebrow{font-size:12px;font-weight:600;letter-spacing:.10em;color:var(--muted);margin-bottom:7px}#screen-title{font-size:34px;line-height:1.4;font-weight:650;letter-spacing:.01em;color:var(--ink);margin-bottom:10px}.screen-subtitle{font-size:15px;color:var(--muted)}.rules{display:grid;gap:11px;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:17px;padding:17px 18px;margin:22px 0 17px}.rule-line{display:flex;gap:11px;align-items:flex-start;font-size:14px}.step-n{font-size:12px;width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;margin-top:1px;color:var(--muted);background:var(--surface)}.facts{font-size:12px;line-height:1.7;color:var(--muted);margin-top:5px}.highscore-box{font-size:14px;color:var(--muted);margin-bottom:20px}.highscore-box strong{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums;padding-left:8px}#start-btn{min-width:204px;min-height:52px;font-size:16px}.pause-screen{background:var(--surface);z-index:20}.pause-screen h1,.return-screen h1{font-size:31px;line-height:1.4;font-weight:650;margin-bottom:13px}.pause-screen p,.return-screen p{max-width:355px;margin:0 auto 22px;font-size:15px;color:var(--muted);line-height:1.8}.pause-actions{display:grid;gap:10px;width:min(260px,100%);margin:auto}.game-feedback{position:absolute;left:15px;right:15px;top:42%;text-align:center;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--ink);z-index:9;pointer-events:none;transition:opacity .7s ease-out,transform .7s ease-out;text-shadow:0 2px 8px var(--surface)}.return-screen{z-index:30;background:var(--surface)}#resume-host-error{font-size:13px;margin-top:14px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:520px){.game-top{padding:12px 15px;gap:12px}.scoreboard{gap:18px;flex-wrap:wrap}.stat-value{font-size:17px}.stat-label{font-size:11px}.lives-value{font-size:15px;letter-spacing:3px}.stat{min-width:38px}.high-stat{display:none}.pause-btn{padding:7px 12px}.game-screen{padding:23px 20px}#screen-title{font-size:28px}.game-mark{width:52px;height:52px;border-radius:16px;margin-bottom:15px}.screen-subtitle{font-size:14px}.rules{margin-top:18px;padding:15px 14px;gap:9px}.rule-line{font-size:13px}.facts{font-size:12px}.highscore-box{margin-bottom:16px}#status-text{font-size:20px}.tap-region{min-height:165px;padding:16px;gap:7px}#player-btn{width:154px;height:154px}.tap-title{font-size:25px}.track-region{min-height:115px}.tap-caption{font-size:11px}.track-legend{left:16px;font-size:11px}.game-feedback{font-size:27px}}
+@media(max-height:570px){.game-screen{padding-top:20px;padding-bottom:20px}.game-mark{display:none}.rules{margin:14px 0;padding:12px 15px;gap:7px}.game-top{padding-top:9px;padding-bottom:9px}.highscore-box{margin-bottom:14px}#screen-title{font-size:27px}#player-btn{width:126px;height:126px}.tap-region{min-height:146px;padding:10px}.track-region{min-height:90px}.tap-title{font-size:22px}.tap-caption{display:none}#msg-overlay{top:11px}#status-text{font-size:18px;padding:6px 12px}}
+@media(max-height:400px){.game-main{flex-direction:row}.track-region{width:55%;height:100%;border-bottom:0;border-right:1px solid var(--line)}.tap-region{width:45%;height:100%;min-height:0}.game-top{padding:6px 15px}.stat-value{font-size:15px}.stat-label{font-size:10px}.game-screen{justify-content:flex-start}.screen-inner{margin:0 auto}.screen-subtitle{font-size:13px}.rules{margin:12px 0}.rule-line{font-size:12px}.facts{font-size:11px}.highscore-box{display:none}#start-btn{min-height:44px}#screen-title{font-size:23px}.eyebrow{margin-bottom:3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#player-btn.glow-blue,#player-btn.glow-green,#player-btn.glow-red{transform:none}}
+/* v1.8: secondary action only on the return overlay. */
+.return-screen .return-actions{margin:0 auto;max-width:280px;width:100%}
+.return-screen .restart-note{font-size:12px;line-height:1.7;margin:14px auto 0;max-width:320px}
+.return-screen .btn:disabled{opacity:.5;cursor:wait}
+</style><style>html[lang=en] .game-top{gap:12px}html[lang=en] .scoreboard{gap:16px}html[lang=en] #status-text{font-size:clamp(16px,3.7vw,23px);max-width:100%;overflow-wrap:anywhere}html[lang=en] #screen-title{font-size:clamp(24px,5vw,32px)}html[lang=en] .game-feedback{font-size:clamp(20px,5vw,30px)}@media(max-width:520px){html[lang=en] .stat-label{font-size:11px}html[lang=en] .screen-subtitle{font-size:13px}html[lang=en] .rule-line{font-size:12px;line-height:1.5}html[lang=en] .rules{gap:8px;margin:14px 0}html[lang=en] .facts{font-size:11px}html[lang=en] .game-screen{padding:18px 17px}html[lang=en] .pause-btn{font-size:12px;padding:7px 10px}}</style><style>html[lang=de] .game-top{gap:12px}html[lang=de] .scoreboard{gap:16px}html[lang=de] #status-text{font-size:clamp(16px,3.7vw,23px);max-width:100%;overflow-wrap:break-word;hyphens:auto}html[lang=de] #screen-title{font-size:clamp(23px,5vw,32px)}html[lang=de] .game-feedback{font-size:clamp(18px,4.5vw,28px)}@media(max-width:520px){html[lang=de] .stat-label{font-size:11px}html[lang=de] .screen-subtitle{font-size:13px}html[lang=de] .rule-line{font-size:13px;line-height:1.5}html[lang=de] .rules{gap:8px;margin:14px 0}html[lang=de] .facts{font-size:12px}html[lang=de] .game-screen{padding:18px 17px}html[lang=de] .pause-btn{font-size:12px;padding:7px 10px}html[lang=de] .tap-caption{font-size:11px;text-align:center}html[lang=de] .scoreboard{gap:10px}html[lang=de] .track-legend{font-size:11px;right:10px}html[lang=de] .return-screen h1{font-size:26px}}</style></head><body>
+<header class="game-top"><div class="scoreboard"><div class="stat"><span class="stat-label">關卡</span><strong class="stat-value" id="level-ui">1/10</strong></div><div class="stat"><span class="stat-label">分數</span><strong class="stat-value" id="score-ui">0</strong></div><div class="stat"><span class="stat-label">剩餘機會</span><strong class="stat-value lives-value" id="lives-ui" aria-label="剩餘 3 次機會">●●●</strong></div><div class="stat high-stat"><span class="stat-label">最高分數</span><strong class="stat-value" id="highscore-ui">0</strong></div></div><button id="pause-btn" class="btn pause-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>暫停</button></header>
+<main class="game-main"><div id="msg-overlay" aria-live="polite"><h1 id="status-text" class="scale-0 opacity-0">準備好了嗎？</h1></div><div class="track-region"><canvas id="game-canvas" aria-label="節奏視覺軌道；示範時顯示音符，輪到你時隱藏音符"></canvas><div class="track-legend">跟著節拍聽，記住每次敲擊。</div></div><div class="tap-region"><button id="player-btn" type="button" aria-label="敲擊節奏"><span class="tap-title">敲一下</span><span class="tap-key">或按空白鍵</span></button><p class="tap-caption">輪到你時，敲出剛才聽到的節奏。</p></div></main>
+<div id="start-screen" class="game-screen"><div class="screen-inner"><div class="game-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 21v-7m7 12V6m7 20V11m7 10V6"/><circle cx="26" cy="24" r="2"/></svg></div><p class="eyebrow">聽與記憶</p><h1 id="screen-title">節奏記憶挑戰</h1><p class="screen-subtitle">聽一段節奏，接著換你敲出來。</p><div class="rules"><div class="rule-line"><span class="step-n">1</span><span>聽著背景節拍，記住系統示範的節奏。</span></div><div class="rule-line"><span class="step-n">2</span><span>音符隱藏後，點「敲一下」或按空白鍵，重現相同節奏。</span></div><div class="rule-line"><span class="step-n">3</span><span>每題限於 4 拍內，準確率達 95% 即可過關。</span></div><p class="facts">10 個漸進關卡 · 3 次失誤機會 · 隨機節奏題目</p></div><p class="highscore-box">最高分數<strong id="start-highscore">0</strong></p><button id="start-btn" class="btn primary" type="button">開始挑戰</button></div></div>
+<div id="pause-screen" class="hidden game-screen pause-screen"><div class="screen-inner"><p class="eyebrow">稍作休息</p><h1>遊戲已暫停</h1><p>為了確保節拍準確，點選繼續後，會重新開始本關的相同題目。</p><div class="pause-actions"><button id="resume-btn" class="btn primary" type="button">繼續本關</button><button id="restart-game-btn" class="btn" type="button">從頭挑戰</button></div></div></div>
+<div id="host-return-screen" class="hidden game-screen return-screen"><div class="screen-inner"><p class="eyebrow">歡迎回來</p><h1>接著剛才的節奏</h1><p>已保留你的關卡與進度。<br>點一下繼續，聲音與計時才會恢復。</p><div class="pause-actions return-actions"><button id="resume-host-btn" class="btn primary" type="button">繼續遊戲</button><button id="restart-host-btn" type="button" class="btn">重新遊玩</button></div><p class="restart-note">重新遊玩會從第 1 關開始，最高分仍會保留。</p><p id="resume-host-error" role="status" hidden></p></div></div>
+<script>'use strict';
+const I18N=(()=>{try{if(parent&&parent.TempoliveI18n)return parent.TempoliveI18n;}catch(_){}return{lang:'zh-Hant',t:s=>String(s??''),set(el,v){if(el)el.textContent=String(v??'');},attr(el,k,v){if(el)el.setAttribute(k,String(v??''));},mount(){}};})();
+/* Host lifecycle adapter. Only this iframe's timers are wrapped. All delays,
+   callbacks and audio timestamps are unchanged while the game is visible.
+   Hidden games freeze their own clocks; parent metronome code is never called. */
+const GameClock=(()=>{
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const nativeRAF=window.requestAnimationFrame.bind(window),nativeCAF=window.cancelAnimationFrame.bind(window);
+  let frozen=false,token=1;const timers=new Map(),frames=new Map();
+  const schedule=t=>{t.due=performance.now()+t.remaining;t.native=nativeSet(()=>{timers.delete(t.id);if(typeof t.fn==='function')t.fn(...t.args);},t.remaining);};
+  const request=f=>{f.native=nativeRAF(time=>{frames.delete(f.id);f.fn(time);});};
+  window.setTimeout=(fn,delay=0,...args)=>{const id=token++,t={id,fn,args,remaining:Math.max(0,Number(delay)||0),due:0,native:null};timers.set(id,t);if(!frozen)schedule(t);return id;};
+  window.clearTimeout=id=>{const t=timers.get(id);if(t){nativeClear(t.native);timers.delete(id);}};
+  window.requestAnimationFrame=fn=>{const id=token++,f={id,fn,native:null};frames.set(id,f);if(!frozen)request(f);return id;};
+  window.cancelAnimationFrame=id=>{const f=frames.get(id);if(f){nativeCAF(f.native);frames.delete(id);}};
+  return Object.freeze({get frozen(){return frozen;},freeze(){if(frozen)return;frozen=true;const now=performance.now();for(const t of timers.values()){nativeClear(t.native);t.remaining=Math.max(0,t.due-now);}for(const f of frames.values())nativeCAF(f.native);},resume(){if(!frozen)return;frozen=false;for(const t of timers.values())schedule(t);for(const f of frames.values())request(f);},dispose(){for(const t of timers.values())nativeClear(t.native);for(const f of frames.values())nativeCAF(f.native);timers.clear();frames.clear();frozen=true;},nativeSet,nativeClear,stats:()=>({frozen,timers:timers.size,frames:frames.size})});
+})();
+/* Same high-score key as the source. A restricted file/preview environment may
+   deny storage; an in-memory fallback still lets the original game operate. */
+const gameStore=(()=>{const memory=new Map();return {getItem(key){try{return localStorage.getItem(key)??memory.get(key)??null;}catch(e){return memory.get(key)??null;}},setItem(key,value){memory.set(key,String(value));try{localStorage.setItem(key,String(value));}catch(e){}}};})();
+/* v1.8 game-only master volume. It never reads or changes parent audio.
+   Existing oscillator frequencies, envelopes, timing and relative levels stay
+   unchanged. The output bus is initialized lazily inside the game's gesture. */
+const GameAudio=(()=>{
+  let percent=100,output=null,context=null;
+  function setVolume(value){
+    const next=Number(value);if(!Number.isFinite(next))return percent;
+    percent=Math.max(0,Math.min(100,Math.round(next)));
+    if(output&&context&&context.state!=='closed'){
+      const param=output.gain,now=context.currentTime;
+      const current=param.value;
+      param.cancelScheduledValues(now);
+      if(context.state==='running'){
+        param.setValueAtTime(current,now);
+        param.linearRampToValueAtTime(percent/100,now+.015);
+      }else param.setValueAtTime(percent/100,now);
+    }
+    return percent;
+  }
+  function destination(audioContext){
+    if(!output||context!==audioContext){
+      try{output?.disconnect();}catch(e){}
+      context=audioContext;output=context.createGain();
+      output.gain.value=percent/100;output.connect(context.destination);
+    }
+    return output;
+  }
+  return Object.freeze({setVolume,destination,get volume(){return percent;},get gain(){return output?.gain.value??percent/100;}});
+})();
+
+/* v1.17.1 synchronous parent hook: cut only this device's main metronome
+   sound before starting game audio. Parent checks the source window. */
+function signalHostGameAudio(action){
+  try{return parent.TempoliveGameAudio?.signal(action,window)===true;}
+  catch(e){try{parent.postMessage({type:'rhythm-game-audio',action},'*');}catch(error){}return false;}
+}
+let gamePalette={};
+function setGameTheme(theme){document.documentElement.dataset.theme=theme==='dark'?'dark':'light';const css=getComputedStyle(document.documentElement);for(const key of ['ink','line','strong','surface','track','muted'])gamePalette[key]=css.getPropertyValue('--'+key).trim();}
+try{setGameTheme(parent.document.documentElement.dataset.theme);}catch(e){setGameTheme('light');}
+</script><script>
+        // --- 全域變數與狀態 ---
+        let audioCtx;
+        
+        let state = 'START'; // START, LEVEL_ANNOUNCE, DEMO, PLAYER_TURN, GAME_OVER
+        let level = 1;
+        let score = 0;
+        let lives = 3;
+        let highScore = parseInt(gameStore.getItem('rhythmMasterHighScoreV2')) || 0;
+        
+        let currentLevelData = {
+            targetTimes: [], // 音符觸發時間陣列 (相對於起點的毫秒數)
+            msPerBeat: 600,
+            numBeats: 4,
+            totalDuration: 0,
+            bpm: 100
+        };
+        
+        let trackStartTime = 0; // 當前段落(Demo或Player)音訊播放的絕對起始時間
+        let notesState = []; // 追蹤畫面上音符的狀態
+        
+        let canvas, ctx; // 加入視覺軌道變數
+
+        let animationFrameId;
+        let gameLogicTimeout;
+        let msgTimeout;
+        
+        let isPaused = false;
+        let activeOscillators = [];
+
+        // 新增陣列用來紀錄玩家點擊時間
+        let playerTaps = [];
+
+        // --- 初始化 ---
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            
+            // 初始化 Canvas 視覺軌道
+            canvas = document.getElementById('game-canvas');
+            if (canvas && !ctx) {
+                ctx = canvas.getContext('2d');
+                const resizeCanvas = () => {
+                    canvas.width = canvas.clientWidth;
+                    canvas.height = canvas.clientHeight;
+                };
+                window.addEventListener('resize', resizeCanvas);
+                resizeCanvas();
+            }
+            
+            // 嘗試喚醒被暫停的音訊環境
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // 【平板/手機專用解鎖】播放一個極短的無聲震盪器，強制解鎖瀏覽器的 Web Audio 引擎
+            const unlockOsc = audioCtx.createOscillator();
+            const unlockGain = audioCtx.createGain();
+            unlockGain.gain.value = 0; // 完全無聲
+            unlockOsc.connect(unlockGain);
+            unlockGain.connect(GameAudio.destination(audioCtx));
+            unlockOsc.start(audioCtx.currentTime);
+            unlockOsc.stop(audioCtx.currentTime + 0.001);
+        }
+
+        // --- 音效合成器 ---
+        function playOscillator(time, freq, type, attack, decay, vol = 1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, time);
+            
+            gainNode.gain.setValueAtTime(0, time);
+            gainNode.gain.linearRampToValueAtTime(vol, time + attack);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, time + decay);
+            
+            osc.connect(gainNode);
+            gainNode.connect(GameAudio.destination(audioCtx));
+            
+            osc.start(time);
+            osc.stop(time + decay);
+            
+            activeOscillators.push(osc);
+            osc.onended = () => {
+                activeOscillators = activeOscillators.filter(o => o !== osc);
+            };
+        }
+
+        function stopAllAudio() {
+            activeOscillators.forEach(osc => {
+                try { osc.stop(); } catch (e) {}
+            });
+            activeOscillators = [];
+        }
+
+        function playMetronomeClick(time, isFirstBeat) {
+            // 背景節拍器：第一拍高音，其餘低音
+            const freq = isFirstBeat ? 1000 : 600;
+            playOscillator(time, freq, 'sine', 0.005, 0.1, 0.3);
+        }
+
+        function playNoteSound(time, isDemo) {
+            // 音符打擊聲：Demo用圓潤音，玩家用較清脆的音
+            if (isDemo) {
+                playOscillator(time, 400, 'triangle', 0.01, 0.15, 0.6);
+            } else {
+                // 玩家打擊聲稍微複雜一點，增加打擊感
+                playOscillator(time, 300, 'square', 0.01, 0.1, 0.4);
+                playOscillator(time, 800, 'sine', 0.01, 0.1, 0.4);
+            }
+        }
+
+        // --- 關卡生成邏輯 ---
+        function generateLevelData(stage) {
+            // 決定小節數 (拍數) - 根據使用者要求，全部限縮在 4 拍以內
+            let numBeats = 4;
+            
+            // 決定 BPM (越來越快)
+            let bpm = 70 + (stage * 5); 
+            let msPerBeat = 60000 / bpm;
+            let targetTimes = [];
+
+            // 定義節奏型態 (數字代表在該拍的相對位置，0為正拍，0.5為反拍，0.33為三連音)
+            const patterns = {
+                'quarter': [0],
+                'rest': [],
+                'two_8ths': [0, 0.5],
+                'off_8th': [0.5],
+                'triplet': [0, 0.3333, 0.6666],
+                'four_16ths': [0, 0.25, 0.5, 0.75],
+                'syncopation': [0.25, 0.75], // 切分音(16分音符層級)
+                'gallop': [0, 0.5, 0.75] // 八分接兩個十六分
+            };
+
+            // 根據等級解鎖更難的複雜節奏
+            let availablePatterns = ['quarter', 'rest'];
+            if (stage >= 2) availablePatterns.push('two_8ths'); // 加入八分音符
+            if (stage >= 3) availablePatterns.push('off_8th');  // 加入純反拍
+            if (stage >= 5) availablePatterns.push('triplet');  // 加入三連音
+            if (stage >= 7) availablePatterns.push('four_16ths', 'syncopation'); // 加入切分音
+            if (stage >= 9) availablePatterns.push('gallop');
+
+            for(let b = 0; b < numBeats; b++) {
+                // 第一拍強制有正拍音符，幫助定拍
+                let patternKey = 'quarter';
+                
+                if (b > 0) {
+                    // 防止連續過多休止符
+                    if (b > 1 && targetTimes.length > 0 && Math.random() < 0.2) {
+                        patternKey = 'rest';
+                    } else {
+                        patternKey = availablePatterns[Math.floor(Math.random() * availablePatterns.length)];
+                    }
+                }
+                
+                let pats = patterns[patternKey];
+                for (let p of pats) {
+                    targetTimes.push((b + p) * msPerBeat);
+                }
+            }
+            
+            // 確保關卡至少有一個音符
+            if (targetTimes.length === 0) targetTimes.push(0);
+            
+            return {
+                targetTimes,
+                msPerBeat,
+                numBeats,
+                bpm,
+                totalDuration: numBeats * msPerBeat
+            };
+        }
+
+        // --- UI 與視覺回饋 ---
+        function updateUI() {
+            I18N.set(document.getElementById('level-ui'),`${level}/10`);
+            I18N.set(document.getElementById('score-ui'),score);
+            I18N.set(document.getElementById('highscore-ui'),highScore);
+            I18N.set(document.getElementById('start-highscore'),highScore);
+            
+            let hearts = '';
+            for (let i = 0; i < 3; i++) {
+                hearts += i < lives ? '●' : '○';
+            }
+            I18N.set(document.getElementById('lives-ui'),hearts);
+            I18N.attr(document.getElementById('lives-ui'),'aria-label',`剩餘 ${lives} 次機會`);
+        }
+
+        function showMessage(text, colorClass = 'text-white', autoHide = true, duration = 1000) {
+            const txtEl = document.getElementById('status-text');
+            I18N.set(txtEl,text);
+            txtEl.className = `text-5xl md:text-7xl font-black drop-shadow-[0_0_20px_rgba(255,255,255,0.8)] transition-all duration-300 transform tracking-wider ${colorClass}`;
+            
+            requestAnimationFrame(() => {
+                txtEl.classList.remove('scale-0', 'opacity-0');
+                txtEl.classList.add('scale-100', 'opacity-100');
+            });
+            
+            clearTimeout(msgTimeout);
+            if (autoHide) {
+                msgTimeout = setTimeout(() => {
+                    txtEl.classList.remove('scale-100', 'opacity-100');
+                    txtEl.classList.add('scale-0', 'opacity-0');
+                }, duration);
+            }
+        }
+
+        function triggerFlash(elementId, colorClass) {
+            const el = document.getElementById(elementId);
+            if (!el) return; // 加入安全檢查，以防元素被移除
+            el.classList.add(colorClass);
+            setTimeout(() => {
+                if(el) el.classList.remove(colorClass);
+            }, 100);
+        }
+
+        // --- 視覺軌道繪製 ---
+        function drawCanvas(currentTimeMs) {
+            if (!ctx || !canvas) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const trackY = canvas.height / 2;
+            
+            // 畫軌道基底線
+            ctx.beginPath();
+            ctx.moveTo(0, trackY);
+            ctx.lineTo(canvas.width, trackY);
+            ctx.strokeStyle = gamePalette.line; // gray-700
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // 畫判定線
+            const hitX = canvas.width * 0.2;
+            ctx.beginPath();
+            ctx.moveTo(hitX, trackY - 40);
+            ctx.lineTo(hitX, trackY + 40);
+            ctx.strokeStyle = gamePalette.strong; // blue-500
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            const viewDuration = 2000; // 音符提前2秒出現在畫面上
+
+            // 畫節拍線 (Demo 與 Player 階段皆顯示，作為節拍參考)
+            ctx.fillStyle = gamePalette.track; // gray-500
+            for (let b = 0; b <= currentLevelData.numBeats; b++) {
+                let beatTime = b * currentLevelData.msPerBeat;
+                let timeDiff = beatTime - currentTimeMs;
+                if (timeDiff > -500 && timeDiff < viewDuration) {
+                    let x = hitX + (timeDiff / viewDuration) * (canvas.width - hitX);
+                    ctx.fillRect(x - 2, trackY - 20, 4, 40);
+                }
+            }
+
+            // 畫音符 (盲打模式：只有在 DEMO 階段才會顯示圓點音符)
+            if (state === 'DEMO') {
+                notesState.forEach(note => {
+                    let timeDiff = note.targetTime - currentTimeMs;
+                    if (timeDiff > -500 && timeDiff < viewDuration) {
+                        let x = hitX + (timeDiff / viewDuration) * (canvas.width - hitX);
+                        
+                        // 保留示範音符到點紀錄，不觸發 TAP 按鍵閃動
+                        if (timeDiff <= 0 && timeDiff > -100 && !note.demoFlashed) {
+                            note.demoFlashed = true;
+                            // v1.7: demo notes stay on the track; TAP does not flash.
+                        }
+
+                        ctx.beginPath();
+                        ctx.arc(x, trackY, 20, 0, Math.PI * 2);
+                        ctx.fillStyle = (timeDiff <= 0 && timeDiff > -100) ? gamePalette.track : gamePalette.strong;
+                        ctx.fill();
+                        ctx.strokeStyle = gamePalette.surface;
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                });
+            }
+        }
+
+        // --- 遊戲迴圈 (負責純邏輯、繪製與時間推進) ---
+        function gameLoop() {
+            if (isPaused) {
+                animationFrameId = requestAnimationFrame(gameLoop);
+                return;
+            }
+
+            if (state !== 'DEMO' && state !== 'PLAYER_TURN') {
+                animationFrameId = requestAnimationFrame(gameLoop);
+                return;
+            }
+
+            let currentTimeMs = (audioCtx.currentTime - trackStartTime) * 1000;
+
+            // 每幀繪製視覺軌道畫面
+            drawCanvas(currentTimeMs);
+
+            // 檢查回合是否結束
+            if (state === 'PLAYER_TURN') {
+                // 給予玩家額外 1 秒鐘的緩衝時間來完成最後一個音符，然後結算
+                if (currentTimeMs > currentLevelData.totalDuration + 1000) {
+                    evaluatePlayerPerformance();
+                    return;
+                }
+            }
+            
+            if (state === 'DEMO' && currentTimeMs > currentLevelData.totalDuration + 1000) {
+                startPlayerTurn();
+                return;
+            }
+
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // --- 遊戲流程控制 ---
+        function startGame() {
+            signalHostGameAudio('begin');
+            try { initAudio(); } catch(error) { signalHostGameAudio('failed'); throw error; }
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('pause-screen').classList.add('hidden');
+            isPaused = false;
+            level = 1;
+            score = 0;
+            lives = 3;
+            updateUI();
+            startLevel(false);
+        }
+
+        function startLevel(isReplay = false) {
+            if (level > 10) {
+                endGame(true);
+                return;
+            }
+            
+            // 若不是重玩當前關卡，才生成新的題目
+            if (!isReplay) {
+                currentLevelData = generateLevelData(level);
+            }
+            state = 'LEVEL_ANNOUNCE';
+            showMessage(`第 ${level} 關`, 'text-yellow-400');
+            
+            clearTimeout(gameLogicTimeout);
+            gameLogicTimeout = setTimeout(startDemo, 1500);
+        }
+
+        function startDemo() {
+            state = 'DEMO';
+            showMessage('聽節奏，記下來', 'text-blue-400', false);
+            
+            let startTime = audioCtx.currentTime + 1;
+            trackStartTime = startTime;
+            
+            notesState = currentLevelData.targetTimes.map(t => ({
+                targetTime: t,
+                demoFlashed: false,
+                status: 'active' 
+            }));
+
+            // 清空玩家之前的點擊紀錄
+            playerTaps = [];
+
+            // 預先排程背景節拍器
+            for (let b = 0; b <= currentLevelData.numBeats; b++) {
+                let t = startTime + (b * currentLevelData.msPerBeat / 1000);
+                playMetronomeClick(t, b % 4 === 0);
+            }
+
+            // 預先排程 Demo 音符音效
+            currentLevelData.targetTimes.forEach(tMs => {
+                let t = startTime + (tMs / 1000);
+                playNoteSound(t, true);
+            });
+
+            cancelAnimationFrame(animationFrameId);
+            gameLoop(); 
+        }
+
+        function startPlayerTurn() {
+            state = 'PLAYER_WAIT'; 
+            showMessage('換你了！', 'text-green-400', true, 800);
+            
+            setTimeout(() => {
+                state = 'PLAYER_TURN';
+                let startTime = audioCtx.currentTime + 1;
+                trackStartTime = startTime;
+                
+                // 重置玩家點擊陣列
+                playerTaps = [];
+
+                // 預先排程背景節拍器 (玩家只聽節拍，盲打音符)
+                for (let b = 0; b <= currentLevelData.numBeats; b++) {
+                    let t = startTime + (b * currentLevelData.msPerBeat / 1000);
+                    playMetronomeClick(t, b % 4 === 0);
+                }
+                
+                cancelAnimationFrame(animationFrameId);
+                gameLoop();
+            }, 1000);
+        }
+
+        // --- 玩家輸入判定 ---
+        function handlePlayerInput(e) {
+            if (e && e.type !== 'keydown') {
+                e.preventDefault(); 
+            }
+            if (e && e.type === 'keydown') {
+                if (e.code !== 'Space') return;
+                if (e.repeat) return; 
+                e.preventDefault(); 
+            }
+            
+            if (state !== 'PLAYER_TURN' || isPaused) return;
+            
+            // 立即發出聲音與視覺回饋
+            playNoteSound(audioCtx.currentTime, false);
+            triggerFlash('player-btn', 'glow-green');
+            
+            let currentTrackTimeMs = (audioCtx.currentTime - trackStartTime) * 1000;
+            
+            // 紀錄玩家打擊時間 (不立即判定生死，等整回合結束再算準確率)
+            playerTaps.push(currentTrackTimeMs);
+        }
+
+        // --- 結算玩家表現 ---
+        function evaluatePlayerPerformance() {
+            state = 'JUDGE';
+            let targets = [...currentLevelData.targetTimes];
+            let taps = [...playerTaps];
+            let totalScore = 0;
+            let maxPossibleScore = targets.length * 100;
+
+            let matchedTaps = new Set();
+            let matchedTargets = new Set();
+
+            // 為每個目標尋找最近的玩家點擊
+            for (let i = 0; i < targets.length; i++) {
+                let targetTime = targets[i];
+                let bestDiff = Infinity;
+                let bestTapIndex = -1;
+
+                for (let j = 0; j < taps.length; j++) {
+                    if (matchedTaps.has(j)) continue; // 已配對過的點擊不再重複使用
+                    let diff = Math.abs(targetTime - taps[j]);
+                    if (diff < bestDiff) {
+                        bestDiff = diff;
+                        bestTapIndex = j;
+                    }
+                }
+
+                // 容錯區間：最大允許 200ms 的誤差來獲得基礎分數
+                if (bestTapIndex !== -1 && bestDiff <= 200) {
+                    matchedTaps.add(bestTapIndex);
+                    matchedTargets.add(i);
+                    
+                    // 根據誤差給予分數 (0~100ms: 100分完美, 101~200ms: 遞減至50分)
+                    if (bestDiff <= 100) {
+                        totalScore += 100;
+                    } else {
+                        totalScore += 100 - ((bestDiff - 100) / 100) * 50;
+                    }
+                }
+            }
+
+            // 嚴格懲罰多餘的亂點 (每多點一次扣 50 分)
+            let extraTaps = taps.length - matchedTaps.size;
+            totalScore -= (extraTaps * 50);
+
+            // 計算最終準確率 (%)
+            let accuracy = 0;
+            if (maxPossibleScore > 0) {
+                accuracy = Math.max(0, (totalScore / maxPossibleScore) * 100);
+            }
+            accuracy = Math.round(accuracy * 10) / 10; // 取到小數點第一位
+
+            // 判斷是否通關 (要求超過 95%)
+            if (accuracy >= 95) {
+                handleWin(accuracy);
+            } else {
+                handleMiss(`準確率: ${accuracy}%`, accuracy);
+            }
+        }
+
+        // 評價文字特效
+        function showFloatingText(text, color) {
+            const el = document.createElement('div');
+            I18N.set(el,text);
+            el.className = `game-feedback absolute text-2xl md:text-5xl font-black ${color} drop-shadow-[0_0_15px_rgba(0,0,0,0.8)] z-30 pointer-events-none transition-all duration-700 ease-out flex items-center justify-center inset-0 text-center w-full`;
+            
+            document.querySelector('main').appendChild(el);
+            
+            requestAnimationFrame(() => {
+                el.style.transform = 'translateY(-40px) scale(1.2)';
+                el.style.opacity = '0';
+            });
+            
+            setTimeout(() => el.remove(), 700);
+        }
+
+        function handleMiss(reason, accuracy) {
+            state = 'JUDGE'; 
+            triggerFlash('player-btn', 'glow-red');
+            lives--;
+            updateUI();
+            
+            showFloatingText(`${accuracy}% 失敗`, 'text-red-500');
+            showMessage('需達 95%', 'text-red-500', true, 2000);
+            
+            // 播放失敗音效
+            playOscillator(audioCtx.currentTime, 150, 'sawtooth', 0.1, 0.5, 0.5);
+            playOscillator(audioCtx.currentTime + 0.1, 100, 'sawtooth', 0.1, 0.5, 0.5);
+            
+            setTimeout(() => {
+                if (lives <= 0) {
+                    endGame(false);
+                } else {
+                    startLevel(true); // 帶入 true 表示重玩相同的節奏
+                }
+            }, 2500);
+        }
+
+        function handleWin(accuracy) {
+            state = 'JUDGE';
+            score += 10;
+            if (score > highScore) {
+                highScore = score;
+                gameStore.setItem('rhythmMasterHighScoreV2', highScore);
+            }
+            updateUI();
+            
+            showFloatingText(`${accuracy}% 完美!`, 'text-yellow-300');
+            showMessage('通過本關', 'text-green-400', true, 1500);
+            
+            // 播放過關音效 
+            let t = audioCtx.currentTime;
+            playOscillator(t, 523.25, 'sine', 0.05, 0.2); 
+            playOscillator(t + 0.1, 659.25, 'sine', 0.05, 0.2); 
+            playOscillator(t + 0.2, 783.99, 'sine', 0.05, 0.4); 
+            
+            setTimeout(() => {
+                level++;
+                startLevel(false); // 帶入 false，進入下一關並生成新題目
+            }, 2000);
+        }
+
+        function endGame(isWin) {
+            state = 'GAME_OVER';
+            const startScreen = document.getElementById('start-screen');
+            startScreen.classList.remove('hidden');
+            
+            const title = document.getElementById('screen-title');
+            if (isWin) {
+                I18N.set(title,"挑戰成功");
+                title.className = "text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-br from-yellow-300 to-yellow-600 mb-6 drop-shadow-[0_0_20px_rgba(253,224,71,0.5)]";
+            } else {
+                I18N.set(title,"本次挑戰結束");
+                title.className = "text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-br from-red-500 to-red-800 mb-6 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]";
+            }
+                
+            I18N.set(document.getElementById('start-btn'),"再玩一次");
+            I18N.set(document.getElementById('start-highscore'),highScore);
+            signalHostGameAudio('complete');
+            try{parent.postMessage({type:'rhythm-game-state',state,highScore},'*');}catch(_){}
+        }
+
+        function togglePause() {
+            if (state === 'START' || state === 'GAME_OVER') return;
+            
+            isPaused = !isPaused;
+            const pauseScreen = document.getElementById('pause-screen');
+            
+            if (isPaused) {
+                if(audioCtx) audioCtx.suspend();
+                pauseScreen.classList.remove('hidden');
+                clearTimeout(gameLogicTimeout);
+                clearTimeout(msgTimeout);
+            } else {
+                pauseScreen.classList.add('hidden');
+                if(audioCtx) audioCtx.resume();
+                stopAllAudio(); // 清除暫停前排程的音效
+                startLevel(true);   // 重新開始當前相同的關卡
+            }
+        }
+
+        function restartGame() {
+            if(audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            stopAllAudio();
+            startGame();
+        }
+
+        // --- 綁定事件 ---
+        // 為了確保平板觸控能順利觸發音效解鎖，加入 touchstart 事件
+        const startBtn = document.getElementById('start-btn');
+        startBtn.addEventListener('click', startGame);
+        startBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // 防止重複觸發
+            startGame();
+        }, {passive: false});
+        
+        const pauseBtn = document.getElementById('pause-btn');
+        pauseBtn.addEventListener('click', togglePause);
+        pauseBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            togglePause();
+        }, {passive: false});
+
+        const resumeBtn = document.getElementById('resume-btn');
+        resumeBtn.addEventListener('click', togglePause);
+        resumeBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            togglePause();
+        }, {passive: false});
+
+        const restartGameBtn = document.getElementById('restart-game-btn');
+        restartGameBtn.addEventListener('click', restartGame);
+        restartGameBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            restartGame();
+        }, {passive: false});
+        
+        const playerBtn = document.getElementById('player-btn');
+        playerBtn.addEventListener('mousedown', handlePlayerInput);
+        playerBtn.addEventListener('touchstart', handlePlayerInput, {passive: false});
+        document.addEventListener('keydown', handlePlayerInput);
+        
+        // 初始 UI
+        I18N.set(document.getElementById('start-highscore'),highScore);
+        updateUI();
+
+    </script><script>/* Embedding controls, intentionally outside the original game's functions.
+   Closing the panel shelves it; the game's own Pause/Resume still restarts
+   the same level, exactly as in the supplied source. */
+(()=>{
+  let hidden=false,wasRunning=false,suspendPromise=null,resumeToken=0,continuePending=false;
+  const overlay=document.getElementById('host-return-screen'),button=document.getElementById('resume-host-btn'),restartButton=document.getElementById('restart-host-btn'),error=document.getElementById('resume-host-error');
+  function resize(){if(canvas){canvas.width=canvas.clientWidth;canvas.height=canvas.clientHeight;if(ctx&&audioCtx)drawCanvas((audioCtx.currentTime-trackStartTime)*1000);}}
+  function hide(){
+    if(hidden)return suspendPromise||Promise.resolve();hidden=true;resumeToken++;GameClock.freeze();
+    wasRunning=!!(audioCtx&&(audioCtx.state==='running'||continuePending));
+    if(audioCtx&&audioCtx.state!=='closed'){
+      try{suspendPromise=audioCtx.suspend().catch(()=>{stopAllAudio();});}catch(e){stopAllAudio();suspendPromise=null;}
+    }
+    return suspendPromise||Promise.resolve();
+  }
+  function finishAudio(){stopAllAudio();}
+  function show(){
+    resize();if(!hidden)return;hidden=false;
+    if(state==='START'||state==='GAME_OVER'){overlay.classList.add('hidden');GameClock.resume();return;}
+    overlay.classList.remove('hidden');error.hidden=true;button.disabled=false;restartButton.disabled=false;button.focus({preventScroll:true});
+  }
+  async function continueGame(){
+    if(hidden||!GameClock.frozen||button.disabled||restartButton.disabled)return;const token=++resumeToken;button.disabled=true;restartButton.disabled=true;error.hidden=true;
+    continuePending=true;
+    try{
+      // Resume is invoked directly in the button gesture. Pending suspend/resume
+      // operations are serialized by Web Audio. Other contexts are untouched.
+      if(wasRunning&&audioCtx&&audioCtx.state!=='closed'){
+        let timer;try{await Promise.race([audioCtx.resume(),new Promise((_,reject)=>{timer=GameClock.nativeSet(()=>reject(Error('audio blocked')),3000);})]);}finally{GameClock.nativeClear(timer);}
+      }
+      if(hidden||token!==resumeToken)return;
+      overlay.classList.add('hidden');GameClock.resume();resize();
+      if(isPaused)document.getElementById('resume-btn').focus({preventScroll:true});else document.getElementById('player-btn').focus({preventScroll:true});
+    }catch(e){I18N.set(error,'瀏覽器尚未啟用聲音，請再點一次繼續。');error.hidden=false;}
+    finally{continuePending=false;if(token===resumeToken){button.disabled=false;restartButton.disabled=false;}}
+  }
+  function startOver(){
+    if(hidden||!GameClock.frozen||button.disabled||restartButton.disabled)return;
+    resumeToken++;button.disabled=true;restartButton.disabled=true;error.hidden=true;
+    // Clear the shelved round's delayed scoring, level-transition callbacks and
+    // animation frames BEFORE invoking the original fresh-game routine. Merely
+    // unfreezing them here would let an old result corrupt the new first round.
+    GameClock.dispose();stopAllAudio();
+    document.querySelectorAll('.game-feedback').forEach(el=>el.remove());
+    document.getElementById('player-btn').classList.remove('glow-blue','glow-green','glow-red');
+    notesState=[];playerTaps=[];
+    overlay.classList.add('hidden');
+    GameClock.resume();restartGame();
+    button.disabled=false;restartButton.disabled=false;
+    document.getElementById('player-btn').focus({preventScroll:true});
+  }
+  restartButton.addEventListener('click',startOver);
+  button.addEventListener('click',continueGame);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({type:'rhythm-game-close'},'*');return;}
+    // Space/Enter must activate the focused return action, not always Continue.
+    // Keep form/button keys out of the game's TAP listener; native activation
+    // remains available for both keyboard and assistive-technology users.
+    const control=e.target.closest?.('button:not(#player-btn),input,select,textarea,a[href]');
+    if(control){e.stopImmediatePropagation();return;}
+    if(GameClock.frozen){e.stopImmediatePropagation();if((e.code==='Space'||e.key==='Enter')&&!e.repeat){e.preventDefault();continueGame();}}
+  },true);
+  document.addEventListener('pointerdown',e=>{if(GameClock.frozen&&!overlay.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
+  window.addEventListener('resize',resize);
+  window.addEventListener('pagehide',()=>{GameClock.dispose();stopAllAudio();if(audioCtx&&audioCtx.state!=='closed')audioCtx.close().catch(()=>{});});
+  window.RhythmGameBridge=Object.freeze({hide,show,finishAudio,theme:setGameTheme,resize,volume:GameAudio.setVolume,snapshot:()=>({state,level,score,lives,highScore,isPaused,hidden,clock:GameClock.stats(),audioState:audioCtx?.state||'not-created',volume:GameAudio.volume,outputGain:GameAudio.gain,audioTime:audioCtx?.currentTime||0,activeOscillators:activeOscillators.length,targets:[...currentLevelData.targetTimes],bpm:currentLevelData.bpm,beats:currentLevelData.numBeats,taps:[...playerTaps]})});
+  window.addEventListener('message',event=>{
+    if(event.source!==parent)return;
+    const d=event.data;if(!d||typeof d!=='object')return;
+    if(d.type==='rhythm-game-theme')setGameTheme(d.theme);
+    else if(d.type==='rhythm-game-volume')GameAudio.setVolume(d.volume);
+    else if(d.type==='rhythm-game-lifecycle'){
+      if(d.action==='show')show();
+      else if(d.action==='hide')hide();
+      else if(d.action==='finishAudio')finishAudio();
+    }
+  });
+  try{parent.postMessage({type:'rhythm-game-ready',state,highScore},'*');}catch(_){}
+})();
+</script><script>I18N.mount(document);</script></body></html>

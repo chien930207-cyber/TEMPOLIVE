@@ -1,0 +1,681 @@
+/* TEMPOLIVE Stage / Focus Mode Layout */
+/* Source layer: tempolive-stage-layout */
+/* v2.1.4 - stage view and compact track controls. No room-only gutter. */
+.design-refresh .transport{display:grid;grid-template-columns:52px minmax(140px,260px) 52px minmax(94px,120px);gap:10px;justify-content:center;align-items:center}
+.design-refresh .transport>.transport-skip{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:52px;height:58px;min-height:44px;padding:0;border-radius:14px;grid-row:1;font-size:0}
+.design-refresh .transport>.transport-skip svg{display:block!important;width:23px;height:23px;stroke-width:1.7}
+.design-refresh .transport #transportPrevSong{grid-column:1}
+.design-refresh .transport #playBtn{grid-column:2;grid-row:1;min-width:0;width:100%;height:58px;min-height:44px;padding:8px 10px}
+.design-refresh .transport #transportNextSong{grid-column:3}
+.design-refresh .transport #tapBtn{grid-column:4;grid-row:1;min-width:0;width:100%;height:58px;min-height:44px;padding:8px 6px;font-size:14px}
+.audio-continuity-setting{padding:17px 0 0;margin-top:18px;border-top:1px solid var(--line)}
+.audio-continuity-setting .check-row{font-size:14px;line-height:1.65;align-items:flex-start;gap:10px}
+.audio-continuity-setting .check-row>span{flex:1;min-width:0}
+.audio-continuity-setting .audio-explain{margin-top:9px;font-size:12px}
+@media(max-width:600px){
+ .design-refresh .transport{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}
+ .design-refresh .transport>.transport-skip{width:48px;height:54px}
+ .design-refresh .transport #playBtn{height:54px;min-width:0;font-size:17px}
+ .design-refresh .transport #tapBtn{grid-column:1/-1;grid-row:2;height:44px;min-height:44px;font-size:13px;background:transparent;border-color:var(--line)}
+}
+/* LIVE Talk stays fixed above the content: entering a room changes no column,
+   page width or padding. A small edge tab remains the only entry point. */
+.design-refresh .band-quick-open{right:max(0px,env(safe-area-inset-right));z-index:75;box-shadow:-3px 4px 18px #0002}
+/* Stage focus is strictly visual: the same beat buttons and same setlist keep
+   their listeners, live accent state, room authority and playback timeline. */
+body.design-refresh.focus-mode:not(.tour-active){overflow:hidden}
+body.design-refresh.focus-mode:not(.tour-active) #tourWorkspace>.header,
+body.design-refresh.focus-mode:not(.tour-active) .header,
+body.design-refresh.focus-mode:not(.tour-active) .intro,
+body.design-refresh.focus-mode:not(.tour-active) .footer,
+body.design-refresh.focus-mode:not(.tour-active) #offlineBanner{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .shell{width:100%;max-width:none;height:100vh;height:100dvh;margin:0;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:hidden}
+body.design-refresh.focus-mode:not(.tour-active) .workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(218px,25vw,330px);grid-template-rows:minmax(0,1fr);gap:10px;width:100%;max-width:none;height:100%;margin:0;align-items:stretch}
+body.design-refresh.focus-mode:not(.tour-active) .left{display:block;min-width:0;min-height:0}
+body.design-refresh.focus-mode:not(.tour-active) .sidebar{display:block!important;min-width:0;min-height:0}
+body.design-refresh.focus-mode:not(.tour-active) .sidebar>:not(.song-card),
+body.design-refresh.focus-mode:not(.tour-active) .left>:not(.metro-card){display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card{display:flex;flex-direction:column;position:relative;height:100%;width:100%;min-width:0;min-height:0;padding:60px 15px 15px;border-radius:20px;overflow:hidden}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>:not(#quickSync):not(.stage-tempo-group):not(#beats):not(#beatScreenFlash):not(.metro-head):not(.tempo-zone):not(.transport):not(.main-volume):not(.settings-grid){display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .metro-head{position:absolute;right:10px;top:8px;left:auto;min-height:44px;margin:0;padding:0;background:none;border:0}
+body.design-refresh.focus-mode:not(.tour-active) .metro-head>.metro-song-details{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) #focusBtn{height:44px;width:44px;min-height:44px;min-width:44px;padding:0}
+body.design-refresh.focus-mode:not(.tour-active) #beats{display:grid;grid-template-columns:repeat(var(--stage-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--stage-rows,2),minmax(0,1fr));flex:1;min-height:0;width:100%;gap:clamp(8px,1.3vw,16px);margin:0;align-items:stretch;justify-items:stretch}
+body.design-refresh.focus-mode:not(.tour-active) #beats>.beat{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;min-width:0;margin:0;padding:0;border-radius:clamp(12px,2vw,24px);font-size:clamp(26px,var(--stage-font,11vw),150px);font-weight:600;line-height:1.2;border-width:2px}
+body.design-refresh.focus-mode:not(.tour-active) #beats>.beat[data-level="2"]{border-width:3px;font-weight:750}
+body.design-refresh.focus-mode:not(.tour-active) #beats>.beat[data-level="2"]:after{width:7px;height:7px;bottom:10px;left:calc(50% - 3.5px)}
+body.design-refresh.focus-mode:not(.tour-active) .song-card{display:flex;flex-direction:column;min-height:0;height:100%;padding:14px 11px 10px;border-radius:20px;overflow:hidden}
+body.design-refresh.focus-mode:not(.tour-active) .song-card>.section-title{margin:0 0 8px;padding:0 2px;min-height:29px;flex-shrink:0}
+body.design-refresh.focus-mode:not(.tour-active) .song-card h2{font-size:14px;line-height:1.5;font-weight:650}
+body.design-refresh.focus-mode:not(.tour-active) .song-card .song-count{font-size:11px;margin-left:7px}
+body.design-refresh.focus-mode:not(.tour-active) .song-card .section-intro,
+body.design-refresh.focus-mode:not(.tour-active) .song-card #freeMode,
+body.design-refresh.focus-mode:not(.tour-active) .song-card .song-navigation,
+body.design-refresh.focus-mode:not(.tour-active) .song-card .song-add-row,
+body.design-refresh.focus-mode:not(.tour-active) .song-card .song-tools,
+body.design-refresh.focus-mode:not(.tour-active) .song-card .song-edit{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) #songList{display:flex;flex-direction:column;flex:1;gap:5px;min-height:0;max-height:none;height:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1px}
+body.design-refresh.focus-mode:not(.tour-active) .song-item{flex-shrink:0;border-radius:11px;min-height:48px}
+body.design-refresh.focus-mode:not(.tour-active) .song-main{padding:10px 8px;gap:7px;min-width:0;width:100%;min-height:48px}
+body.design-refresh.focus-mode:not(.tour-active) .song-number{width:23px;height:25px;min-width:23px;font-size:11px;border-radius:7px}
+body.design-refresh.focus-mode:not(.tour-active) .song-copy{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+body.design-refresh.focus-mode:not(.tour-active) .song-name{font-size:14px;line-height:1.5;min-width:0;flex:1}
+body.design-refresh.focus-mode:not(.tour-active) .song-meta{font-size:11px;white-space:nowrap;margin:0;flex-shrink:0}
+body.design-refresh.focus-mode:not(.tour-active) .song-item.selected .song-name{font-weight:700}
+@media(max-width:639px){
+ body.design-refresh.focus-mode:not(.tour-active) .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(140px,27dvh,224px);gap:9px}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{padding:56px 11px 11px;border-radius:17px}
+ body.design-refresh.focus-mode:not(.tour-active) .song-card{padding:9px 10px 7px;border-radius:17px}
+ body.design-refresh.focus-mode:not(.tour-active) .song-card>.section-title{min-height:23px;margin-bottom:5px}
+ body.design-refresh.focus-mode:not(.tour-active) .song-main{padding:7px 9px;min-height:45px}
+ body.design-refresh.focus-mode:not(.tour-active) .song-item{min-height:45px}
+}
+@media(max-height:500px) and (min-width:640px){
+ body.design-refresh.focus-mode:not(.tour-active) .workspace{grid-template-columns:minmax(0,1fr) 230px}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{padding-top:51px;padding-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){.design-refresh.focus-mode #beats{transition:none}}
+
+
+/* Source layer: tempolive-stage-controls-v216 */
+/* v2.1.6: generous track hit areas; compact, playable stage controls.
+   All controls are the original DOM nodes and keep their existing listeners. */
+body.design-refresh .transport,
+body.design-refresh.focus-mode .transport,
+body.design-refresh.tour-active #tourWorkspace .transport{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;
+ gap:10px;justify-content:center;align-items:stretch;width:100%;max-width:640px;margin-left:auto;margin-right:auto;
+}
+body.design-refresh .transport #transportPrevSong{grid-column:1;grid-row:1}
+body.design-refresh .transport #transportNextSong{grid-column:2;grid-row:1}
+body.design-refresh .transport #playBtn{grid-column:1/-1;grid-row:2}
+body.design-refresh .transport #tapBtn{grid-column:1/-1;grid-row:3}
+body.design-refresh .transport>.transport-skip{
+ display:flex;width:100%;min-width:0;height:64px;min-height:64px;padding:12px;border-radius:14px;
+ align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);
+}
+body.design-refresh .transport>.transport-skip svg{display:block!important;width:28px;height:28px;stroke-width:1.8}
+body.design-refresh .transport #playBtn{width:100%;min-width:0;min-height:60px;height:60px;padding:10px 14px;font-size:19px;line-height:1.35;white-space:normal}
+body.design-refresh .transport #playBtn svg{display:block;width:20px;height:20px}
+body.design-refresh .transport #tapBtn{width:100%;min-width:0;min-height:48px;height:48px;padding:10px 12px;font-size:15px;line-height:1.4;background:var(--surface);border-color:var(--line)}
+body.design-refresh .transport #tapBtn.tapped{background:var(--strong);color:var(--on-strong)}
+/* The meter and count-in remain available in normal view / song editing.
+   The stage contains BPM, small accents, transport, local volume and 4/8/16. */
+body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+ display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+ gap:12px;padding:54px 20px 18px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.tempo-zone,
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>#beats,
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.transport,
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.main-volume,
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.settings-grid{flex:0 0 auto;min-width:0;width:100%;max-width:640px}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.tempo-zone{display:block!important;padding:0;margin:0}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-zone>.tempo-label,
+body.design-refresh.focus-mode:not(.tour-active) .tempo-zone>.tempo-range,
+body.design-refresh.focus-mode:not(.tour-active) .bpm-caption>span{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control{margin:0;gap:20px;min-height:94px}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{width:208px;max-width:calc(100% - 152px);height:96px;min-height:0;font-size:92px;font-weight:620;line-height:1;letter-spacing:-.045em;padding:0;border:0}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper{display:flex;align-items:center;justify-content:center;width:60px;height:60px;min-height:60px;min-width:60px;border:1px solid var(--line);border-radius:15px;background:var(--soft);padding:0}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper svg{height:25px;width:25px}
+body.design-refresh.focus-mode:not(.tour-active) .bpm-caption{display:flex;justify-content:center;margin:0;line-height:1.3;min-height:19px}
+body.design-refresh.focus-mode:not(.tour-active) .bpm-caption strong{font-size:12px;letter-spacing:.13em}
+body.design-refresh.focus-mode:not(.tour-active) #beats{
+ display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;justify-content:center;
+ gap:8px;min-height:44px;height:auto;max-width:640px;margin:0;padding:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) #beats>.beat{
+ flex:0 0 44px;width:44px;height:44px;min-height:44px;min-width:44px;padding:0;margin:0;
+ border-radius:11px;font-size:17px;line-height:1.2;font-weight:550;border-width:1.5px;
+}
+body.design-refresh.focus-mode:not(.tour-active) #beats>.beat[data-level="2"]{border-width:2px;font-weight:700}
+body.design-refresh.focus-mode:not(.tour-active) #beats>.beat[data-level="2"]:after{width:4px;height:4px;bottom:4px;left:calc(50% - 2px)}
+body.design-refresh.focus-mode:not(.tour-active) .transport{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:9px;margin:0;align-self:center}
+body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{width:100%;height:62px;min-height:62px;padding:10px;border-radius:13px}
+body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{height:58px;min-height:58px;font-size:19px;border-radius:13px}
+body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{height:46px;min-height:46px;font-size:14px;border-radius:12px}
+body.design-refresh.focus-mode:not(.tour-active) .main-volume{display:flex!important;align-items:center;margin:0;padding:5px 10px;gap:10px;min-height:54px;border-radius:12px}
+body.design-refresh.focus-mode:not(.tour-active) .main-volume>label{font-size:13px;line-height:1.4;white-space:nowrap}
+body.design-refresh.focus-mode:not(.tour-active) .main-volume .volume-line{flex:1;min-width:0;gap:7px}
+body.design-refresh.focus-mode:not(.tour-active) .main-volume .icon-btn{width:44px;height:44px;min-width:44px;padding:0}
+body.design-refresh.focus-mode:not(.tour-active) .main-volume input{flex:1;min-width:44px;width:100%;height:44px}
+body.design-refresh.focus-mode:not(.tour-active) .main-volume output{min-width:37px;font-size:13px;flex-shrink:0}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid{display:block!important;margin:0;padding:0;border:0}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid>div:not(:nth-child(2)){display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid>div:nth-child(2){display:block!important;margin:0;padding:0;min-width:0}
+body.design-refresh.focus-mode:not(.tour-active) #noteLabel{display:block;font-size:12px;font-weight:550;margin:0 0 6px;line-height:1.4;color:var(--muted)}
+body.design-refresh.focus-mode:not(.tour-active) .note-segment{display:flex;gap:5px;height:54px;padding:4px;border-radius:13px}
+body.design-refresh.focus-mode:not(.tour-active) .note-option{display:flex;flex-direction:row;flex:1;gap:8px;min-width:44px;min-height:46px;padding:6px;font-size:17px;align-items:center;justify-content:center;border-radius:10px}
+body.design-refresh.focus-mode:not(.tour-active) .note-option svg{display:block;height:26px;width:21px}
+/* Keep the v2.1.5 compact setlist dimensions and row styling exactly as before. */
+@media(max-width:639px){
+ body.design-refresh.focus-mode:not(.tour-active) .workspace{grid-template-rows:minmax(0,1fr) clamp(128px,21dvh,178px)}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{padding:56px 12px 12px;gap:9px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{gap:12px;min-height:86px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{font-size:80px;height:86px;width:170px;max-width:calc(100% - 136px)}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper{width:56px;height:56px;min-width:56px;min-height:56px;border-radius:13px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport{gap:8px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{height:60px;min-height:60px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{height:56px;min-height:56px;font-size:17px}
+ body.design-refresh.focus-mode:not(.tour-active) .main-volume{gap:4px;padding:4px 8px;min-height:52px}
+ body.design-refresh.focus-mode:not(.tour-active) .main-volume>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}
+ body.design-refresh.focus-mode:not(.tour-active) .main-volume .volume-line{gap:5px}
+ body.design-refresh.focus-mode:not(.tour-active) .note-segment{height:52px}
+ body.design-refresh.focus-mode:not(.tour-active) .note-option{min-height:44px}
+}
+@media(max-width:359px){
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{font-size:72px;letter-spacing:-.04em}
+ body.design-refresh.focus-mode:not(.tour-active) .main-volume{padding-left:5px;padding-right:6px}
+}
+body.design-refresh.focus-mode:not(.tour-active) .band-quick-open{
+ left:max(24px,calc(env(safe-area-inset-left) + 24px));right:auto;
+ top:max(18px,calc(env(safe-area-inset-top) + 18px));bottom:auto;transform:none;
+ width:auto;min-height:44px;height:44px;padding:4px 10px;flex-direction:row;gap:6px;
+ border:1px solid var(--line);border-radius:10px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .band-tab-icon{width:23px;height:22px}
+body.design-refresh.focus-mode:not(.tour-active) .band-tab-icon>.band-tab-arrow{display:none}
+body.design-refresh.focus-mode:not(.tour-active) .band-tab-live{font-size:10px;line-height:1.2}
+body.design-refresh.focus-mode:not(.tour-active) .band-tab-title{writing-mode:horizontal-tb;font-size:13px;line-height:1.3;letter-spacing:0}
+@media(max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{justify-content:flex-start;padding-top:52px}
+}
+
+body.design-refresh.focus-mode:not(.tour-active) .note-option span{font-size:16px;line-height:1.3}
+
+
+/* Source layer: tempolive-stage-controls-v217 */
+/* v2.1.7: stage view only. Hiding the fader never changes the saved
+   volume, mute state, audio engine, voice volume or game volume.
+   Normal view retains the v2.1.6 order and its complete volume control. */
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.main-volume{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{grid-column:1/-1;grid-row:1}
+body.design-refresh.focus-mode:not(.tour-active) .transport #transportPrevSong{grid-column:1;grid-row:2}
+body.design-refresh.focus-mode:not(.tour-active) .transport #transportNextSong{grid-column:2;grid-row:2}
+body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{grid-column:1/-1;grid-row:3}
+
+
+/* Source layer: tempolive-transport-order-v218 */
+/* v2.1.8: same transport order in both views and the tutorial workspace.
+   Preserve all hit areas and the existing normal/focus volume visibility. */
+body.design-refresh .transport #playBtn{grid-column:1/-1;grid-row:1}
+body.design-refresh .transport #transportPrevSong{grid-column:1;grid-row:2}
+body.design-refresh .transport #transportNextSong{grid-column:2;grid-row:2}
+body.design-refresh .transport #tapBtn{grid-column:1/-1;grid-row:3}
+
+
+
+/* Source layer: tempolive-stage-touch-v2110 */
+/* v2.1.10: stage view only. The original controls keep their event listeners.
+   Use the space reclaimed from the subdivision selector for larger track keys.
+   Nothing here changes the selected note value, volume or transport timeline. */
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.settings-grid{
+ display:none!important;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport{
+ column-gap:14px;row-gap:14px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{
+ width:100%;min-width:0;
+ height:clamp(88px,14vh,112px);height:clamp(88px,14dvh,112px);min-height:88px;
+ padding:18px;border-radius:16px;border:2px solid var(--line);
+ touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip svg{
+ display:block!important;width:40px;height:40px;stroke-width:1.9;pointer-events:none;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip:active:not(:disabled){
+ background:var(--strong);border-color:var(--strong);color:var(--on-strong);transform:none;
+}
+@media(max-width:359px){
+ body.design-refresh.focus-mode:not(.tour-active) .transport{column-gap:12px;row-gap:12px}
+}
+/* Short phones reclaim non-interactive tempo whitespace, never shrink the
+   track targets. Four-beat presets keep all transport actions on screen. */
+@media(max-width:639px) and (max-height:650px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{gap:8px;padding-top:54px;padding-bottom:8px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{min-height:60px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{height:60px;font-size:60px}
+ body.design-refresh.focus-mode:not(.tour-active) .bpm-caption{min-height:14px;height:14px;line-height:14px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport{column-gap:12px;row-gap:12px}
+}
+/* On phone landscape there is insufficient vertical space for a tall stack.
+   Keep the same controls and reading order, with the transport beside tempo. */
+@media(min-width:800px) and (max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  display:grid;grid-template-columns:minmax(170px,.8fr) minmax(220px,1.2fr);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:12px;align-items:center;
+  padding-left:14px;padding-right:14px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.tempo-zone{grid-column:1;grid-row:1;align-self:end}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>#beats{grid-column:1;grid-row:2;align-self:start;align-content:start}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.transport{grid-column:2;grid-row:1/-1;align-self:center}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{min-height:68px;gap:7px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{width:110px;max-width:calc(100% - 102px);height:68px;font-size:64px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper{width:44px;min-width:44px;height:48px;min-height:48px}
+}
+
+
+/* Source layer: tempolive-stage-current-v2111 */
+/* v2.1.11: the live stage fills the viewport with the current song, tempo and
+   existing transport controls. The regular view and tutorial keep their layout.
+   No duplicated inputs/listeners; hiding the setlist never changes its data. */
+.stage-tempo-group{display:contents}
+body.design-refresh.focus-mode:not(.tour-active) .workspace{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ width:100%;height:100%;max-width:none;gap:0;margin:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .workspace>.sidebar{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+ --live-bpm:clamp(100px,calc(54vw - 82px),250px);
+ --live-step:56px;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:max-content minmax(min-content,1fr) auto;
+ grid-template-areas:"song" "tempo" "transport";
+ align-content:stretch;align-items:center;justify-content:normal;
+ gap:12px;width:100%;height:100%;min-width:0;min-height:0;
+ padding:14px 12px 16px;overflow-x:hidden;overflow-y:auto;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.metro-head{
+ grid-area:song;position:relative;inset:auto;display:flex;align-items:center;
+ justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:44px;
+ margin:0;padding:0;background:none;border:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-head>.metro-song-details{
+ display:block!important;min-width:0;flex:1;margin:0;padding:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-head .metro-current-meta{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .metro-head #currentTitle{
+ width:100%;max-width:none;font-size:clamp(19px,3.5vw,28px);font-weight:650;
+ line-height:1.5;margin:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* LIVE Talk remains an overlay in the existing upper-left position. In a room
+   only the title row drops below it, so neither song text nor controls are hit. */
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{padding-top:44px;min-height:88px}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #focusBtn{position:absolute;top:0;right:0}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.stage-tempo-group{
+ grid-area:tempo;display:flex!important;flex-direction:column;align-items:stretch;
+ justify-content:center;gap:16px;width:100%;height:auto;min-width:0;min-height:min-content;align-self:stretch;
+}
+body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>.tempo-zone{
+ grid-area:tempo;display:flex!important;flex-direction:column;justify-content:center;
+ width:100%;max-width:none;min-width:0;margin:0;padding:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control{
+ display:grid;grid-template-columns:var(--live-step) minmax(0,1fr) var(--live-step);
+ align-items:center;justify-content:stretch;gap:10px;width:100%;min-height:0;margin:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{
+ width:100%;max-width:none;min-width:0;min-height:0;height:1.12em;
+ font-size:var(--live-bpm);font-weight:620;line-height:1.12;letter-spacing:-.045em;
+ margin:0;padding:0;border:0;text-align:center;border-radius:12px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper{
+ width:var(--live-step);height:var(--live-step);min-width:var(--live-step);min-height:var(--live-step);
+ border-radius:15px;display:flex;align-items:center;justify-content:center;padding:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper svg{width:28px;height:28px}
+body.design-refresh.focus-mode:not(.tour-active) .bpm-caption{
+ display:flex;min-height:22px;height:auto;margin:0;line-height:1.4;
+}
+body.design-refresh.focus-mode:not(.tour-active) .bpm-caption strong{font-size:14px;letter-spacing:.14em}
+body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>#beats{
+ grid-area:beats;width:100%;max-width:none;min-width:0;height:auto;min-height:44px;
+ gap:8px;margin:0;padding:0;align-self:center;justify-content:center;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.transport{
+ grid-area:transport;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:minmax(60px,1fr) minmax(112px,1.85fr) minmax(50px,.85fr);
+ width:100%;max-width:none;min-width:0;height:clamp(250px,38dvh,372px);max-height:none;
+ gap:14px;align-self:stretch;align-items:stretch;justify-content:stretch;margin:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{
+ grid-row:1;grid-column:1/-1;min-width:0;min-height:60px;width:100%;height:100%;
+ padding:10px 14px;font-size:clamp(19px,4.8vw,25px);line-height:1.4;border-radius:15px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn svg{height:24px;width:24px}
+body.design-refresh.focus-mode:not(.tour-active) .transport #transportPrevSong{grid-column:1;grid-row:2}
+body.design-refresh.focus-mode:not(.tour-active) .transport #transportNextSong{grid-column:2;grid-row:2}
+body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{
+ width:100%;height:100%;min-height:112px;min-width:0;padding:16px;border-radius:16px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip svg{width:44px;height:44px}
+body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{
+ grid-column:1/-1;grid-row:3;width:100%;height:100%;min-width:0;min-height:50px;
+ padding:10px 14px;font-size:clamp(16px,4.4vw,21px);line-height:1.4;border-radius:14px;
+}
+/* Preserve the existing touch-only stage: no fader, meter, subdivision or
+   count-in controls. Their values remain available in the regular view. */
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.main-volume,
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.settings-grid{display:none!important}
+@media(max-width:359px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{--live-step:48px;--live-bpm:clamp(100px,32vw,115px);gap:10px;padding-left:10px;padding-right:10px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{gap:8px}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-head #currentTitle{font-size:18px}
+}
+/* On roomy portrait tablets the number and all important targets grow too. */
+@media(min-width:600px) and (orientation:portrait){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{--live-step:76px;--live-bpm:clamp(190px,34vw,300px);padding:20px;gap:16px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{gap:18px}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.transport{height:40dvh;grid-template-rows:minmax(72px,1fr) minmax(140px,1.8fr) minmax(64px,.85fr)}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>#beats>.beat{width:52px;height:52px;flex-basis:52px;font-size:21px}
+}
+/* Wide screens use two genuinely enlarged working zones, not the old 640px
+   cluster plus an empty sidebar. The transport ordering is identical. */
+@media(min-width:900px) and (min-aspect-ratio:1/1), (min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  --live-bpm:clamp(148px,min(20vw,44dvh),440px);
+  --live-step:clamp(56px,6vw,100px);
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-rows:auto minmax(min-content,1fr);
+  grid-template-areas:"song song" "tempo transport";
+  column-gap:clamp(20px,2.5vw,64px);row-gap:16px;
+  padding:clamp(18px,2vw,36px);
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.metro-head{min-height:52px;padding:0 0 6px;border-bottom:1px solid var(--line)}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{padding:0 62px 6px clamp(140px,12vw,185px);min-height:52px}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>.tempo-zone{align-self:center}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-head #currentTitle{font-size:clamp(24px,2.5vw,38px)}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{gap:clamp(12px,1.3vw,28px)}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper{border-radius:20px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control .stepper svg{width:clamp(28px,3vw,42px);height:clamp(28px,3vw,42px)}
+ body.design-refresh.focus-mode:not(.tour-active) .bpm-caption strong{font-size:clamp(16px,1.5vw,24px)}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>#beats{gap:12px;align-self:center}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>#beats>.beat{width:56px;height:56px;flex-basis:56px;font-size:23px;border-radius:15px}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.transport{
+  height:100%;max-height:780px;min-height:300px;align-self:center;
+  grid-template-rows:minmax(76px,1fr) minmax(140px,1.75fr) minmax(60px,.75fr);
+  gap:clamp(14px,2dvh,24px);
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{font-size:clamp(24px,2.6vw,40px);border-radius:21px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn svg{width:32px;height:32px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{min-height:140px;border-radius:24px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip svg{width:clamp(50px,6vw,84px);height:clamp(50px,6vw,84px)}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{font-size:clamp(19px,2.2vw,32px);border-radius:21px}
+}
+/* Small landscape still gets a larger number, with scroll fallback rather than
+   clipping or reducing the minimum touch sizes when space is very limited. */
+@media(min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  --live-bpm:clamp(112px,17vw,168px);--live-step:48px;
+  grid-template-rows:auto minmax(min-content,1fr);
+  column-gap:20px;row-gap:8px;padding:12px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.metro-head{min-height:44px;padding-bottom:0}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-head #currentTitle{font-size:21px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{gap:8px}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>#beats{gap:6px}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>#beats>.beat{width:44px;height:44px;flex-basis:44px;font-size:18px}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.transport{min-height:230px;gap:10px;grid-template-rows:minmax(52px,1fr) minmax(96px,1.7fr) minmax(44px,.85fr)}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{min-height:52px;font-size:20px;border-radius:14px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{min-height:96px;border-radius:16px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip svg{width:44px;height:44px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{min-height:44px;font-size:16px;border-radius:13px}
+}
+
+
+/* Source layer: tempolive-stage-detail-v2112 */
+/* v2.1.12: stage-only song meter and a generous LIVE launcher.
+   The original controls, audio paths, setlist and normal layout are preserved. */
+.stage-song-line{display:contents}
+.stage-meter,.stage-live-slot{display:none}
+body.design-refresh.focus-mode:not(.tour-active) .stage-song-line{
+ display:flex;align-items:baseline;gap:10px;min-width:0;width:100%;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-head #currentTitle{
+ flex:0 1 auto;width:auto;min-width:0;max-width:100%;
+}
+body.design-refresh.focus-mode:not(.tour-active) .stage-meter{
+ display:inline-block;flex:none;color:var(--muted);font-size:15px;font-weight:500;
+ line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0;
+}
+/* Place the original room-gated launcher IN the existing stage header, not over
+   a tempo/transport target. The slot is display:contents to avoid extra sizing. */
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;
+ grid-template-areas:'title restore' 'live live';align-items:center;
+ gap:12px;min-height:0;padding:0;
+}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-head>.metro-song-details{grid-area:title}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #focusBtn{
+ grid-area:restore;position:static;inset:auto;justify-self:end;
+}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) .stage-live-slot{display:contents}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen{
+ grid-area:live;position:relative;inset:auto;transform:none;
+ display:flex;flex-direction:row;align-items:center;justify-content:center;
+ width:100%;min-width:0;max-width:none;height:60px;min-height:60px;
+ margin:0;padding:10px 16px;gap:10px;z-index:1;
+ border:1.5px solid var(--line);border-radius:14px;
+ background:var(--soft);color:var(--ink);box-shadow:none;
+ touch-action:manipulation;
+}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen:hover{border-color:var(--muted)}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen:active{
+ background:var(--strong);color:var(--on-strong);border-color:var(--strong);
+}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen>.band-tab-icon{
+ position:static;width:26px;height:26px;flex:none;order:0;
+}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen .band-tab-icon>svg{width:26px;height:26px}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen .band-tab-arrow{display:none}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen>.band-tab-live{
+ order:1;font-size:15px;line-height:1.3;font-weight:700;text-transform:uppercase;letter-spacing:.025em;
+}
+body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen>.band-tab-title{
+ order:2;font-size:17px;line-height:1.3;font-weight:600;writing-mode:horizontal-tb;letter-spacing:0;
+}
+@media(min-width:600px){
+ body.design-refresh.focus-mode:not(.tour-active) .stage-meter{font-size:18px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{
+  grid-template-columns:minmax(0,1fr) 210px 44px;
+  grid-template-areas:'title live restore';column-gap:16px;row-gap:0;
+ }
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen{height:64px;min-height:64px;gap:8px;padding:10px 12px}
+}
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+ body.design-refresh.focus-mode:not(.tour-active) .stage-meter{font-size:20px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{padding:0 0 6px;min-height:70px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen{height:64px;min-height:64px}
+}
+@media(min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .stage-meter{font-size:16px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{
+  grid-template-columns:minmax(0,1fr) 200px 44px;min-height:62px;padding:0 0 6px;column-gap:12px;
+ }
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen{height:56px;min-height:56px}
+}
+@media(max-width:359px){
+ body.design-refresh.focus-mode:not(.tour-active) .stage-song-line{gap:8px}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-meter{font-size:14px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen{gap:9px}
+}
+
+
+
+   In stage view only, flatten the transport layout box into the card grid.
+   DOM and keyboard order remain Play, previous, next, Tap, subdivisions. */
+#localNoteHint{font-size:12px;color:var(--muted);line-height:1.55;margin-top:6px}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+ grid-template-rows:auto minmax(140px,1fr) clamp(80px,11.5dvh,120px) clamp(80px,12dvh,120px) 72px;
+ grid-template-areas:'song song song song song song' 'tempo tempo tempo tempo tempo tempo' 'play play play play play play' 'previous previous previous next next next' 'tap tap notes notes notes notes';
+ gap:12px;align-items:stretch;overflow-y:auto;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.transport{display:contents!important}
+body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{
+ grid-area:play;min-height:80px;height:100%;width:100%;min-width:0;margin:0;
+ padding:12px 18px;font-size:clamp(25px,6vw,32px);font-weight:700;line-height:1.4;border-radius:18px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn svg{width:32px;height:32px}
+body.design-refresh.focus-mode:not(.tour-active) .transport #transportPrevSong{grid-area:previous}
+body.design-refresh.focus-mode:not(.tour-active) .transport #transportNextSong{grid-area:next}
+body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{
+ width:100%;height:100%;min-height:80px;min-width:0;padding:12px;border-radius:16px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{
+ grid-area:tap;min-height:44px;height:100%;width:100%;min-width:0;margin:0;
+ padding:8px 7px;font-size:19px;font-weight:550;line-height:1.35;border-radius:12px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.settings-grid{
+ grid-area:notes;display:block!important;align-self:stretch;max-width:none;min-width:0;
+ width:100%;height:100%;margin:0;padding:0;border:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid>div:not(:nth-child(2)){display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid>div:nth-child(2){display:block!important;height:100%;min-width:0}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-segment{
+ display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));width:100%;height:100%;min-height:44px;
+ min-width:0;max-width:none;margin:0;padding:3px;gap:4px;border-radius:12px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option{
+ min-height:44px;min-width:44px;width:100%;height:100%;flex-direction:row;
+ gap:4px;padding:6px 3px;font-size:20px;line-height:1.2;border-radius:9px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option svg{width:22px;height:28px}
+body.design-refresh.focus-mode:not(.tour-active) #noteLabel,
+body.design-refresh.focus-mode:not(.tour-active) #localNoteHint{display:none}
+@media(max-width:480px) and (max-height:750px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  --live-bpm:clamp(92px,28vw,140px);gap:8px;padding:12px;
+  grid-template-rows:auto minmax(120px,1fr) 84px 80px 64px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group{gap:8px;min-height:0}
+}
+@media(max-width:480px) and (max-height:640px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{gap:6px;padding:8px;grid-template-rows:auto minmax(110px,1fr) 76px 76px 60px}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group{gap:2px;min-height:0}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-zone{gap:0;min-height:0}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control{min-height:60px}
+ body.design-refresh.focus-mode:not(.tour-active) .bpm-caption{min-height:18px}
+ body.design-refresh.focus-mode:not(.tour-active) .bpm-caption strong{font-size:12px}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group>#beats{min-height:36px;gap:6px}
+ body.design-refresh.focus-mode:not(.tour-active) #beats>.beat{width:36px;height:36px;min-height:36px;flex-basis:36px;font-size:16px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{min-height:76px;font-size:24px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{min-height:76px}
+ body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-segment{padding:3px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{gap:6px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen{height:44px;min-height:44px;padding:6px 10px}
+}
+@media(min-width:600px) and (orientation:portrait){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{grid-template-rows:auto minmax(180px,1fr) clamp(96px,12dvh,144px) clamp(100px,12dvh,150px) 80px;gap:16px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{font-size:32px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{font-size:24px}
+ body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option{font-size:24px}
+}
+@media(min-width:900px) and (min-aspect-ratio:1/1),(min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-template-rows:auto minmax(110px,.9fr) minmax(100px,1.1fr) minmax(72px,.55fr);
+  grid-template-areas:'song song song song song song song song song song song song' 'tempo tempo tempo tempo tempo tempo play play play play play play' 'tempo tempo tempo tempo tempo tempo previous previous previous next next next' 'tempo tempo tempo tempo tempo tempo tap tap notes notes notes notes';
+  gap:16px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{font-size:clamp(28px,2.8vw,40px);border-radius:22px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn svg{width:36px;height:36px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{min-height:100px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{font-size:24px}
+ body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option{font-size:24px}
+ body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option svg{width:28px;height:36px}
+}
+@media(min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{padding:8px;gap:6px 10px;grid-template-rows:auto minmax(72px,.9fr) minmax(68px,1.1fr) 60px}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card>.metro-head,
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{min-height:44px;padding:0;gap:8px}
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) #bandQuickOpen{height:44px;min-height:44px;padding:6px 10px}
+ body.design-refresh.focus-mode:not(.tour-active) .stage-tempo-group{min-height:0;gap:8px}
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{font-size:clamp(88px,32vh,156px);height:1.1em}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn{min-height:72px;padding:8px 12px;font-size:24px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #playBtn svg{width:28px;height:28px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip{min-height:68px;padding:8px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport>.transport-skip svg{width:36px;height:36px}
+ body.design-refresh.focus-mode:not(.tour-active) .transport #tapBtn{font-size:16px;padding:6px}
+ body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-segment{padding:3px;gap:3px}
+ body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option{font-size:17px}
+ body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option svg{width:20px;height:26px}
+}
+
+/* Keep stage digits the same readable size as their button labels. */
+body.design-refresh.focus-mode:not(.tour-active) .settings-grid .note-option span{font-size:inherit;line-height:inherit}
+
+/* Non-overlapping Stage Mode placement for #quickSync and clean flex/grid guards across all sizes */
+body.design-refresh:not(.focus-mode) .band-quick-open{position:static;right:auto;top:auto;transform:none;width:100%;height:44px;min-height:44px;padding:6px 14px;flex-direction:row;border-radius:12px;box-shadow:none}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+ grid-template-rows:max-content minmax(max-content,1fr) clamp(76px,11dvh,118px) clamp(76px,11dvh,118px) 68px;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>.metro-head{min-height:max-content}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card>#quickSync{
+ grid-area:sync;grid-column:1/-1;width:100%;max-width:none;margin:0;align-self:start;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+ grid-template-rows:max-content minmax(max-content,1fr) minmax(68px,10dvh) minmax(68px,10dvh) minmax(58px,auto) max-content;
+ grid-template-areas:'song song song song song song' 'tempo tempo tempo tempo tempo tempo' 'play play play play play play' 'previous previous previous next next next' 'tap tap notes notes notes notes' 'sync sync sync sync sync sync';
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .stage-tempo-group{
+ gap:clamp(6px,1.2dvh,12px);min-height:0;
+}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .tempo-control{min-height:60px}
+body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .tempo-control #bpm{
+ font-size:clamp(68px,min(26vw,22dvh),180px);height:1.08em;
+}
+@media(max-width:480px) and (max-height:750px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  grid-template-rows:max-content minmax(max-content,1fr) 80px 76px 60px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+  grid-template-rows:max-content minmax(max-content,1fr) 68px 68px 56px max-content;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport #playBtn,
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport>.transport-skip{min-height:64px;height:100%}
+}
+@media(max-width:480px) and (max-height:640px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  grid-template-rows:max-content minmax(max-content,1fr) 76px 76px 60px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+  grid-template-rows:max-content minmax(max-content,1fr) 64px 64px 52px max-content;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport #playBtn,
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport>.transport-skip{min-height:60px;height:100%}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport #tapBtn,
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .settings-grid .note-segment{min-height:48px;height:100%}
+}
+@media(min-width:600px) and (orientation:portrait){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  grid-template-rows:max-content minmax(max-content,1fr) clamp(90px,12dvh,140px) clamp(90px,12dvh,140px) 76px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+  grid-template-rows:max-content minmax(max-content,1fr) clamp(80px,11dvh,124px) clamp(80px,11dvh,124px) 70px max-content;
+ }
+}
+@media(min-width:900px) and (min-aspect-ratio:1/1),(min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro-head{
+  padding:0 0 6px;min-height:max-content;
+ }
+ body.design-refresh.focus-mode.band-in-room:not(.tour-active) #focusBtn{
+  position:static;top:auto;right:auto;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  --live-bpm:clamp(96px,min(18vw,34dvh),340px);
+  grid-template-rows:max-content minmax(max-content,.9fr) minmax(90px,1.1fr) minmax(68px,.55fr);
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+  --live-bpm:clamp(74px,min(16vw,25dvh),260px);
+  grid-template-rows:max-content minmax(max-content,.85fr) minmax(80px,1fr) minmax(60px,.55fr) max-content;
+  grid-template-areas:'song song song song song song song song song song song song' 'tempo tempo tempo tempo tempo tempo play play play play play play' 'tempo tempo tempo tempo tempo tempo previous previous previous next next next' 'tempo tempo tempo tempo tempo tempo tap tap notes notes notes notes' 'sync sync sync sync sync sync sync sync sync sync sync sync';
+ }
+}
+@media(min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card{
+  grid-template-rows:max-content minmax(72px,.9fr) minmax(68px,1.1fr) 60px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .tempo-control #bpm{font-size:clamp(68px,22vh,132px);height:1.08em}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+  grid-template-rows:max-content minmax(56px,.85fr) minmax(56px,1fr) minmax(52px,auto) max-content;
+  gap:6px 10px;
+ }
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport #playBtn,
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport>.transport-skip{min-height:52px;height:100%}
+ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .tempo-control #bpm{
+  font-size:clamp(58px,18vh,108px);
+ }
+}
