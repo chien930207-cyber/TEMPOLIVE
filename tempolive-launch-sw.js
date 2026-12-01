@@ -7,7 +7,7 @@
 const OWN_BASE = new URL('./', self.location.href);
 const ROOT = OWN_BASE.pathname;
 const EXPECTED_SCOPE = OWN_BASE.href;
-const CACHE_NAME = 'tempolive-app-v2.5.1-r4';
+const CACHE_NAME = 'tempolive-app-v2.5.1-r5';
 
 const ENTRY_PATHS = new Set([
   ROOT,
@@ -36,6 +36,7 @@ const PRECACHE_ASSETS = [
   'scripts/stage-media.js',
   'scripts/prompts-tools.js',
   'scripts/recovery-dialog.js',
+  'scripts/analytics.js',
   'app-icon-192.png',
   'app-icon-512.png',
   'apple-touch-icon.png',

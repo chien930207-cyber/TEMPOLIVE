@@ -1,4 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>節奏記憶挑戰</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QB7GDXQ7QJ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QB7GDXQ7QJ');</script>
 <style>
 :root{--bg:#f7f7f5;--surface:#fff;--soft:#f2f2f0;--ink:#20211f;--muted:#6c6d67;--line:#e5e5df;--strong:#232420;--on-strong:#fff;--track:#b0b1a8}
 :root[data-theme=dark]{--bg:#191a18;--surface:#232421;--soft:#2d2e2a;--ink:#f3f3ed;--muted:#b0b1a8;--line:#3b3c36;--strong:#eeeee7;--on-strong:#20211f;--track:#777970}
@@ -787,4 +790,4 @@ try{setGameTheme(parent.document.documentElement.dataset.theme);}catch(e){setGam
   });
   try{parent.postMessage({type:'rhythm-game-ready',state,highScore},'*');}catch(_){}
 })();
-</script><script>I18N.mount(document);</script></body></html>
+</script><script>I18N.mount(document);document.getElementById('start-btn')?.addEventListener('click',()=>{try{if(typeof window.gtag==='function')window.gtag('event','click_rhythm_start');}catch(_){}});</script></body></html>
