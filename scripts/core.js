@@ -40,7 +40,12 @@ const wallNow = () => performance.timeOrigin + performance.now();
 const clone = x => JSON.parse(JSON.stringify(x));
 const cleanText = (v, n = 40) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
 function id() { return crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint32Array(3))].map(x => x.toString(16)).join(''); }
-function defaultAccents(meter) { const [n, d] = meter.split('/').map(Number); return Array.from({ length: n }, (_, i) => i === 0 || (d === 8 && n % 3 === 0 && i % 3 === 0) ? 2 : 1); }
+function legacyDefaultAccents(meter) { const [n, d] = meter.split('/').map(Number); return Array.from({ length: n }, (_, i) => i === 0 || (d === 8 && n % 3 === 0 && i % 3 === 0) ? 2 : 1); }
+function defaultAccents(meter) { const n = Number(meter.split('/')[0]); return Array.from({ length: n }, () => 1); }
+function isLegacyDefaultAccents(meter, accents) {
+    const legacy = legacyDefaultAccents(meter);
+    return Array.isArray(accents) && accents.length === legacy.length && accents.every((v, i) => v === legacy[i]);
+}
 function validSettings(x, strict = false) {
     if (!x || typeof x !== 'object')
         throw Error('Invalid settings');
@@ -51,18 +56,18 @@ function validSettings(x, strict = false) {
     const accents = Array.isArray(x.accents) && x.accents.length === n && x.accents.every(v => [0, 1, 2].includes(v)) ? [...x.accents] : defaultAccents(x.meter);
     return { bpm: clamp(Math.round(bpm), 40, 300), meter: x.meter, note, countIn, accents };
 }
-const DEFAULT_SETTINGS = { bpm: 120, meter: '4/4', note: 4, countIn: 0, accents: [2, 1, 1, 1] };
+const DEFAULT_SETTINGS = { bpm: 120, meter: '4/4', note: 4, countIn: 0, accents: [1, 1, 1, 1] };
 const SAMPLE_SONGS = [
     { id: 'sample-1', name: TEXT.sample1, sample: true, settings: { ...DEFAULT_SETTINGS, note: 8 } },
     { id: 'sample-2', name: TEXT.sample2, sample: true, settings: { ...DEFAULT_SETTINGS, bpm: 72 } },
-    { id: 'sample-3', name: TEXT.sample3, sample: true, settings: { bpm: 96, meter: '4/4', note: 8, countIn: 0, accents: [2, 1, 1, 1] } }
+    { id: 'sample-3', name: TEXT.sample3, sample: true, settings: { bpm: 96, meter: '4/4', note: 8, countIn: 0, accents: [1, 1, 1, 1] } }
 ];
 const ACCENT_CARRY_LIMIT = Math.max(...CONFIG.meters.map(m => Number(m.split('/')[0])));
 function isAccentList(value) {
     return Array.isArray(value) && value.length > 0 && value.length <= ACCENT_CARRY_LIMIT && value.every(level => level === 0 || level === 1 || level === 2);
 }
 function accentCarryFrom(accents) {
-    const beats = isAccentList(accents) ? [...accents] : [2, 1, 1, 1];
+    const beats = isAccentList(accents) ? [...accents] : [1, 1, 1, 1];
     return { uniform: beats.every(level => level === beats[0]) ? beats[0] : null, beats };
 }
 function fitAccentCarry(meter, carry) {
@@ -107,7 +112,7 @@ const AUDIO_POWER = Object.freeze({
     boost: { label: '加強', gain: 1.55, length: 1.35, hold: .19, decay: 1.85, normal: .97, sub: .86, description: '較高的發聲密度，弱拍與細分音更明顯。' }
 });
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const initial = { settings: clone(DEFAULT_SETTINGS), accentCarry: accentCarryFrom(DEFAULT_SETTINGS.accents), songs: clone(SAMPLE_SONGS), activeId: null, volume: 70, mute: false, tone: 'marimba', audioPower: 'boost', audioUiVersion: 14, latency: 0, autoLatency: true, keepAwake: true, continueAudio: true, localNote: 0, theme: 'light', screenFlash: false, name: '' };
+const initial = { settings: clone(DEFAULT_SETTINGS), accentCarry: accentCarryFrom(DEFAULT_SETTINGS.accents), songs: clone(SAMPLE_SONGS), activeId: null, volume: 70, mute: false, tone: 'marimba', audioPower: 'boost', audioUiVersion: 14, accentDefaultVersion: 2, latency: 0, autoLatency: true, keepAwake: true, continueAudio: true, localNote: 0, theme: 'light', screenFlash: false, name: '' };
 let state = clone(initial);
 try {
     const saved = JSON.parse(localStorage.getItem(CONFIG.storageKey) || 'null');
@@ -116,6 +121,15 @@ try {
         state.accentCarry = restoreAccentCarry(saved.accentCarry, state.settings);
         if (Array.isArray(saved.songs) && saved.songs.length <= CONFIG.maxSongs) {
             state.songs = saved.songs.map(s => ({ id: cleanText(s.id, 64) || id(), name: cleanText(s.name) || TEXT.free, sample: !!s.sample, settings: validSettings(s.settings) }));
+        }
+        if (saved.accentDefaultVersion !== 2) {
+            if (isLegacyDefaultAccents(state.settings.meter, state.settings.accents)) {
+                state.settings.accents = defaultAccents(state.settings.meter);
+                state.accentCarry = accentCarryFrom(state.settings.accents);
+            }
+            state.songs = state.songs.map(s => (s.sample && isLegacyDefaultAccents(s.settings.meter, s.settings.accents)
+                ? { ...s, settings: { ...s.settings, accents: defaultAccents(s.settings.meter) } }
+                : s));
         }
         state.activeId = state.songs.some(s => s.id === saved.activeId) ? saved.activeId : null;
         state.volume = clamp(Number(saved.volume) || 0, 0, 100);
