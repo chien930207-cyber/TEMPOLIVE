@@ -30,9 +30,9 @@
 <meta content="light dark" name="color-scheme"/>
 <meta content="#f6f6f4" name="theme-color"/>
 <meta content="TEMPOLIVE 連線節拍器：調整節奏、準備歌單、與團隊同步播放與 LIVE 傳話。" name="description"/>
-<meta content="2.5.1" name="application-version"/>
-<meta content="2.5.1" name="tempolive-version"/>
-<meta content="2.5.1-system-speech" name="tempolive-build"/>
+<meta content="2.6.0" name="application-version"/>
+<meta content="2.6.0" name="tempolive-version"/>
+<meta content="2.6.0-system-speech" name="tempolive-build"/>
 <meta content="live-entry-single-png" name="tempolive-icon-release"/>
 <meta content="modular-offline-r1" name="tempolive-entry-release"/>
 <link href="./site.webmanifest?v=launch-r2" rel="manifest"/>
@@ -45,7 +45,7 @@
 <meta content="app-r5-offline-modular" name="tempolive-app-release"/>
 <meta content="launch-r2" name="tempolive-launch-release"/>
 <meta content="/TEMPOLIVE/" name="tempolive-app-id"/>
-<meta content="2.5.1-modular-offline" name="tempolive-release"/>
+<meta content="2.6.0-modular-offline" name="tempolive-release"/>
 <meta content="index,follow,max-image-preview:large" name="robots"/>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QB7GDXQ7QJ"></script>
@@ -112,6 +112,8 @@ gtag('config', 'G-QB7GDXQ7QJ');
 <symbol id="i-tutorial" viewBox="0 0 24 24"><path d="M3 5.5c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0-3-1.5-6-1.5-9 0v-14Z"></path><path d="M12 5.5v14M6 8h3M6 11h3m6-3 3 2-3 2V8Z"></path></symbol>
 <symbol id="i-tour-pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 1v3m0 16v3M1 12h3m16 0h3"></path></symbol>
 <symbol id="i-tour-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"></path></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"></path></symbol>
+<symbol id="i-drag" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.25" fill="currentColor" stroke="none"></circle><circle cx="15" cy="6" r="1.25" fill="currentColor" stroke="none"></circle><circle cx="9" cy="12" r="1.25" fill="currentColor" stroke="none"></circle><circle cx="15" cy="12" r="1.25" fill="currentColor" stroke="none"></circle><circle cx="9" cy="18" r="1.25" fill="currentColor" stroke="none"></circle><circle cx="15" cy="18" r="1.25" fill="currentColor" stroke="none"></circle></symbol>
 </defs></svg>
 
 <a class="skip-control" href="#metroControls">跳至節拍控制</a>
@@ -237,7 +239,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
           <h2>歌曲清單<span class="song-count" id="songCount">03</span></h2>
           <button class="text-btn" id="freeMode" type="button">自由練習</button>
         </div>
-        <p class="section-intro">事先設好速度，現場一鍵切換。</p>
+        <p class="section-intro">事先設好速度，拖曳左側圖示排序，右滑刪除。</p>
         <ol class="song-list" id="songList"></ol>
         <div aria-label="歌曲快速切換" class="song-actions song-navigation" role="group">
           <button aria-label="切換前一首" class="btn song-step" id="prevSong" title="前一首" type="button"><svg aria-hidden="true" class="song-prev-icon"><use href="#i-next"></use></svg><span>前一首</span></button>
@@ -301,7 +303,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
 
   <footer class="footer">
     <span><svg aria-hidden="true"><use href="#i-shield"></use></svg>歌單與個人設定儲存於此瀏覽器，不會自動跨裝置同步。</span>
-    <div class="shortcut-help"><span><kbd>空白鍵</kbd> 播放 / 停止</span><span><kbd>T</kbd> 測速</span><span><kbd>N</kbd> 下一首</span></div>
+    <div class="shortcut-help"><span><kbd>空白鍵</kbd> 播放 / 停止</span><span class="host-only-shortcut"><kbd>T</kbd> 測速</span><span class="host-only-shortcut"><kbd>N</kbd> 下一首</span></div>
   </footer>
 </main>
 </div>
@@ -489,6 +491,45 @@ gtag('config', 'G-QB7GDXQ7QJ');
   <div class="tour-coach-scroll"><p class="tour-chapter" id="tourChapter"></p><div aria-atomic="true" aria-live="polite" role="status"><h2 id="tourStepTitle" tabindex="-1"></h2><p id="tourStepBody"></p></div><div class="tour-location"><svg aria-hidden="true"><use href="#i-tour-pin"></use></svg><span id="tourLocation"></span></div><div class="tour-jump"><label for="tourJump" id="tourJumpLabel"></label><select id="tourJump"></select></div><p class="tour-readonly-note" id="tourReadonly"></p></div>
   <div class="tour-coach-footer"><div class="tour-progress-row"><div aria-hidden="true" class="tour-progress-track"><div class="tour-progress-fill" id="tourProgress"></div></div><span class="tour-counter" id="tourCounter"></span></div><div class="tour-nav"><button class="btn" id="tourPrev" type="button"><svg aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-tour-arrow"></use></svg><span id="tourPrevLabel"></span></button><button class="btn primary" id="tourNext" type="button"><span id="tourNextLabel"></span><svg aria-hidden="true"><use href="#i-tour-arrow"></use></svg></button></div></div>
 </aside>
+
+<dialog aria-describedby="whatsNewSubtitle" aria-labelledby="whatsNewTitle" id="whatsNewDialog">
+  <div class="dialog-head wn-head">
+    <div class="wn-title-wrap">
+      <span class="pill wn-version" id="whatsNewBadge">v2.6.0 更新介紹</span>
+      <h2 id="whatsNewTitle">這次有什麼新改動</h2>
+      <p class="wn-subtitle" id="whatsNewSubtitle">讓團員跟拍更專心，歌單整理更順手。</p>
+    </div>
+    <button aria-label="關閉更新介紹" autofocus="" class="icon-btn" data-close="whatsNewDialog" id="whatsNewClose" type="button"><svg aria-hidden="true"><use href="#i-close"></use></svg></button>
+  </div>
+  <div class="dialog-body wn-body">
+    <ul class="wn-list">
+      <li class="wn-item">
+        <span aria-hidden="true" class="wn-icon"><svg><use href="#i-people"></use></svg></span>
+        <div>
+          <strong>連線團員畫面更精簡</strong>
+          <p>非主持人加入房間後，自動隱藏測速、上下首與歌單等主持操作，只保留收聽、耳機同步與即時傳話。</p>
+        </div>
+      </li>
+      <li class="wn-item">
+        <span aria-hidden="true" class="wn-icon"><svg><use href="#i-trash"></use></svg></span>
+        <div>
+          <strong>歌單右滑即可刪除</strong>
+          <p>在歌曲清單往右滑動就能直接刪除歌曲，並提供「復原」提示，整理歌單更快速。</p>
+        </div>
+      </li>
+      <li class="wn-item">
+        <span aria-hidden="true" class="wn-icon"><svg><use href="#i-drag"></use></svg></span>
+        <div>
+          <strong>歌單可拖曳調整順序</strong>
+          <p>按住歌曲左側拖曳圖示上下移動，即可直接重新排列歌單順序。</p>
+        </div>
+      </li>
+    </ul>
+    <div class="dialog-actions wn-actions">
+      <button class="btn primary full" id="whatsNewConfirm" type="button">開始使用</button>
+    </div>
+  </div>
+</dialog>
 
 <noscript><p style="padding:20px;text-align:center">請開啟 JavaScript 以使用節拍器。</p></noscript>
 </body>

@@ -461,3 +461,36 @@ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro
 #sharePromptDialog .sp-copy-backup-button:hover:not(:disabled){background:var(--soft);border-color:var(--muted)}
 #sharePromptDialog .sp-copy-backup-button:active:not(:disabled){transform:translateY(1px)}
 #sharePromptDialog.sp-share-open .sp-dismiss-actions{margin-top:8px}
+
+/* First-launch version What's New dialog */
+#whatsNewDialog{
+  width:min(440px,calc(100vw - 26px));padding:0;overflow:hidden;border-radius:22px;
+}
+#whatsNewDialog[open]{display:flex;flex-direction:column;animation:install-sheet-in .18s ease-out}
+#whatsNewDialog .wn-head{
+  align-items:flex-start;padding:20px 20px 14px 22px;border-bottom:1px solid var(--line);gap:12px;
+}
+#whatsNewDialog .wn-title-wrap{min-width:0;flex:1}
+#whatsNewDialog .wn-version{margin-bottom:8px;font-weight:650}
+#whatsNewDialog #whatsNewTitle{font-size:21px;line-height:1.35;margin:0}
+#whatsNewDialog .wn-subtitle{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 0 0}
+#whatsNewDialog .wn-body{padding:16px 22px 20px;overflow-y:auto;overscroll-behavior:contain}
+#whatsNewDialog .wn-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+#whatsNewDialog .wn-item{
+  display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;
+}
+#whatsNewDialog .wn-icon{
+  width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:var(--soft);border:1px solid var(--line);color:var(--ink);margin-top:1px;
+}
+#whatsNewDialog .wn-icon svg{width:18px;height:18px;stroke-width:1.75}
+#whatsNewDialog .wn-item strong{display:block;font-size:15px;font-weight:650;line-height:1.45;margin-bottom:2px}
+#whatsNewDialog .wn-item p{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
+#whatsNewDialog .wn-actions{margin-top:18px}
+@media(max-width:480px){
+  #whatsNewDialog .wn-head{padding:17px 16px 12px 18px}
+  #whatsNewDialog .wn-body{padding:14px 18px 18px}
+  #whatsNewDialog #whatsNewTitle{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){#whatsNewDialog[open]{animation:none}}
+

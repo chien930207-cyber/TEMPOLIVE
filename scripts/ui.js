@@ -27,6 +27,7 @@ function renderBeatLayout(settings) {
 }
 function renderControls() {
     const follower = room.role === 'guest', busy = room.role === 'connecting' || room.recovering, settings = follower ? desiredEvent().settings : state.settings;
+    document.body.classList.toggle('room-guest', follower);
     if (!follower)
         guestAudioRecoveryRequired = false;
     $('bpm').value = settings.bpm;
@@ -97,6 +98,254 @@ function renderAudioStatus() {
         guestAudioRecoveryRequired = true;
     window.TempoliveMediaControls?.refresh();
 }
+function moveSongAt(fromIndex, toIndex) {
+    if (fromIndex < 0 || toIndex < 0 || fromIndex >= state.songs.length || toIndex >= state.songs.length || fromIndex === toIndex)
+        return false;
+    const [moved] = state.songs.splice(fromIndex, 1);
+    state.songs.splice(toIndex, 0, moved);
+    saveLocal(true);
+    renderSongs();
+    return true;
+}
+function attachSongDrag(dragBtn, li, song) {
+    let dragging = false, pointerId = null, grabOffset = 0, currentY = 0, lastClientY = 0, scrollRaf = 0;
+    const list = $('songList');
+    const canDrag = () => state.songs.length > 1 && room.role !== 'guest' && room.role !== 'connecting' && !room.recovering && !document.body.classList.contains('focus-mode');
+    const stopAutoScroll = () => {
+        if (scrollRaf) {
+            cancelAnimationFrame(scrollRaf);
+            scrollRaf = 0;
+        }
+    };
+    const syncPosition = (clientY) => {
+        const beforeTop = li.getBoundingClientRect().top - currentY;
+        let prev = li.previousElementSibling;
+        while (prev) {
+            const r = prev.getBoundingClientRect();
+            if (clientY < r.top + r.height * 0.5) {
+                list.insertBefore(li, prev);
+                prev = li.previousElementSibling;
+            }
+            else
+                break;
+        }
+        let next = li.nextElementSibling;
+        while (next) {
+            const r = next.getBoundingClientRect();
+            if (clientY > r.top + r.height * 0.5) {
+                list.insertBefore(next, li);
+                next = li.nextElementSibling;
+            }
+            else
+                break;
+        }
+        const restingTop = li.getBoundingClientRect().top - currentY;
+        const nextY = (clientY - grabOffset) - restingTop;
+        currentY = Number.isFinite(nextY) ? nextY : (restingTop === beforeTop ? currentY : 0);
+        li.style.transform = 'translateY(' + currentY + 'px)';
+    };
+    const stepAutoScroll = () => {
+        if (!dragging) {
+            scrollRaf = 0;
+            return;
+        }
+        const rect = list.getBoundingClientRect();
+        let delta = 0;
+        if (lastClientY < rect.top + 32)
+            delta = -Math.ceil((rect.top + 32 - lastClientY) * 0.28);
+        else if (lastClientY > rect.bottom - 32)
+            delta = Math.ceil((lastClientY - (rect.bottom - 32)) * 0.28);
+        if (delta !== 0) {
+            const prevScroll = list.scrollTop;
+            list.scrollTop += delta;
+            if (list.scrollTop !== prevScroll)
+                syncPosition(lastClientY);
+        }
+        scrollRaf = requestAnimationFrame(stepAutoScroll);
+    };
+    const finish = (commit) => {
+        if (!dragging)
+            return;
+        dragging = false;
+        stopAutoScroll();
+        if (pointerId !== null) {
+            try {
+                if (dragBtn.hasPointerCapture?.(pointerId))
+                    dragBtn.releasePointerCapture(pointerId);
+            }
+            catch (_) { }
+            pointerId = null;
+        }
+        li.classList.remove('dragging');
+        list.classList.remove('reordering');
+        li.style.transform = '';
+        currentY = 0;
+        if (commit) {
+            const orderedIds = [...list.children].map(el => el.dataset.songId).filter(Boolean);
+            const changed = orderedIds.length === state.songs.length && orderedIds.some((sid, idx) => state.songs[idx]?.id !== sid);
+            if (changed) {
+                const byId = new Map(state.songs.map(s => [s.id, s]));
+                state.songs = orderedIds.map(sid => byId.get(sid)).filter(Boolean);
+                saveLocal(true);
+            }
+        }
+        renderSongs();
+    };
+    dragBtn.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || e.isPrimary === false || !canDrag())
+            return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true;
+        pointerId = e.pointerId;
+        lastClientY = e.clientY;
+        currentY = 0;
+        grabOffset = e.clientY - li.getBoundingClientRect().top;
+        li.classList.add('dragging');
+        list.classList.add('reordering');
+        try {
+            dragBtn.setPointerCapture(pointerId);
+        }
+        catch (_) { }
+        stepAutoScroll();
+    });
+    dragBtn.addEventListener('pointermove', e => {
+        if (!dragging || e.pointerId !== pointerId)
+            return;
+        e.preventDefault();
+        lastClientY = e.clientY;
+        syncPosition(e.clientY);
+    });
+    dragBtn.addEventListener('pointerup', e => {
+        if (e.pointerId === pointerId)
+            finish(true);
+    });
+    dragBtn.addEventListener('pointercancel', e => {
+        if (e.pointerId === pointerId)
+            finish(false);
+    });
+    dragBtn.addEventListener('lostpointercapture', () => {
+        if (dragging)
+            finish(true);
+    });
+    dragBtn.addEventListener('keydown', e => {
+        if (!canDrag() || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown'))
+            return;
+        e.preventDefault();
+        e.stopPropagation();
+        const from = state.songs.findIndex(s => s.id === song.id);
+        const to = from + (e.key === 'ArrowUp' ? -1 : 1);
+        if (moveSongAt(from, to)) {
+            list.querySelector(`[data-song-id="${song.id}"] .song-drag`)?.focus({ preventScroll: true });
+        }
+    });
+}
+function attachSongSwipe(li, fg, bg, bgText, song) {
+    let active = false, swiping = false, startX = 0, startY = 0, dx = 0, pointerId = null, wasReady = false, suppressClickUntil = 0;
+    const canSwipe = () => room.role !== 'guest' && room.role !== 'connecting' && !room.recovering && !document.body.classList.contains('focus-mode');
+    const thresholdFor = () => Math.min(110, Math.max(76, li.clientWidth * 0.34));
+    const reset = () => {
+        active = false;
+        swiping = false;
+        wasReady = false;
+        dx = 0;
+        li.classList.remove('swiping', 'ready-delete');
+        fg.style.transform = '';
+        bg.style.opacity = '';
+        I18N.set(bgText, '刪除');
+    };
+    const releaseCapture = () => {
+        if (pointerId === null)
+            return;
+        try {
+            if (li.hasPointerCapture?.(pointerId))
+                li.releasePointerCapture(pointerId);
+        }
+        catch (_) { }
+        pointerId = null;
+    };
+    li.addEventListener('click', e => {
+        if (performance.now() < suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }, true);
+    li.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || e.isPrimary === false || li.classList.contains('deleting') || li.classList.contains('dragging') || e.target.closest('.song-drag') || !canSwipe())
+            return;
+        active = true;
+        swiping = false;
+        wasReady = false;
+        dx = 0;
+        startX = e.clientX;
+        startY = e.clientY;
+        pointerId = e.pointerId;
+    });
+    li.addEventListener('pointermove', e => {
+        if (!active || e.pointerId !== pointerId)
+            return;
+        const rawDx = e.clientX - startX, rawDy = e.clientY - startY;
+        if (!swiping) {
+            if (Math.abs(rawDy) > 8 && Math.abs(rawDy) >= Math.abs(rawDx)) {
+                active = false;
+                pointerId = null;
+                return;
+            }
+            if (rawDx < -10) {
+                active = false;
+                pointerId = null;
+                return;
+            }
+            if (rawDx > 10 && rawDx > Math.abs(rawDy) * 1.15) {
+                swiping = true;
+                li.classList.add('swiping');
+                try {
+                    li.setPointerCapture(pointerId);
+                }
+                catch (_) { }
+            }
+            else
+                return;
+        }
+        dx = clamp(rawDx, 0, Math.max(li.clientWidth, 160));
+        fg.style.transform = 'translateX(' + dx + 'px)';
+        bg.style.opacity = String(clamp(dx / 44, 0, 1));
+        const ready = dx >= thresholdFor();
+        if (ready !== wasReady) {
+            wasReady = ready;
+            li.classList.toggle('ready-delete', ready);
+            I18N.set(bgText, ready ? '放開刪除' : '刪除');
+        }
+    });
+    const finish = (commit) => {
+        if (!active)
+            return;
+        const wasSwiping = swiping, finalDx = dx, threshold = thresholdFor();
+        releaseCapture();
+        if (wasSwiping) {
+            suppressClickUntil = performance.now() + 350;
+            li.classList.remove('swiping');
+            if (commit && finalDx >= threshold) {
+                active = false;
+                swiping = false;
+                li.classList.add('deleting');
+                fg.style.transform = 'translateX(' + Math.max(li.clientWidth, 260) + 'px)';
+                fg.style.opacity = '0';
+                bg.style.opacity = '0';
+                const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                setTimeout(() => deleteSongById(song.id, { undoable: true }), reduced ? 0 : 170);
+                return;
+            }
+        }
+        reset();
+    };
+    li.addEventListener('pointerup', e => { if (e.pointerId === pointerId)
+        finish(true); });
+    li.addEventListener('pointercancel', e => { if (e.pointerId === pointerId)
+        finish(false); });
+    li.addEventListener('lostpointercapture', () => { if (swiping && !li.classList.contains('deleting'))
+        finish(false); });
+}
 function renderSongs() {
     I18N.set($('songCount'), String(state.songs.length).padStart(2, '0'));
     const list = $('songList');
@@ -111,6 +360,23 @@ function renderSongs() {
     state.songs.forEach((song, i) => {
         const li = document.createElement('li');
         li.className = 'song-item' + (song.id === state.activeId && room.role !== 'guest' ? ' selected' : '');
+        li.dataset.songId = song.id;
+        const bg = document.createElement('div');
+        bg.className = 'song-swipe-bg';
+        bg.setAttribute('aria-hidden', 'true');
+        bg.innerHTML = '<svg><use href="#i-trash"/></svg>';
+        const bgText = document.createElement('span');
+        I18N.set(bgText, '刪除');
+        bg.append(bgText);
+        const fg = document.createElement('div');
+        fg.className = 'song-swipe-fg';
+        const drag = document.createElement('button');
+        drag.type = 'button';
+        drag.className = 'icon-btn song-drag';
+        drag.disabled = state.songs.length <= 1 || room.role === 'guest' || room.role === 'connecting' || room.recovering;
+        I18N.bindAttr(drag, 'aria-label', () => I18N.t('拖曳調整順序：') + I18N.song(song));
+        I18N.attr(drag, 'title', '拖曳調整順序');
+        drag.innerHTML = '<svg aria-hidden="true"><use href="#i-drag"/></svg>';
         const main = document.createElement('button');
         main.className = 'song-main';
         main.disabled = room.role === 'guest' || room.role === 'connecting' || room.recovering;
@@ -133,16 +399,20 @@ function renderSongs() {
         main.addEventListener('click', () => selectSong(song.id, { autoPlay: true }));
         const edit = document.createElement('button');
         edit.className = 'icon-btn song-edit';
-        I18N.bindAttr(edit, 'aria-label', () => I18N.t('編輯 ') + song.name);
+        I18N.bindAttr(edit, 'aria-label', () => I18N.t('編輯 ') + I18N.song(song));
         edit.innerHTML = '<svg><use href="#i-edit"/></svg>';
         edit.addEventListener('click', () => openSong(song.id));
-        li.append(main, edit);
+        fg.append(drag, main, edit);
+        li.append(bg, fg);
+        attachSongDrag(drag, li, song);
+        attachSongSwipe(li, fg, bg, bgText, song);
         list.append(li);
     });
     for (const id of ['prevSong', 'nextSong', 'transportPrevSong', 'transportNextSong'])
         $(id).disabled = state.songs.length === 0 || room.role === 'guest' || room.role === 'connecting' || room.recovering;
 }
 function renderRoom() {
+    document.body.classList.toggle('room-guest', room.role === 'guest');
     const live = room.role === 'host' || room.role === 'guest';
     $('roomIdle').hidden = live;
     $('roomLive').hidden = !live;
@@ -377,20 +647,52 @@ $('songForm').addEventListener('submit', e => {
     toast(stored ? TEXT.saved : '\u6b4c\u66f2\u5df2\u4fdd\u7559\u5728\u76ee\u524d\u9801\u9762\uff0c\u4f46\u700f\u89bd\u5668\u7121\u6cd5\u5132\u5b58\uff1b\u8acb\u5148\u532f\u51fa\u6b4c\u55ae\u5099\u4efd\u3002');
 });
 $('songName').addEventListener('input', () => $('songName').setCustomValidity(I18N.t('')));
-$('deleteSong').addEventListener('click', () => {
-    const song = state.songs.find(s => s.id === editingSong);
-    if (!song || !confirm(I18N.t('確定刪除「' + song.name + '」？')))
-        return;
-    state.songs = state.songs.filter(s => s.id !== editingSong);
-    if (state.activeId === editingSong) {
+function deleteSongById(songId, { undoable = false } = {}) {
+    const index = state.songs.findIndex(s => s.id === songId);
+    if (index < 0)
+        return false;
+    const removed = state.songs[index];
+    const wasActive = state.activeId === songId;
+    state.songs = state.songs.filter(s => s.id !== songId);
+    if (wasActive) {
         state.activeId = null;
         if (room.role !== 'guest')
             commitSettings();
     }
     const stored = saveLocal(true);
     renderControls();
+    if (!undoable) {
+        toast(stored ? '\u5df2\u522a\u9664\u6b4c\u66f2\u3002' : '\u5df2\u5f9e\u76ee\u524d\u9801\u9762\u522a\u9664\uff0c\u4f46\u700f\u89bd\u5668\u672a\u80fd\u4fdd\u5b58\u8b8a\u66f4\uff1b\u8acb\u532f\u51fa\u6b4c\u55ae\u5099\u4efd\u3002');
+        return true;
+    }
+    toast('\u5df2\u522a\u9664\u300c' + I18N.song(removed) + '\u300d', {
+        label: '\u5fa9\u539f',
+        onClick: () => {
+            if (state.songs.some(s => s.id === removed.id))
+                return;
+            const insertAt = clamp(index, 0, state.songs.length);
+            state.songs.splice(insertAt, 0, removed);
+            if (wasActive && room.role !== 'guest' && room.role !== 'connecting' && !room.recovering) {
+                state.activeId = removed.id;
+                requestSettings(clone(removed.settings), { songChange: true, immediate: true, keepAccents: true });
+            }
+            else {
+                if (wasActive)
+                    state.activeId = removed.id;
+                renderControls();
+            }
+            saveLocal(true);
+            toast('\u5df2\u5fa9\u539f\u6b4c\u66f2\u3002');
+        }
+    });
+    return true;
+}
+$('deleteSong').addEventListener('click', () => {
+    const song = state.songs.find(s => s.id === editingSong);
+    if (!song || !confirm(I18N.t('確定刪除「' + song.name + '」？')))
+        return;
+    deleteSongById(editingSong, { undoable: false });
     $('songDialog').close();
-    toast(stored ? '\u5df2\u522a\u9664\u6b4c\u66f2\u3002' : '\u5df2\u5f9e\u76ee\u524d\u9801\u9762\u522a\u9664\uff0c\u4f46\u700f\u89bd\u5668\u672a\u80fd\u4fdd\u5b58\u8b8a\u66f4\uff1b\u8acb\u532f\u51fa\u6b4c\u55ae\u5099\u4efd\u3002');
 });
 $('moveSongUp').addEventListener('click', () => moveSong(-1));
 $('moveSongDown').addEventListener('click', () => moveSong(1));
@@ -1217,5 +1519,75 @@ setTimeout(restorePreviousRoom, 0);
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     window.addEventListener('pagehide', () => { closing = true; audioVisit = null; audioEpoch++; engine.setGameOutputSuppressed(false); bridge()?.hide(); });
     window.MetronomeGameDiagnostics = Object.freeze({ snapshot: () => ({ integrationVersion: '1.17.1-game-audio-switch', metronomeBase: '1.17.1', loaded, open: dialog.open, gameVolume, localAudioHeld: engine.gameOutputSuppressed, previouslyPlaying: audioVisit?.wasPlaying ?? false, audioTransition: lastAudioTransition, game: bridge()?.snapshot() || null }) });
+})();
+(() => {
+    const VERSION = document.querySelector('meta[name="tempolive-version"]')?.content || '2.6.0';
+    const STORAGE_KEY = 'tempolive.whatsnew.version.v1';
+    const dialog = $('whatsNewDialog');
+    if (!dialog)
+        return;
+    let shownThisLoad = false;
+    function readSeen() {
+        try {
+            const value = localStorage.getItem(STORAGE_KEY);
+            if (value !== null)
+                return value;
+        }
+        catch (_) {
+            try {
+                return sessionStorage.getItem(STORAGE_KEY) || '';
+            }
+            catch (__) {
+                return VERSION;
+            }
+        }
+        try {
+            return sessionStorage.getItem(STORAGE_KEY) || '';
+        }
+        catch (_) {
+            return '';
+        }
+    }
+    function markSeen() {
+        shownThisLoad = true;
+        try {
+            localStorage.setItem(STORAGE_KEY, VERSION);
+        }
+        catch (_) { }
+        try {
+            sessionStorage.setItem(STORAGE_KEY, VERSION);
+        }
+        catch (_) { }
+    }
+    function openWhatsNew(force = false) {
+        if (dialog.open || (!force && (shownThisLoad || readSeen() === VERSION)))
+            return false;
+        markSeen();
+        dialog.showModal();
+        $('whatsNewConfirm')?.focus({ preventScroll: true });
+        return true;
+    }
+    $('whatsNewConfirm')?.addEventListener('click', () => {
+        markSeen();
+        dialog.close();
+    });
+    $('whatsNewClose')?.addEventListener('click', () => markSeen());
+    dialog.addEventListener('cancel', () => markSeen());
+    dialog.addEventListener('close', () => markSeen());
+    window.TempoliveWhatsNew = Object.freeze({ version: VERSION, open: () => openWhatsNew(true), markSeen });
+    function tryOpenWhatsNew() {
+        if (shownThisLoad || readSeen() === VERSION)
+            return;
+        if (document.hidden || document.querySelector('dialog[open]') || document.body.classList.contains('tour-active') || room.role !== 'solo')
+            return;
+        openWhatsNew(false);
+    }
+    if (readSeen() !== VERSION) {
+        setTimeout(tryOpenWhatsNew, 420);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !shownThisLoad && readSeen() !== VERSION)
+                setTimeout(tryOpenWhatsNew, 300);
+        });
+    }
 })();
 ;

@@ -185,7 +185,7 @@
 
 (() => {
     'use strict';
-    const state = { release: '2.5.1-modular-offline', phase: 'initializing', applicationReady: false, error: '' };
+    const state = { release: '2.6.0-modular-offline', phase: 'initializing', applicationReady: false, error: '' };
     window.TempoliveStartup = Object.freeze({ snapshot: () => ({ ...state }) });
     window.addEventListener('error', event => { if (!state.applicationReady)
         state.error = String(event.error?.message || event.message || 'Initialization error'); });

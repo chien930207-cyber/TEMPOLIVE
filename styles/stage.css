@@ -53,7 +53,8 @@ body.design-refresh.focus-mode:not(.tour-active) .song-card #freeMode,
 body.design-refresh.focus-mode:not(.tour-active) .song-card .song-navigation,
 body.design-refresh.focus-mode:not(.tour-active) .song-card .song-add-row,
 body.design-refresh.focus-mode:not(.tour-active) .song-card .song-tools,
-body.design-refresh.focus-mode:not(.tour-active) .song-card .song-edit{display:none!important}
+body.design-refresh.focus-mode:not(.tour-active) .song-card .song-edit,
+body.design-refresh.focus-mode:not(.tour-active) .song-card .song-drag{display:none!important}
 body.design-refresh.focus-mode:not(.tour-active) #songList{display:flex;flex-direction:column;flex:1;gap:5px;min-height:0;max-height:none;height:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1px}
 body.design-refresh.focus-mode:not(.tour-active) .song-item{flex-shrink:0;border-radius:11px;min-height:48px}
 body.design-refresh.focus-mode:not(.tour-active) .song-main{padding:10px 8px;gap:7px;min-width:0;width:100%;min-height:48px}
@@ -677,5 +678,57 @@ body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not(
  body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .transport>.transport-skip{min-height:52px;height:100%}
  body.design-refresh.focus-mode:not(.tour-active) .metro-card:has(#quickSync:not([hidden])) .tempo-control #bpm{
   font-size:clamp(58px,18vh,108px);
+ }
+}
+
+/* Connected non-host (guest) simplified layout in normal and stage views */
+body.design-refresh.room-guest:not(.tour-active) .tempo-control .stepper,
+body.design-refresh.room-guest:not(.tour-active) .tempo-range,
+body.design-refresh.room-guest:not(.tour-active) #transportPrevSong,
+body.design-refresh.room-guest:not(.tour-active) #transportNextSong,
+body.design-refresh.room-guest:not(.tour-active) #tapBtn,
+body.design-refresh.room-guest:not(.tour-active) #saveCurrent,
+body.design-refresh.room-guest:not(.tour-active) .song-card,
+body.design-refresh.room-guest:not(.tour-active) .settings-grid>div:not(:nth-child(2)),
+body.design-refresh.room-guest:not(.tour-active) .footer .host-only-shortcut{
+ display:none!important;
+}
+body.design-refresh.room-guest:not(.focus-mode):not(.tour-active) .tempo-control{
+ gap:0;justify-content:center;
+}
+body.design-refresh.room-guest:not(.focus-mode):not(.tour-active) #bpm{
+ max-width:100%;
+}
+body.design-refresh.room-guest:not(.focus-mode):not(.tour-active) .transport{
+ grid-template-columns:minmax(180px,300px);grid-template-rows:auto;justify-content:center;
+}
+body.design-refresh.room-guest:not(.focus-mode):not(.tour-active) .transport #playBtn{
+ grid-column:1;grid-row:1;
+}
+body.design-refresh.room-guest:not(.focus-mode):not(.tour-active) .settings-grid{
+ grid-template-columns:minmax(0,320px);justify-content:center;
+}
+body.design-refresh.focus-mode.room-guest:not(.tour-active) .tempo-control{
+ grid-template-columns:minmax(0,1fr);gap:0;
+}
+body.design-refresh.focus-mode.room-guest:not(.tour-active) .tempo-control #bpm{
+ max-width:100%;
+}
+body.design-refresh.focus-mode.room-guest:not(.tour-active) .metro-card{
+ grid-template-rows:max-content minmax(max-content,1fr) clamp(80px,12dvh,120px) 72px;
+ grid-template-areas:'song song song song song song' 'tempo tempo tempo tempo tempo tempo' 'play play play play play play' 'notes notes notes notes notes notes';
+}
+body.design-refresh.focus-mode.room-guest:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+ grid-template-rows:max-content minmax(max-content,1fr) minmax(72px,11dvh) minmax(58px,auto) max-content;
+ grid-template-areas:'song song song song song song' 'tempo tempo tempo tempo tempo tempo' 'play play play play play play' 'notes notes notes notes notes notes' 'sync sync sync sync sync sync';
+}
+@media(min-width:900px) and (min-aspect-ratio:1/1),(min-width:640px) and (max-height:500px){
+ body.design-refresh.focus-mode.room-guest:not(.tour-active) .metro-card{
+  grid-template-rows:max-content minmax(max-content,.9fr) minmax(88px,1fr) minmax(68px,.6fr);
+  grid-template-areas:'song song song song song song song song song song song song' 'tempo tempo tempo tempo tempo tempo play play play play play play' 'tempo tempo tempo tempo tempo tempo notes notes notes notes notes notes';
+ }
+ body.design-refresh.focus-mode.room-guest:not(.tour-active) .metro-card:has(#quickSync:not([hidden])){
+  grid-template-rows:max-content minmax(max-content,.85fr) minmax(80px,1fr) minmax(60px,.55fr) max-content;
+  grid-template-areas:'song song song song song song song song song song song song' 'tempo tempo tempo tempo tempo tempo play play play play play play' 'tempo tempo tempo tempo tempo tempo notes notes notes notes notes notes' 'sync sync sync sync sync sync sync sync sync sync sync sync';
  }
 }

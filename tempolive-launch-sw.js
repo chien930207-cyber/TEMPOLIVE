@@ -7,7 +7,7 @@
 const OWN_BASE = new URL('./', self.location.href);
 const ROOT = OWN_BASE.pathname;
 const EXPECTED_SCOPE = OWN_BASE.href;
-const CACHE_NAME = 'tempolive-app-v2.5.1-r6';
+const CACHE_NAME = 'tempolive-app-v2.6.0-r1';
 
 const ENTRY_PATHS = new Set([
   ROOT,

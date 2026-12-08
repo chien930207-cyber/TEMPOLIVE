@@ -189,9 +189,11 @@ document.addEventListener('visibilitychange', () => {
 });
 document.addEventListener('freeze', () => flushLocal({ quiet: true }));
 let toastTimer;
-function toast(message) {
+function toast(message, action = null) {
+    const toastEl = $('toast');
     if ($('settingsDialog').open) {
-        $('toast').classList.remove('visible');
+        toastEl.classList.remove('visible', 'has-action');
+        toastEl.replaceChildren();
         I18N.set($('settingsNotice'), message);
         $('settingsNotice').hidden = false;
         clearTimeout(toastTimer);
@@ -199,10 +201,31 @@ function toast(message) {
         return;
     }
     $('settingsNotice').hidden = true;
-    I18N.set($('toast'), message);
-    $('toast').classList.add('visible');
+    toastEl.replaceChildren();
+    if (action && typeof action.onClick === 'function') {
+        const textSpan = document.createElement('span');
+        I18N.set(textSpan, message);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toast-action';
+        I18N.set(btn, action.label || '復原');
+        btn.addEventListener('click', () => {
+            clearTimeout(toastTimer);
+            toastEl.classList.remove('visible', 'has-action');
+            action.onClick();
+        }, { once: true });
+        toastEl.append(textSpan, btn);
+        toastEl.classList.add('has-action');
+    }
+    else {
+        toastEl.classList.remove('has-action');
+        I18N.set(toastEl, message);
+    }
+    toastEl.classList.add('visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 4600);
+    toastTimer = setTimeout(() => {
+        toastEl.classList.remove('visible', 'has-action');
+    }, action ? 5500 : 4600);
 }
 function setIcon(el, name) { const use = el.querySelector('use'); if (use)
     use.setAttribute('href', '#i-' + name); }
