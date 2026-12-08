@@ -1160,7 +1160,7 @@ function armGuestRecoveryOnReturn() {
     if (!engine.isReady() && desiredEvent().playing)
         guestAudioRecoveryRequired = true;
     window.TempoliveAudioContinuity?.check('foreground');
-    room.kickRecovery();
+    room.handlePageResume();
     renderRecoveryControl();
 }
 async function requestWake() {
@@ -1208,7 +1208,8 @@ window.addEventListener('pageshow', armGuestRecoveryOnReturn);
 window.addEventListener('online', () => { $('offlineBanner').hidden = true; });
 window.addEventListener('offline', () => { $('offlineBanner').hidden = false; });
 window.addEventListener('pagehide', () => { localSaveDirty = true; flushLocal({ quiet: true }); room.remember(); });
-window.addEventListener('online', () => room.kickRecovery());
+document.addEventListener('freeze', () => { localSaveDirty = true; flushLocal({ quiet: true }); room.remember(); });
+window.addEventListener('online', () => room.handlePageResume());
 document.addEventListener('resume', () => { armGuestRecoveryOnReturn(); engine.schedule(); });
 const ROOM_UI_COPY = Object.freeze({ "zh-Hant": { "create": "\u5efa\u7acb\u623f\u9593", "join": "\u52a0\u5165\u623f\u9593", "role": "\u6a02\u5668\uff0f\u89d2\u8272", "choose": "\u8acb\u9078\u64c7", "add": "\u65b0\u589e\u6a02\u5668\uff0f\u89d2\u8272", "code": "\u623f\u9593\u4ee3\u78bc", "codeHint": "4 \u4f4d\u6578\u5b57", "liveEnable": "\u958b\u555f live\u50b3\u8a71", "auto": "\u81ea\u52d5\u64ad\u5831", "test": "\u8a66\u807d", "custom": "\u6a02\u5668\uff0f\u89d2\u8272\u540d\u7a31", "confirm": "\u65b0\u589e" }, "en": { "create": "Create room", "join": "Join room", "role": "Instrument / role", "choose": "Select", "add": "Add instrument or role", "code": "Room code", "codeHint": "4-digit code", "liveEnable": "Enable live talk", "auto": "Auto-read messages", "test": "Test voice", "custom": "Instrument / role name", "confirm": "Add" } });
 function roomUiText(key) { return (ROOM_UI_COPY[I18N.lang] || ROOM_UI_COPY['zh-Hant'])[key]; }
@@ -1325,12 +1326,10 @@ if (!supportsSink()) {
 if (storageProblem)
     setTimeout(() => toast('此瀏覽器的儲存資料無法讀取，已使用預設值。請使用歌單匯出備份。'), 300);
 requestAnimationFrame(animate);
-function restorePreviousRoom() {
+async function restorePreviousRoom() {
     try {
-        const navigation = performance.getEntriesByType('navigation')[0];
-        if (!['reload', 'back_forward'].includes(navigation?.type))
-            return;
-        const s = JSON.parse(sessionStorage.getItem('tempolive.room.resume.v3') || 'null');
+        const stored = await room.readRemembered();
+        const s = stored?.data;
         const invited = new URL(location.href).searchParams.get('room');
         if (invited !== null && (!/^\d{4}$/.test(invited) || invited !== s?.code)) return;
         if (!s || s.version !== 3 || Date.now() - s.savedAt > 6 * 3600000 || Date.now() < s.savedAt || !['host', 'guest'].includes(s.role) || !/^\d{4}$/.test(s.code) || !Array.isArray(s.events) || !s.events.length || s.events.length > 20)
@@ -1341,6 +1340,10 @@ function restorePreviousRoom() {
             throw Error('Invalid saved timeline'); return { ...e, title: cleanText(e.title), settings: validSettings(e.settings, true), playing: !!e.playing }; });
         if (!Number.isFinite(s.offset) || Math.abs(s.offset) > 86400000)
             return;
+        if (room.role !== 'solo')
+            return;
+        if ($('roomDialog')?.open && invited === s.code)
+            $('roomDialog').close();
         room.enter(s.role, s.name, s.code, s).then(() => { engine.ensure().catch(() => renderRecoveryControl()); }).catch(() => renderRecoveryControl());
     }
     catch (error) {
