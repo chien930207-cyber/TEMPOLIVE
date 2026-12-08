@@ -241,29 +241,125 @@ function attachSongDrag(dragBtn, li, song) {
     });
 }
 function attachSongSwipe(li, fg, bg, bgText, song) {
-    let active = false, swiping = false, startX = 0, startY = 0, dx = 0, pointerId = null, wasReady = false, suppressClickUntil = 0;
+    let active = false, swiping = false, startX = 0, startY = 0, startTime = 0, lastX = 0, lastTime = 0, velocityX = 0, dx = 0, pointerId = null, wasReady = false, suppressClickUntil = 0;
     const canSwipe = () => room.role !== 'guest' && room.role !== 'connecting' && !room.recovering && !document.body.classList.contains('focus-mode');
-    const thresholdFor = () => Math.min(110, Math.max(76, li.clientWidth * 0.34));
+    const thresholdFor = () => Math.min(72, Math.max(48, li.clientWidth * 0.2));
+    const readyBySwipe = (dist, vel) => dist >= thresholdFor() || (dist >= 30 && vel >= 0.25);
+    const detachWindow = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+    };
     const reset = () => {
+        detachWindow();
         active = false;
         swiping = false;
         wasReady = false;
+        velocityX = 0;
         dx = 0;
+        pointerId = null;
         li.classList.remove('swiping', 'ready-delete');
         fg.style.transform = '';
         bg.style.opacity = '';
         I18N.set(bgText, '刪除');
     };
-    const releaseCapture = () => {
-        if (pointerId === null)
-            return;
-        try {
-            if (li.hasPointerCapture?.(pointerId))
-                li.releasePointerCapture(pointerId);
-        }
-        catch (_) { }
+    const commitDelete = () => {
+        detachWindow();
+        active = false;
+        swiping = false;
         pointerId = null;
+        suppressClickUntil = performance.now() + 450;
+        li.classList.remove('swiping');
+        li.classList.add('deleting');
+        fg.style.transform = 'translateX(' + Math.max(li.clientWidth, 260) + 'px)';
+        fg.style.opacity = '0';
+        bg.style.opacity = '0';
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => deleteSongById(song.id, { undoable: true }), reduced ? 0 : 170);
     };
+    const onMove = (e) => {
+        if (!active || e.pointerId !== pointerId)
+            return;
+        const now = performance.now();
+        const rawDx = e.clientX - startX, rawDy = e.clientY - startY;
+        const dt = now - lastTime;
+        if (dt > 0 && dt < 120) {
+            const instV = (e.clientX - lastX) / dt;
+            velocityX = velocityX * 0.4 + instV * 0.6;
+        }
+        lastX = e.clientX;
+        lastTime = now;
+        if (!swiping) {
+            if (Math.abs(rawDx) < 5 && Math.abs(rawDy) < 5)
+                return;
+            if (Math.abs(rawDy) > 14 && Math.abs(rawDy) > Math.abs(rawDx) * 1.4) {
+                reset();
+                return;
+            }
+            if (rawDx < -12) {
+                reset();
+                return;
+            }
+            if (rawDx >= 6 && rawDx >= Math.abs(rawDy) * 0.8) {
+                swiping = true;
+                li.classList.add('swiping');
+            }
+            else
+                return;
+        }
+        dx = clamp(rawDx, 0, Math.max(li.clientWidth, 180));
+        fg.style.transform = 'translateX(' + dx + 'px)';
+        bg.style.opacity = String(clamp(dx / 28, 0.35, 1));
+        const ready = readyBySwipe(dx, velocityX);
+        if (ready !== wasReady) {
+            wasReady = ready;
+            li.classList.toggle('ready-delete', ready);
+            I18N.set(bgText, ready ? '放開刪除' : '刪除');
+        }
+    };
+    const onUp = (e) => {
+        if (!active || e.pointerId !== pointerId)
+            return;
+        const finalDx = Math.max(dx, e.clientX - startX);
+        const finalDy = Math.abs(e.clientY - startY);
+        const elapsed = Math.max(1, performance.now() - startTime);
+        const peakV = Math.max(velocityX, finalDx / elapsed);
+        const quickFlick = finalDx >= 30 && peakV >= 0.25 && finalDx > finalDy;
+        if (swiping) {
+            suppressClickUntil = performance.now() + 450;
+            if (readyBySwipe(finalDx, peakV)) {
+                commitDelete();
+                return;
+            }
+        }
+        else if (quickFlick) {
+            suppressClickUntil = performance.now() + 450;
+            commitDelete();
+            return;
+        }
+        reset();
+    };
+    const onCancel = (e) => {
+        if (!active || e.pointerId !== pointerId)
+            return;
+        if (swiping && readyBySwipe(dx, velocityX)) {
+            commitDelete();
+            return;
+        }
+        reset();
+    };
+    li.addEventListener('dragstart', e => e.preventDefault());
+    li.addEventListener('touchmove', e => {
+        if (swiping) {
+            e.preventDefault();
+            return;
+        }
+        if (active && e.touches?.length === 1) {
+            const t = e.touches[0], rdx = t.clientX - startX, rdy = Math.abs(t.clientY - startY);
+            if (rdx >= 6 && rdx >= rdy * 0.8)
+                e.preventDefault();
+        }
+    }, { passive: false });
     li.addEventListener('click', e => {
         if (performance.now() < suppressClickUntil) {
             e.preventDefault();
@@ -271,84 +367,43 @@ function attachSongSwipe(li, fg, bg, bgText, song) {
         }
     }, true);
     li.addEventListener('pointerdown', e => {
-        if (e.button !== 0 || e.isPrimary === false || li.classList.contains('deleting') || li.classList.contains('dragging') || e.target.closest('.song-drag') || !canSwipe())
+        if ((e.pointerType === 'mouse' && e.button !== 0) || e.isPrimary === false || li.classList.contains('deleting') || li.classList.contains('dragging') || e.target.closest('.song-drag') || !canSwipe())
             return;
+        reset();
         active = true;
-        swiping = false;
-        wasReady = false;
-        dx = 0;
-        startX = e.clientX;
+        startTime = lastTime = performance.now();
+        startX = lastX = e.clientX;
         startY = e.clientY;
         pointerId = e.pointerId;
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onCancel);
     });
-    li.addEventListener('pointermove', e => {
-        if (!active || e.pointerId !== pointerId)
-            return;
-        const rawDx = e.clientX - startX, rawDy = e.clientY - startY;
-        if (!swiping) {
-            if (Math.abs(rawDy) > 8 && Math.abs(rawDy) >= Math.abs(rawDx)) {
-                active = false;
-                pointerId = null;
-                return;
-            }
-            if (rawDx < -10) {
-                active = false;
-                pointerId = null;
-                return;
-            }
-            if (rawDx > 10 && rawDx > Math.abs(rawDy) * 1.15) {
-                swiping = true;
-                li.classList.add('swiping');
-                try {
-                    li.setPointerCapture(pointerId);
-                }
-                catch (_) { }
-            }
-            else
-                return;
-        }
-        dx = clamp(rawDx, 0, Math.max(li.clientWidth, 160));
-        fg.style.transform = 'translateX(' + dx + 'px)';
-        bg.style.opacity = String(clamp(dx / 44, 0, 1));
-        const ready = dx >= thresholdFor();
-        if (ready !== wasReady) {
-            wasReady = ready;
-            li.classList.toggle('ready-delete', ready);
-            I18N.set(bgText, ready ? '放開刪除' : '刪除');
-        }
-    });
-    const finish = (commit) => {
-        if (!active)
-            return;
-        const wasSwiping = swiping, finalDx = dx, threshold = thresholdFor();
-        releaseCapture();
-        if (wasSwiping) {
-            suppressClickUntil = performance.now() + 350;
-            li.classList.remove('swiping');
-            if (commit && finalDx >= threshold) {
-                active = false;
-                swiping = false;
-                li.classList.add('deleting');
-                fg.style.transform = 'translateX(' + Math.max(li.clientWidth, 260) + 'px)';
-                fg.style.opacity = '0';
-                bg.style.opacity = '0';
-                const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-                setTimeout(() => deleteSongById(song.id, { undoable: true }), reduced ? 0 : 170);
-                return;
-            }
-        }
-        reset();
-    };
-    li.addEventListener('pointerup', e => { if (e.pointerId === pointerId)
-        finish(true); });
-    li.addEventListener('pointercancel', e => { if (e.pointerId === pointerId)
-        finish(false); });
-    li.addEventListener('lostpointercapture', () => { if (swiping && !li.classList.contains('deleting'))
-        finish(false); });
 }
+let lastSongsStructureSig = '';
 function renderSongs() {
     I18N.set($('songCount'), String(state.songs.length).padStart(2, '0'));
     const list = $('songList');
+    const disabled = room.role === 'guest' || room.role === 'connecting' || room.recovering;
+    const focus = document.body.classList.contains('focus-mode');
+    const structureSig = JSON.stringify([disabled, focus, state.songs.map(s => [s.id, s.name, s.sample, s.settings.bpm, s.settings.meter])]);
+    if (state.songs.length > 0 && structureSig === lastSongsStructureSig && list.children.length === state.songs.length && !list.querySelector('.song-item.deleting')) {
+        for (let i = 0; i < state.songs.length; i++) {
+            const song = state.songs[i], li = list.children[i], main = li?.querySelector('.song-main');
+            const selected = song.id === state.activeId && room.role !== 'guest';
+            li?.classList.toggle('selected', selected);
+            if (main) {
+                if (song.id === state.activeId)
+                    main.setAttribute('aria-current', 'true');
+                else
+                    main.removeAttribute('aria-current');
+            }
+        }
+        for (const id of ['prevSong', 'nextSong', 'transportPrevSong', 'transportNextSong'])
+            $(id).disabled = state.songs.length === 0 || disabled;
+        return;
+    }
+    lastSongsStructureSig = structureSig;
     list.replaceChildren();
     if (!state.songs.length) {
         const p = document.createElement('p');
@@ -698,10 +753,32 @@ $('moveSongUp').addEventListener('click', () => moveSong(-1));
 $('moveSongDown').addEventListener('click', () => moveSong(1));
 $('addSong').addEventListener('click', () => openSong());
 $('saveCurrent').addEventListener('click', () => openSong(state.activeId, true));
-$('prevSong').addEventListener('click', previousSong);
-$('nextSong').addEventListener('click', nextSong);
-$('transportNextSong').addEventListener('click', nextSong);
-$('transportPrevSong').addEventListener('click', previousSong);
+function bindInstantSongStep(button, direction) {
+    let lastPointerAt = -Infinity, flashTimer = 0;
+    const trigger = () => {
+        if (button.disabled)
+            return;
+        button.classList.add('stepped');
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => button.classList.remove('stepped'), 130);
+        stepSong(direction);
+    };
+    button.addEventListener('pointerdown', e => {
+        if ((e.pointerType === 'mouse' && e.button !== 0) || e.isPrimary === false || button.disabled)
+            return;
+        lastPointerAt = performance.now();
+        trigger();
+    });
+    button.addEventListener('click', e => {
+        if (e.detail !== 0 && performance.now() - lastPointerAt < 650)
+            return;
+        trigger();
+    });
+}
+bindInstantSongStep($('prevSong'), -1);
+bindInstantSongStep($('nextSong'), 1);
+bindInstantSongStep($('transportNextSong'), 1);
+bindInstantSongStep($('transportPrevSong'), -1);
 $('freeMode').addEventListener('click', () => { state.activeId = null; requestSettings({}, { immediate: true, songChange: true }); });
 $('exportSongs').addEventListener('click', () => {
     const payload = { app: 'tw-metronome-setlist', version: 1, exportedAt: new Date().toISOString(), songs: state.songs };

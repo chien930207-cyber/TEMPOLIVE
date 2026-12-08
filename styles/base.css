@@ -762,6 +762,20 @@ html[lang=en] .member-state{max-width:105px;text-align:right;white-space:normal;
 .design-refresh .toast-action:active{transform:scale(.97)}
 .design-refresh .song-item{
   position:relative;overflow:hidden;touch-action:pan-y;padding:0;
+  -webkit-user-select:none;user-select:none;
+}
+.design-refresh .song-item,
+.design-refresh .song-swipe-fg,
+.design-refresh .song-main,
+.design-refresh .song-edit{touch-action:pan-y}
+.design-refresh .song-step *,
+.design-refresh .transport-skip *{pointer-events:none}
+.design-refresh .song-navigation .song-step{min-height:52px}
+.design-refresh .song-navigation .song-step:active:not(:disabled),
+.design-refresh .song-navigation .song-step.stepped:not(:disabled),
+.design-refresh .transport>.transport-skip:active:not(:disabled),
+.design-refresh .transport>.transport-skip.stepped:not(:disabled){
+  background:var(--strong);border-color:var(--strong);color:var(--on-strong);transform:none;
 }
 .design-refresh .song-swipe-bg{
   position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding-left:16px;
