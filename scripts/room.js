@@ -246,6 +246,181 @@ class MqttWire extends SignalBus {
         catch (e) { }
     }
 }
+class CfWire extends SignalBus {
+    constructor(node, roomCode, peerId, uid) {
+        super();
+        this.node = node;
+        this.roomCode = roomCode;
+        this.peerId = peerId;
+        this.uid = uid;
+        this.ws = null;
+        this.ready = false;
+        this.manual = false;
+        this.lastRx = performance.now();
+        this.lastRxWall = Date.now();
+        this.probeTimer = 0;
+        this.pingTimer = 0;
+        this.rejectConnect = null;
+    }
+    endpoint() {
+        const base = String(this.node?.url || '').replace(/\/+$/, '');
+        return `${base}/room/${encodeURIComponent(this.roomCode)}?peer=${encodeURIComponent(this.peerId)}&uid=${encodeURIComponent(this.uid)}`;
+    }
+    async connect() {
+        this.manual = false;
+        clearInterval(this.pingTimer);
+        clearTimeout(this.probeTimer);
+        this.probeTimer = 0;
+        return new Promise((resolve, reject) => {
+            let settled = false;
+            const settle = error => {
+                if (settled)
+                    return;
+                settled = true;
+                clearTimeout(timer);
+                this.rejectConnect = null;
+                if (error)
+                    reject(error);
+                else
+                    resolve();
+            };
+            this.rejectConnect = e => settle(e);
+            const timer = setTimeout(() => { settle(networkError(TEXT.peerFailed + ' [C01]')); this.close(); }, CONFIG.relay.connectTimeout);
+            let ws;
+            try {
+                ws = this.ws = new WebSocket(this.endpoint());
+            }
+            catch (_) {
+                settle(networkError(TEXT.peerFailed + ' [C02]'));
+                return;
+            }
+            ws.onopen = () => {
+                if (this.ws !== ws)
+                    return;
+                this.ready = true;
+                this.lastRx = performance.now();
+                this.lastRxWall = Date.now();
+                settle();
+                this.pingTimer = setInterval(() => {
+                    if (!this.ready || this.ws !== ws)
+                        return;
+                    if (performance.now() - this.lastRx > 60000 || Date.now() - this.lastRxWall > 60000) {
+                        this.ws?.close();
+                        return;
+                    }
+                    try {
+                        this.send('{"k":"ping"}');
+                    }
+                    catch (_) {
+                        this.ws?.close();
+                    }
+                }, 25000);
+            };
+            ws.onmessage = e => {
+                if (this.ws !== ws || typeof e.data !== 'string')
+                    return;
+                this.lastRx = performance.now();
+                this.lastRxWall = Date.now();
+                clearTimeout(this.probeTimer);
+                this.probeTimer = 0;
+                if (e.data === '{"k":"pong"}')
+                    return;
+                let frame;
+                try {
+                    frame = JSON.parse(e.data);
+                }
+                catch (_) {
+                    return;
+                }
+                if (frame?.k === 'msg' && typeof frame.t === 'string' && typeof frame.d === 'string')
+                    this.emit('message', frame.t, frame.d);
+            };
+            ws.onerror = () => { if (this.ws === ws)
+                settle(networkError(TEXT.peerFailed + ' [C06]')); };
+            ws.onclose = () => {
+                if (this.ws !== ws)
+                    return;
+                clearInterval(this.pingTimer);
+                this.ready = false;
+                settle(networkError(TEXT.peerFailed + ' [C07]'));
+                if (!this.manual)
+                    this.emit('close');
+            };
+        });
+    }
+    send(raw) {
+        if (!this.ws || this.ws.readyState !== 1)
+            throw networkError('Relay disconnected');
+        if (this.ws.bufferedAmount > 262144) {
+            this.ws.close();
+            throw networkError('Relay backpressure');
+        }
+        this.ws.send(raw);
+    }
+    subscribe() { return Promise.resolve(); }
+    unsubscribe() { return Promise.resolve(); }
+    publish(topic, data) {
+        if (!this.ready)
+            throw networkError('Relay not ready');
+        const payload = JSON.stringify(data);
+        if (payload.length > 63000)
+            throw Error('Room packet too large');
+        this.send(JSON.stringify({ k: 'pub', t: topic, d: payload }));
+    }
+    probeAlive(timeoutMs = 2200) {
+        if (!this.ready || !this.ws || this.ws.readyState !== 1)
+            return false;
+        if (Date.now() - this.lastRxWall > 60000) {
+            try {
+                this.ws.close();
+            }
+            catch (_) { }
+            return false;
+        }
+        clearTimeout(this.probeTimer);
+        const sentAtWall = this.lastRxWall;
+        try {
+            this.send('{"k":"ping"}');
+        }
+        catch (_) {
+            try {
+                this.ws.close();
+            }
+            catch (__) { }
+            return false;
+        }
+        this.probeTimer = setTimeout(() => {
+            this.probeTimer = 0;
+            if (this.ready && this.lastRxWall === sentAtWall) {
+                try {
+                    this.ws?.close();
+                }
+                catch (_) { }
+            }
+        }, timeoutMs);
+        return true;
+    }
+    async switchRoom(nextCode, nextPeerId) {
+        this.roomCode = nextCode;
+        this.peerId = nextPeerId;
+        this.close();
+        await this.connect();
+    }
+    close() {
+        this.manual = true;
+        clearInterval(this.pingTimer);
+        clearTimeout(this.probeTimer);
+        this.probeTimer = 0;
+        this.rejectConnect?.(networkError('Connection cancelled', 'cancelled'));
+        this.ready = false;
+        const old = this.ws;
+        this.ws = null;
+        try {
+            old?.close();
+        }
+        catch (_) { }
+    }
+}
 class RelayConnection extends SignalBus {
     constructor(owner, peer, cid, remoteUid = '') { super(); this.owner = owner; this.peer = peer; this.cid = cid; this.remoteUid = remoteUid; this.open = false; this.closed = false; this.outgoing = false; this.sent = 0; this.received = 0; }
     begin() {
@@ -271,21 +446,49 @@ class RelayConnection extends SignalBus {
         return; this.closed = true; this.open = false; clearInterval(this.requestTimer); clearTimeout(this.requestTimeout); if (notify)
         this.owner.signal(this.peer, { kind: 'close', cid: this.cid, toUid: this.remoteUid }); this.owner.connections.delete(this.cid); this.emit('close'); }
 }
-function relayOrder(preferredId = '') {
-    const nodes = [...CONFIG.relays];
-    const index = preferredId ? nodes.findIndex(n => n.id === preferredId) : -1;
-    if (index > 0) {
-        const [picked] = nodes.splice(index, 1);
-        nodes.unshift(picked);
+function randomCodeForRelay(relayId = '') {
+    const sharded = CONFIG.relays.filter(n => !n.primary && n.shard !== false);
+    const idx = sharded.findIndex(n => n.id === relayId);
+    const base = Number(randomCode());
+    if (idx < 0 || sharded.length < 2)
+        return String(base);
+    const n = sharded.length;
+    let adj = base - (base % n) + idx;
+    if (adj < 1000)
+        adj += n;
+    else if (adj > 9999)
+        adj -= n;
+    return String(adj);
+}
+function relayOrder(preferredId = '', roomCode = '') {
+    const priority = CONFIG.relays.filter(n => n.primary === true);
+    const sharded = CONFIG.relays.filter(n => !n.primary && n.shard !== false);
+    const backup = CONFIG.relays.filter(n => !n.primary && n.shard === false);
+    let orderedSharded = sharded;
+    if (/^\d{4}$/.test(roomCode) && sharded.length > 1) {
+        const index = Number(roomCode) % sharded.length;
+        orderedSharded = [...sharded.slice(index), ...sharded.slice(0, index)];
     }
-    return nodes;
+    const baseOrder = [...priority, ...orderedSharded, ...backup];
+    if (preferredId) {
+        const picked = baseOrder.find(n => n.id === preferredId);
+        if (picked)
+            return [picked, ...baseOrder.filter(n => n.id !== picked.id)];
+    }
+    return baseOrder;
 }
 class RelayPeer extends SignalBus {
-    constructor(peerId, restoredUid = '', preferredRelayId = '') {
+    constructor(peerId, restoredUid = '', preferredRelayId = '', roomCode = '') {
         super();
         this.id = peerId;
         this.uid = restoredUid || id();
         this.isHost = peerId.startsWith(CONFIG.roomPrefix);
+        this.roomCode = /^\d{4}$/.test(roomCode) ? roomCode : (this.isHost ? peerId.slice(CONFIG.roomPrefix.length) : '');
+        this.roomHostId = !this.isHost && /^\d{4}$/.test(this.roomCode) ? CONFIG.roomPrefix + this.roomCode : '';
+        this.broadcastId = id().slice(0, 12);
+        this.broadcastSeq = 0;
+        this.broadcastReceived = new Map();
+        this.roomBroadcastSubscribed = false;
         this.connections = new Map();
         this.destroyed = false;
         this.disconnected = false;
@@ -294,12 +497,13 @@ class RelayPeer extends SignalBus {
         this.everConnectedHost = false;
         this.starting = false;
         this.wire = null;
-        this.candidates = relayOrder(preferredRelayId);
+        this.candidates = relayOrder(preferredRelayId, this.roomCode);
         this.candidateIndex = 0;
         this.relay = this.candidates[0];
         queueMicrotask(() => this.start(false));
     }
     topic(peer = this.id) { return (this.relay?.namespace || CONFIG.relay.namespace) + '/in/' + peer; }
+    roomTopic(hostPeerId = this.isHost ? this.id : this.roomHostId) { return (this.relay?.namespace || CONFIG.relay.namespace) + '/room/' + hostPeerId; }
     hasNextRelay() { return !this.destroyed && this.candidateIndex + 1 < this.candidates.length; }
     nextRelay() { return this.hasNextRelay() ? this.candidates[this.candidateIndex + 1] : null; }
     switchToNextRelay() {
@@ -339,11 +543,28 @@ class RelayPeer extends SignalBus {
                 this.handleDisconnect();
         }
     }
+    broadcastRoom(data) {
+        if (!this.isHost || !this.wire?.ready || this.destroyed)
+            return false;
+        try {
+            this.wire.publish(this.roomTopic(this.id), { protocol: 'tm-relay-2', kind: 'broadcast', from: this.id, uid: this.uid, sid: this.broadcastId, seq: ++this.broadcastSeq, data });
+            return true;
+        }
+        catch (e) {
+            console.warn('Relay broadcast:', e);
+            if (!this.starting && (!this.wire.ready || this.wire.ws?.readyState !== 1))
+                this.handleDisconnect();
+            return false;
+        }
+    }
     async tryOpenRelay(node, reconnecting) {
         this.relay = node;
+        this.roomBroadcastSubscribed = false;
         const old = this.wire;
         old?.close();
-        const wire = this.wire = new MqttWire(node);
+        const wire = this.wire = node.type === 'cf'
+            ? new CfWire(node, this.roomCode || randomCode(), this.id, this.uid)
+            : new MqttWire(node);
         wire.on('progress', s => this.emit('progress', s));
         wire.on('message', (topic, payload) => { if (this.wire === wire)
             this.receive(topic, payload); });
@@ -354,10 +575,20 @@ class RelayPeer extends SignalBus {
             if (this.destroyed)
                 throw networkError('Cancelled', 'cancelled');
             await wire.subscribe(this.topic());
+            if (!this.isHost && this.roomHostId) {
+                try {
+                    await wire.subscribe(this.roomTopic(this.roomHostId));
+                    this.roomBroadcastSubscribed = true;
+                }
+                catch (_) {
+                    this.roomBroadcastSubscribed = false;
+                }
+            }
             if (this.isHost) {
                 let available = false;
-                const probeWait = reconnecting ? 450 : 1000;
-                const claimWait = reconnecting ? 250 : 550;
+                const isCf = node.type === 'cf';
+                const probeWait = isCf ? (reconnecting ? 200 : 320) : (reconnecting ? 450 : 1000);
+                const claimWait = isCf ? (reconnecting ? 120 : 180) : (reconnecting ? 250 : 550);
                 for (let probe = 0; probe < 5 && !available; probe++) {
                     this.emit('progress', '已連上' + node.label + '，正在檢查四位代碼…');
                     this.busy = false;
@@ -380,9 +611,15 @@ class RelayPeer extends SignalBus {
                     this.claimed = false;
                     if (reconnecting)
                         throw networkError('房間代碼已被其他主持人使用，請重新建立房間。', 'unavailable-id');
-                    await wire.unsubscribe(this.topic());
-                    this.id = CONFIG.roomPrefix + randomCode();
-                    await wire.subscribe(this.topic());
+                    const nextCode = randomCodeForRelay(node.id);
+                    this.roomCode = nextCode;
+                    this.id = CONFIG.roomPrefix + nextCode;
+                    if (typeof wire.switchRoom === 'function')
+                        await wire.switchRoom(nextCode, this.id);
+                    else {
+                        await wire.unsubscribe(this.topic());
+                        await wire.subscribe(this.topic());
+                    }
                 }
                 if (!available)
                     throw networkError('房間代碼忙碌，請重試建立。', 'unavailable-id');
@@ -495,7 +732,9 @@ class RelayPeer extends SignalBus {
         this.start(true); }
     connect(peer) { const c = new RelayConnection(this, peer, id()); this.connections.set(c.cid, c); queueMicrotask(() => c.begin()); return c; }
     receive(topic, payload) {
-        if (this.destroyed || topic.replace(/^\//, '') !== this.topic() || payload.length > 65000)
+        const cleanTopic = topic.replace(/^\//, '');
+        const isBroadcast = !this.isHost && !!this.roomHostId && cleanTopic === this.roomTopic(this.roomHostId);
+        if (this.destroyed || (!isBroadcast && cleanTopic !== this.topic()) || payload.length > 65000)
             return;
         let m;
         try {
@@ -506,6 +745,20 @@ class RelayPeer extends SignalBus {
         }
         if (!m || m.protocol !== 'tm-relay-2' || m.uid === this.uid || typeof m.from !== 'string' || m.from.length > 64 || !/^[-a-zA-Z0-9]+$/.test(m.from) || typeof m.uid !== 'string' || m.uid.length > 64)
             return;
+        if (isBroadcast) {
+            if (m.kind !== 'broadcast' || m.from !== this.roomHostId || typeof m.sid !== 'string' || !m.sid || m.sid.length > 32 || !Number.isSafeInteger(m.seq) || m.seq <= 0)
+                return;
+            const hostConn = [...this.connections.values()].find(c => c.outgoing && c.peer === this.roomHostId && c.open && c.remoteUid === m.uid);
+            if (!hostConn)
+                return;
+            const key = m.uid + ':' + m.sid;
+            const prev = this.broadcastReceived.get(key) || 0;
+            if (m.seq <= prev)
+                return;
+            this.broadcastReceived.set(key, m.seq);
+            hostConn.emit('data', m.data);
+            return;
+        }
         if (m.toUid && m.toUid !== this.uid)
             return;
         if (m.kind === 'probe' && this.isHost && this.claimed) {
@@ -531,7 +784,7 @@ class RelayPeer extends SignalBus {
             if (c && (c.peer !== m.from || c.remoteUid !== m.uid))
                 return;
             if (!c) {
-                if (this.connections.size >= CONFIG.maxPeople + 2)
+                if (this.connections.size >= CONFIG.maxPeople + 4)
                     return;
                 c = new RelayConnection(this, m.from, m.cid, m.uid);
                 this.connections.set(m.cid, c);
@@ -575,7 +828,7 @@ const ROOM_RESUME_FALLBACK_KEY = 'tempolive.room.resume.fallback.v1';
 const ROOM_TAB_CHANNEL = 'tempolive-room-tab';
 class Room {
     constructor() {
-        this.role = 'solo'; this.code = ''; this.name = ''; this.relayId = ''; this.relayLabel = ''; this.peer = null; this.connection = null; this.clients = new Map(); this.offset = 0; this.samples = []; this.pendingPings = new Map(); this.synced = false; this.session = ''; this.generation = 0; this.connecting = false; this.recovering = false; this.signalOnline = true; this.roster = []; this.backup = null; this.lastSeen = 0; this.lastSeenWall = Date.now(); this.lastPing = 0; this.lastSyncBurst = 0; this.lastSnapshotVersion = 0; this.snapshotVersion = 0; this.acceptedSession = false; this.connectedAt = 0; this.rtt = null; this.spread = null; this.progress = ''; this.startToken = 0; this.startPending = false; this.clockTarget = 0; this.lastClockAdjust = wallNow(); this.lastRetimeOffset = 0; this.rttTail = 0; this.recoveryStreak = 0; this.tabId = id(); this.tabChannel = null; this.syncTimers = []; this.repeatTimers = [];
+        this.role = 'solo'; this.code = ''; this.name = ''; this.relayId = ''; this.relayLabel = ''; this.peer = null; this.connection = null; this.clients = new Map(); this.offset = 0; this.samples = []; this.pendingPings = new Map(); this.synced = false; this.session = ''; this.generation = 0; this.connecting = false; this.recovering = false; this.signalOnline = true; this.roster = []; this.backup = null; this.lastSeen = 0; this.lastSeenWall = Date.now(); this.lastPing = 0; this.lastSyncBurst = 0; this.lastSnapshotVersion = 0; this.snapshotVersion = 0; this.acceptedSession = false; this.connectedAt = 0; this.rtt = null; this.spread = null; this.progress = ''; this.startToken = 0; this.startPending = false; this.clockTarget = 0; this.lastClockAdjust = wallNow(); this.lastRetimeOffset = 0; this.rttTail = 0; this.recoveryStreak = 0; this.lastRosterSig = ''; this.lastRosterSentAt = 0; this.lastStatusSig = ''; this.lastStatusSentAt = 0; this.lastHeartbeatSnapshot = 0; this.tabId = id(); this.tabChannel = null; this.syncTimers = []; this.repeatTimers = [];
         try {
             if (typeof BroadcastChannel === 'function') {
                 this.tabChannel = new BroadcastChannel(ROOM_TAB_CHANNEL);
@@ -752,7 +1005,7 @@ class Room {
         this.connection = conn;
         const current = () => generation === this.generation && this.connection === conn;
         conn.on('open', () => { if (current())
-            this.send(conn, { app: 'tw-beat', v: 2, type: 'hello', name: this.name, audio: this.localAudioStatus(), timing: this.timingStatus() }); });
+            this.send(conn, { app: 'tw-beat', v: 2, type: 'hello', name: this.name, bcast: this.peer?.roomBroadcastSubscribed ? 1 : 0, audio: this.localAudioStatus(), timing: this.timingStatus() }); });
         conn.on('data', data => {
             if (!current() || data?.app !== 'tw-beat' || data.v !== 2)
                 return;
@@ -794,6 +1047,8 @@ class Room {
                 this.roster = Array.isArray(data.roster) ? data.roster.slice(0, CONFIG.maxPeople) : [];
                 onJoin?.();
                 this.burstSync();
+                if (this.roster.length > SYNC_CONFIG.largeRoomThreshold)
+                    this.lastSyncBurst = wallNow() - Math.floor(Math.random() * 15000);
                 this.remember();
                 engine.schedule();
                 renderRoom();
@@ -821,9 +1076,22 @@ class Room {
         console.warn('Room send failed');
     } }
     packet(type, extra = {}) { return { app: 'tw-beat', v: 2, type, session: this.session, ...extra }; }
-    broadcast(data) { for (const c of this.clients.values())
-        if (c.hello)
-            this.send(c.conn, data); }
+    broadcast(data) {
+        let hasBcast = false;
+        for (const c of this.clients.values()) {
+            if (!c.hello)
+                continue;
+            if (c.bcast)
+                hasBcast = true;
+            else
+                this.send(c.conn, data);
+        }
+        if (hasBcast && !this.peer?.broadcastRoom(data)) {
+            for (const c of this.clients.values())
+                if (c.hello && c.bcast)
+                    this.send(c.conn, data);
+        }
+    }
     snapshot() { return this.packet('snapshot', { sequence: ++this.snapshotVersion, events: clone(events) }); }
     broadcastSnapshot() { this.broadcast(this.snapshot()); }
     setProgress(message) { this.progress = message; if (this.connecting && $('roomDialog').open)
@@ -842,6 +1110,11 @@ class Room {
         this.relayLabel = '';
         this.backup = resume?.backup || { settings: clone(state.settings), activeId: state.activeId };
         this.remoteConflict = false;
+        this.lastRosterSig = '';
+        this.lastRosterSentAt = 0;
+        this.lastStatusSig = '';
+        this.lastStatusSentAt = 0;
+        this.lastHeartbeatSnapshot = 0;
         if (resume) {
             this.role = role;
             this.session = resume.session;
@@ -869,7 +1142,7 @@ class Room {
                 const fail = e => { if (done)
                     return; done = true; clearTimeout(timer); reject(e); };
                 this.cancelPending = () => fail(networkError('cancelled', 'cancelled'));
-                this.peer = new RelayPeer(resume ? resume.peerId : role === 'host' ? CONFIG.roomPrefix + this.code : 'tw-beat-client-' + id(), resume?.uid || '', preferredRelayId);
+                this.peer = new RelayPeer(resume ? resume.peerId : role === 'host' ? CONFIG.roomPrefix + this.code : 'tw-beat-client-' + id(), resume?.uid || '', preferredRelayId, this.code);
                 this.peer.on('progress', text => { if (generation === this.generation)
                     this.setProgress(text); });
                 this.peer.on('open', (peerId, relayNode) => {
@@ -914,7 +1187,7 @@ class Room {
                         this.offset = 0;
                         this.roster = [];
                         success();
-                        this.updateRoster();
+                        this.updateRoster(true);
                         this.remember();
                         renderRoom();
                         renderControls();
@@ -975,9 +1248,9 @@ class Room {
         }
     }
     accept(conn, generation) {
-        const entry = { conn, name: '', hello: false, audio: TEXT.audioOff, lastSeen: wallNow(), lastSeenWall: Date.now(), rtt: null, lastPong: 0, timing: null };
+        const entry = { conn, name: '', hello: false, bcast: false, audio: TEXT.audioOff, lastSeen: wallNow(), lastSeenWall: Date.now(), rtt: null, lastPong: 0, timing: null };
         if (this.clients.size >= CONFIG.maxPeople - 1 && !this.clients.has(conn.peer)) {
-            conn.on('open', () => { this.send(conn, this.packet('denied', { message: '房間已達本版 12 人上限。' })); setTimeout(() => conn.close(), 200); });
+            conn.on('open', () => { this.send(conn, this.packet('denied', { message: `房間已達本版 ${CONFIG.maxPeople} 人上限。` })); setTimeout(() => conn.close(), 200); });
             return;
         }
         const previous = this.clients.get(conn.peer);
@@ -991,13 +1264,14 @@ class Room {
             entry.lastSeenWall = Date.now();
             if (data.type === 'hello') {
                 this.readTiming(entry, data.timing);
+                entry.bcast = data.bcast === 1;
                 if (!entry.hello) {
                     entry.hello = true;
                     entry.name = cleanText(data.name, 16) || TEXT.guest;
                     entry.audio = cleanText(data.audio, 20);
                 }
                 this.send(conn, this.packet('welcome', { sequence: ++this.snapshotVersion, events: clone(events), roster: this.makeRoster() }));
-                this.updateRoster();
+                this.updateRoster(true);
             }
             else if (entry.hello && data.session === this.session) {
                 if (data.type === 'ping' && Number.isFinite(data.t0) && typeof data.nonce === 'string' && wallNow() - entry.lastPong >= 30) {
@@ -1019,7 +1293,7 @@ class Room {
         const remove = () => { if (generation !== this.generation)
             return; if (this.clients.get(conn.peer) === entry) {
             this.clients.delete(conn.peer);
-            this.updateRoster();
+            this.updateRoster(true);
         } };
         conn.on('close', remove);
         conn.on('error', () => { try {
@@ -1120,7 +1394,7 @@ class Room {
                 engine.schedule();
                 toast('\u623f\u9593\u6821\u6642\u5b8c\u6210\uff0c\u6b63\u5728\u8ddf\u96a8\u4e3b\u6301\u4eba\u3002');
             }
-            this.sendLocalStatus();
+            this.sendLocalStatus(!wasSynced);
         }
         renderRoom();
         renderAudioStatus();
@@ -1137,14 +1411,15 @@ class Room {
             engine.invalidate();
         }
     }
-    burstSync() {
+    burstSync(count = 10) {
         this.lastSyncBurst = wallNow();
         for (const timer of this.syncTimers)
             clearTimeout(timer);
         this.syncTimers = [];
         this.pendingPings.clear();
         const generation = this.generation, session = this.session;
-        for (let i = 0; i < 10; i++)
+        const n = clamp(Math.round(Number(count) || 10), 1, 10);
+        for (let i = 0; i < n; i++)
             this.syncTimers.push(setTimeout(() => { if (generation === this.generation && session === this.session)
                 this.ping(); }, i * 150));
     }
@@ -1179,13 +1454,38 @@ class Room {
             }, ms));
     }
     localAudioStatus() { return !engine.isReady() ? TEXT.audioOff : state.mute || !state.volume ? TEXT.silent : this.role === 'guest' && !this.synced ? TEXT.syncing : TEXT.ready; }
-    sendLocalStatus() { if (this.role === 'guest')
-        this.send(this.connection, this.packet('status', { audio: this.localAudioStatus(), rtt: this.rtt, timing: this.timingStatus() }));
-    else if (this.role === 'host')
-        this.updateRoster(); }
+    sendLocalStatus(force = true) {
+        if (this.role === 'guest') {
+            const audio = this.localAudioStatus();
+            const timing = this.timingStatus();
+            const rttBucket = this.rtt === null ? -1 : Math.round(this.rtt / 15);
+            const leadBucket = Math.round((timing.leadMs || 0) / 25);
+            const sig = `${audio}|${timing.ready}|${timing.synced}|${leadBucket}|${rttBucket}|${timing.source}`;
+            const now = wallNow();
+            if (!force && sig === this.lastStatusSig && now - (this.lastStatusSentAt || 0) < SYNC_CONFIG.statusKeepaliveMs)
+                return;
+            this.lastStatusSig = sig;
+            this.lastStatusSentAt = now;
+            this.send(this.connection, this.packet('status', { audio, rtt: this.rtt, timing }));
+        }
+        else if (this.role === 'host')
+            this.updateRoster(false);
+    }
     makeRoster() { return [{ name: this.name, role: 'host', audio: this.localAudioStatus() }, ...[...this.clients.values()].filter(c => c.hello).map(c => ({ name: c.name, role: 'guest', audio: c.audio }))]; }
-    updateRoster() { if (this.role !== 'host')
-        return; this.roster = this.makeRoster(); this.broadcast(this.packet('roster', { people: this.roster })); renderRoom(); }
+    updateRoster(force = false) {
+        if (this.role !== 'host')
+            return;
+        const next = this.makeRoster();
+        const sig = JSON.stringify(next);
+        const now = wallNow();
+        this.roster = next;
+        if (force || sig !== this.lastRosterSig || now - (this.lastRosterSentAt || 0) >= SYNC_CONFIG.rosterKeepaliveMs) {
+            this.lastRosterSig = sig;
+            this.lastRosterSentAt = now;
+            this.broadcast(this.packet('roster', { people: this.roster }));
+            renderRoom();
+        }
+    }
     heartbeat() {
         const now = wallNow();
         const wall = Date.now();
@@ -1200,15 +1500,28 @@ class Room {
                 this.kickRecovery();
                 return;
             }
-            if (this.connection?.open && now - this.lastSyncBurst >= SYNC_CONFIG.burstMs)
-                this.burstSync();
-            if (now - this.lastPing >= SYNC_CONFIG.pingMs) {
+            const clockStable = this.synced
+                && (now - (this.connectedAt || 0) >= 12000)
+                && (this.spread === null || this.spread <= 15)
+                && Math.abs((this.clockTarget || 0) - this.offset) <= 3;
+            const isCf = this.peer?.relay?.type === 'cf';
+            const baseSteady = isCf ? SYNC_CONFIG.cfSteadyPingMs : SYNC_CONFIG.steadyPingMs;
+            const baseBurst = isCf ? SYNC_CONFIG.cfBurstMs : SYNC_CONFIG.burstMs;
+            const over = Math.max(0, this.roster.length - SYNC_CONFIG.largeRoomThreshold);
+            const steadyEvery = over > 0
+                ? Math.min(SYNC_CONFIG.maxSteadyPingMs, Math.round(baseSteady * (1 + over * 0.035)))
+                : baseSteady;
+            const burstEvery = over > 0 ? SYNC_CONFIG.largeBurstMs : baseBurst;
+            const pingEvery = clockStable ? steadyEvery : SYNC_CONFIG.pingMs;
+            if (this.connection?.open && now - this.lastSyncBurst >= burstEvery)
+                this.burstSync(clockStable ? (over > 0 ? 4 : 5) : 10);
+            if (now - this.lastPing >= pingEvery) {
                 this.ping();
-                this.sendLocalStatus();
+                this.sendLocalStatus(false);
             }
         }
         else if (this.role === 'host') {
-            if (now - (this.lastHeartbeatSnapshot || 0) >= 1000) {
+            if (now - (this.lastHeartbeatSnapshot || 0) >= SYNC_CONFIG.hostSnapshotMs) {
                 this.lastHeartbeatSnapshot = now;
                 this.broadcastSnapshot();
             }
@@ -1221,7 +1534,7 @@ class Room {
                         c.conn.close(false);
                     }
                     catch (_) { }
-                    this.updateRoster();
+                    this.updateRoster(true);
                 }
         }
         renderRecoveryControl();
@@ -1235,6 +1548,7 @@ class Room {
     else if (this.role === 'host') {
         this.broadcast(this.packet('sync-refresh'));
         this.broadcastSnapshot();
+        this.updateRoster(true);
         toast('已重新傳送節奏狀態。');
     } }
     cancelAttempt() { if (this.connecting || this.role === 'connecting')
@@ -1277,6 +1591,11 @@ class Room {
         this.pendingPings.clear();
         this.rtt = null;
         this.roster = [];
+        this.lastRosterSig = '';
+        this.lastRosterSentAt = 0;
+        this.lastStatusSig = '';
+        this.lastStatusSentAt = 0;
+        this.lastHeartbeatSnapshot = 0;
         this.lastSnapshotVersion = 0;
         this.acceptedSession = false;
         this.signalOnline = true;

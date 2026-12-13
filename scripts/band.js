@@ -597,9 +597,12 @@
         const record = { data, senderId, createdAt: now(), lastAttempt: now(), attempts: 1, targets: targets.map(p => ({ id: p.id, name: p.name, state: p.bandVersion >= 1 ? 'pending' : 'unsupported' })) };
         ledger.set(key, record);
         statusToSender(record);
-        for (const target of record.targets)
-            if (target.state !== 'unsupported')
-                deliver(target.id, 'band-delivery', { message: data });
+        if (request.target === 'all' && record.targets.some(t => t.state !== 'unsupported'))
+            room.broadcast(room.packet('band-delivery', { message: data }));
+        else
+            for (const target of record.targets)
+                if (target.state !== 'unsupported')
+                    deliver(target.id, 'band-delivery', { message: data });
     }
     function statusToSender(record) { deliver(record.senderId, 'band-status', { id: record.data.id, message: record.data, targets: record.targets.map(x => ({ ...x })) }); }
     function hostReceipt(recipientId, packet) {

@@ -1,18 +1,29 @@
 'use strict';
+const CLOUDFLARE_RELAY_URL = 'wss://tempolive-relay.scholar-f9ffcebc455a.workers.dev';
+const CF_OVERRIDE_URL = typeof window !== 'undefined' && /^(wss:\/\/|ws:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)/i.test(String(window.TEMPOLIVE_CF_RELAY_URL || '').trim())
+    ? String(window.TEMPOLIVE_CF_RELAY_URL).trim().replace(/\/+$/, '')
+    : '';
+const EFFECTIVE_CF_RELAY_URL = CF_OVERRIDE_URL || CLOUDFLARE_RELAY_URL.trim().replace(/\/+$/, '');
 const RELAY_NODES = Object.freeze([
+    ...(EFFECTIVE_CF_RELAY_URL ? [Object.freeze({ id: 'cf', label: 'Cloudflare', type: 'cf', url: EFFECTIVE_CF_RELAY_URL, namespace: 'tw-metronome-202609-v2', primary: true, shard: false })] : []),
     Object.freeze({ id: 'shiftr', label: 'shiftr.io', url: 'wss://public.cloud.shiftr.io', username: 'public', password: 'public', namespace: 'tw-metronome-202609-v2' }),
     Object.freeze({ id: 'emqx', label: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt', username: '', password: '', namespace: 'tw-metronome-202609-v2' }),
-    Object.freeze({ id: 'mosquitto', label: 'Mosquitto', url: 'wss://test.mosquitto.org:8081', username: '', password: '', namespace: 'tw-metronome-202609-v2' })
+    Object.freeze({ id: 'hivemq', label: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt', username: '', password: '', namespace: 'tw-metronome-202609-v2' }),
+    Object.freeze({ id: 'mosquitto', label: 'Mosquitto', url: 'wss://test.mosquitto.org:8081', username: '', password: '', namespace: 'tw-metronome-202609-v2', shard: false })
 ]);
 const CONFIG = Object.freeze({
     version: 1, storageKey: 'tw.metronome.v1', minBpm: 40, maxBpm: 300,
     meters: ['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '12/8'], maxSongs: 200,
-    roomPrefix: 'tw-beat-v2-', roomLead: 1600, maxPeople: 12, syncRefreshMs: 60000,
+    roomPrefix: 'tw-beat-v2-', roomLead: 1600, maxPeople: 50, syncRefreshMs: 60000,
     relays: RELAY_NODES,
     relay: Object.freeze({ ...RELAY_NODES[0], connectTimeout: 6000, requestTimeout: 6500, probeTimeout: 4200, enterTimeout: 42000, maxReconnects: 2 })
 });
-const SYNC_CONFIG = Object.freeze({ version: 1, windowMs: 12000, maxSamples: 48,
-    pingMs: 1000, burstMs: 15000, slewMsPerSecond: 8, retimeThresholdMs: 1,
+const SYNC_CONFIG = Object.freeze({ version: 1, windowMs: 45000, maxSamples: 48,
+    pingMs: 1000, steadyPingMs: 4200, cfSteadyPingMs: 5200, maxSteadyPingMs: 7000,
+    burstMs: 90000, cfBurstMs: 120000, largeBurstMs: 120000,
+    largeRoomThreshold: 15, memberFreshMs: 10000,
+    statusKeepaliveMs: 15000, rosterKeepaliveMs: 25000, hostSnapshotMs: 5000,
+    slewMsPerSecond: 8, retimeThresholdMs: 1,
     minLeadMs: 650, maxLeadMs: 7000, outputCapMs: 2000,
     outputSampleMs: 150, clockGuardMs: 70, manualLimitMs: 1000 });
 const syncMedian = values => { const a = [...values].sort((a, b) => a - b); return a.length ? (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2 : 0; };
@@ -26,7 +37,7 @@ const TEXT = Object.freeze({
     start: '開始節拍', stop: '停止播放', muted: '本機靜音', unmute: '恢復收聽',
     notStarted: '尚未開始', playing: '播放中', waiting: '等待開始', countIn: '預備拍',
     ready: '已就緒', syncing: '校時中', audioOff: '待啟用聲音', silent: '已靜音',
-    sample1: '開場讚美', sample2: '安靜敬拜', sample3: '回應詩歌',
+    sample1: '歌曲 1', sample2: '歌曲 2', sample3: '歌曲 3',
     sample: '範例', saved: '已儲存歌曲', nextBar: '變更將於小節交界套用',
     readyHint: '準備好了，從第一拍開始。',
     outputDefault: '系統預設（喇叭／耳機）',
@@ -120,7 +131,12 @@ try {
         state.settings = validSettings(saved.settings);
         state.accentCarry = restoreAccentCarry(saved.accentCarry, state.settings);
         if (Array.isArray(saved.songs) && saved.songs.length <= CONFIG.maxSongs) {
-            state.songs = saved.songs.map(s => ({ id: cleanText(s.id, 64) || id(), name: cleanText(s.name) || TEXT.free, sample: !!s.sample, settings: validSettings(s.settings) }));
+            const legacySamples = { '\u958b\u5834\u8b9a\u7f8e': TEXT.sample1, '\u5b89\u975c\u656c\u62dc': TEXT.sample2, '\u56de\u61c9\u8a69\u6b4c': TEXT.sample3 };
+            state.songs = saved.songs.map(s => {
+                const rawName = cleanText(s.name) || TEXT.free;
+                const name = s.sample && Object.prototype.hasOwnProperty.call(legacySamples, rawName) ? legacySamples[rawName] : rawName;
+                return { id: cleanText(s.id, 64) || id(), name, sample: !!s.sample, settings: validSettings(s.settings) };
+            });
         }
         if (saved.accentDefaultVersion !== 2) {
             if (isLegacyDefaultAccents(state.settings.meter, state.settings.accents)) {
@@ -950,7 +966,7 @@ function localLead() { return Math.max(220, engine.requiredLeadMs()); }
 function hostLead() {
     let lead = Math.max(SYNC_CONFIG.minLeadMs, engine.requiredLeadMs() + 150);
     for (const member of room.clients.values()) {
-        if (!member.hello || !member.conn.open || wallNow() - member.lastSeen > 4500 || member.timing && (!member.timing.ready || !member.timing.synced))
+        if (!member.hello || !member.conn.open || wallNow() - member.lastSeen > SYNC_CONFIG.memberFreshMs || member.timing && (!member.timing.ready || !member.timing.synced))
             continue;
         const t = member.timing, network = Math.max(member.rtt || 0, t?.rttTailMs || 0);
         const output = t?.leadMs ?? Math.max(550, engine.requiredLeadMs());

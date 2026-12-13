@@ -1016,6 +1016,19 @@
       manual:'\u8acb\u9577\u6309\u8907\u88fd\u4e0b\u65b9\u9023\u7d50', cancelled:'\u5df2\u53d6\u6d88\u5206\u4eab',
       shared:'\u5df2\u958b\u555f\u5206\u4eab', link:'\u623f\u9593\u9080\u8acb\u9023\u7d50',
       invite:'\u4e00\u8d77\u52a0\u5165 TEMPOLIVE\uff0c\u623f\u865f ',
+      qrBtn:'\u986f\u793a\u52a0\u5165 QR Code',
+      qrTitle:'\u6383\u63cf\u52a0\u5165\u623f\u9593',
+      qrHint:'\u8acb\u5718\u54e1\u7528\u624b\u6a5f\u76f8\u6a5f\u6383\u63cf\uff0c\u5373\u53ef\u81ea\u52d5\u5e36\u5165\u623f\u865f\u52a0\u5165\u3002',
+      qrCodePrefix:'\u623f\u865f ',
+      shareQrImage:'\u5206\u4eab QR Code',
+      qrImageCopied:'\u6b64\u700f\u89bd\u5668\u7121\u6cd5\u76f4\u63a5\u559a\u8d77\u5206\u4eab\uff0c\u5df2\u8907\u88fd QR \u5716\u7247\uff08\u53ef\u76f4\u63a5\u8cbc\u4e0a\uff09\uff0c\u6216\u9ede\u4e0b\u65b9\u7528 LINE \u50b3\u9001\uff0f\u5132\u5b58\u5716\u7247\u3002',
+      qrImageSaved:'\u5df2\u5132\u5b58 QR Code \u5716\u7247\u4f9b\u5206\u4eab',
+      qrFallbackSave:'\u5132\u5b58 QR \u5716\u7247',
+      qrFallbackHint:'\u6b64\u700f\u89bd\u5668\u672a\u652f\u63f4\u7cfb\u7d71\u5206\u4eab\uff0c\u53ef\u76f4\u63a5\u9ede\u4e0b\u65b9\u7528 LINE \u50b3\u9001\u6216\u5132\u5b58 QR \u5716\u7247\u3002',
+      shareTitle:'\u5206\u4eab\u623f\u9593\u9080\u8acb',
+      shareSubtitle:'\u6b64\u700f\u89bd\u5668\u672a\u652f\u63f4\u7cfb\u7d71\u5206\u4eab\u9078\u55ae\uff0c\u53ef\u76f4\u63a5\u7528 LINE \u50b3\u9001\u6216\u8907\u88fd\u9023\u7d50\uff08\u5728\u624b\u6a5f\u4e0a\u6703\u76f4\u63a5\u958b\u555f\u7cfb\u7d71\u5206\u4eab\uff09\u3002',
+      shareLine:'\u7528 LINE \u50b3\u9001',
+      closeDialog:'\u95dc\u9589',
       invalid:'\u623f\u9593\u9023\u7d50\u7121\u6548\uff0c\u8acb\u78ba\u8a8d 4 \u4f4d\u623f\u865f\u3002',
       occupied:'\u8acb\u5148\u96e2\u958b\u76ee\u524d\u623f\u9593\uff0c\u518d\u958b\u555f\u9080\u8acb\u3002',
       install:'\u52a0\u5165\u4e3b\u756b\u9762', installDetail:'\u52a0\u5165\u5f8c\u6703\u5728\u624b\u6a5f\u684c\u9762\u986f\u793a\u5716\u793a\uff0c\u4e0b\u6b21\u9ede\u4e00\u4e0b\u5c31\u80fd\u958b\u555f\u3002', installDetailDesktop:'\u5b89\u88dd\u5f8c\u53ef\u5f9e\u61c9\u7528\u7a0b\u5f0f\u6e05\u55ae\u958b\u555f\uff0c\u4e0b\u6b21\u4f7f\u7528\u66f4\u65b9\u4fbf\u3002', close:'\u95dc\u9589\u63d0\u793a', done:'\u77e5\u9053\u4e86',
@@ -1032,6 +1045,19 @@
       guide:'Late: \u2212 (earlier) \u00b7 Ahead: + (later)', copy:'Copy link', share:'Share room',
       copied:'Room link copied', manual:'Press and hold the link to copy', cancelled:'Sharing cancelled',
       shared:'Share action completed', link:'Room invitation link', invite:'Join my TEMPOLIVE room: ',
+      qrBtn:'Show join QR code',
+      qrTitle:'Scan to join room',
+      qrHint:'Scan with a phone camera to open the room link with the code prefilled.',
+      qrCodePrefix:'Room ',
+      shareQrImage:'Share QR code',
+      qrImageCopied:'Direct image sharing is unavailable here. QR image copied to paste, or send via LINE / save below.',
+      qrImageSaved:'QR code image saved for sharing',
+      qrFallbackSave:'Save QR image',
+      qrFallbackHint:'System sharing is unavailable here. Send via LINE or save the QR image below.',
+      shareTitle:'Share room invite',
+      shareSubtitle:'System share menu is unavailable in this browser. Share via LINE or copy the link (mobile browsers open the native share sheet directly).',
+      shareLine:'Send via LINE',
+      closeDialog:'Close',
       invalid:'Invalid room link. Check the 4-digit room code.', occupied:'Leave your current room before opening this invitation.',
       install:'Add to Home Screen', installDetail:'Adds a Home Screen icon. Tap it to open next time.', installDetailDesktop:'Open it from your apps next time, without finding the website again.', close:'Dismiss hint', done:'Got it',
       ios:'In Safari, choose Share > Add to Home Screen.',
@@ -1102,57 +1128,232 @@
   renderAudio=function(){const result=priorRenderAudio();paintSync();return result;};
 
   const invite=document.createElement('div'); invite.id='roomInvite';invite.dataset.i18nDynamic='';
-  invite.innerHTML='<div class="room-invite-actions"><button type="button" class="btn" id="copyRoomLink">'+icon('copy')+'<span></span></button><button type="button" class="btn primary" id="shareRoomLink">'+icon('share')+'<span></span></button></div><p id="roomInviteStatus" role="status" aria-live="polite" hidden></p><input type="text" id="roomInviteManual" readonly hidden>';
+  invite.innerHTML='<div class="room-invite-actions"><button type="button" class="btn primary full" id="shareRoomLink">'+icon('share')+'<span></span></button><button type="button" class="btn full room-qr-trigger" id="showRoomQr" hidden>'+icon('qr')+'<span></span></button></div><p id="roomInviteStatus" role="status" aria-live="polite" hidden></p><input type="text" id="roomInviteManual" readonly hidden>';
   $('roomCode').closest('.room-code-box').insertAdjacentElement('afterend',invite);
   let inviteCode='',sharing=false;
+
+  const LINE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.9 4 2.8 7.2 2.8 11.2c0 3.6 3.2 6.5 7.5 7.1.3.1.7.2.8.5.1.3.1.7 0 1l-.1.7c0 .4.3.7 1 .4 1.6-.7 6.3-3.7 8.2-6.5.7-1 1-2.1 1-3.2C21.2 7.2 17.1 4 12 4Z" fill="currentColor" stroke="none"/></svg>';
+  const lineShareUrl=(link,msg)=>'https://line.me/R/share?text='+encodeURIComponent(msg+'\n'+link);
+
+  const qrDialog=document.createElement('dialog');
+  qrDialog.id='roomQrDialog';qrDialog.dataset.i18nDynamic='';
+  qrDialog.setAttribute('aria-labelledby','roomQrTitle');
+  qrDialog.innerHTML='<div class="dialog-head"><h2 id="roomQrTitle"></h2><button type="button" class="icon-btn" id="roomQrClose">'+icon('close')+'</button></div><div class="dialog-body room-qr-body"><div class="room-qr-stage"><div id="roomQrSvg"></div></div><div class="room-qr-badge" id="roomQrBadge"></div><p class="room-qr-hint" id="roomQrHint"></p><div class="room-qr-actions"><button type="button" class="btn primary full" id="roomQrShareImage">'+icon('share')+'<span></span></button></div><p id="roomQrStatus" class="room-tool-status" role="status" aria-live="polite" hidden></p><div class="room-qr-fallback" id="roomQrFallback" hidden><a class="room-share-line" id="roomQrLine" data-channel="line" target="_blank" rel="noopener noreferrer">'+LINE_ICON+'<span></span></a><button type="button" class="btn full" id="roomQrSaveFallback"><span></span></button></div></div>';
+  document.body.append(qrDialog);
+
+  const shareDialog=document.createElement('dialog');
+  shareDialog.id='roomShareDialog';shareDialog.dataset.i18nDynamic='';
+  shareDialog.setAttribute('aria-labelledby','roomShareTitle');
+  shareDialog.innerHTML='<div class="dialog-head"><h2 id="roomShareTitle"></h2><button type="button" class="icon-btn" id="roomShareClose">'+icon('close')+'</button></div><div class="dialog-body room-share-body"><p class="room-share-subtitle" id="roomShareSubtitle"></p><div class="room-share-preview"><strong id="roomShareCode"></strong><span id="roomShareUrl"></span></div><a class="room-share-line" id="roomShareLine" data-channel="line" target="_blank" rel="noopener noreferrer">'+LINE_ICON+'<span></span></a><div class="room-share-footer"><button type="button" class="btn" id="roomShareCopy">'+icon('copy')+'<span></span></button></div><p id="roomShareStatus" class="room-tool-status" role="status" aria-live="polite" hidden></p></div>';
+  document.body.append(shareDialog);
+
   function roomLink(){
     if(!connected()||!/^\d{4}$/.test(room.code))return '';
     const url=new URL('https://chien930207-cyber.github.io/TEMPOLIVE/index.html');
     url.searchParams.set('room',room.code);
-    if(room.relayId&&room.relayId!==CONFIG.relays[0].id)url.searchParams.set('relay',room.relayId);
+    if(room.relayId)url.searchParams.set('relay',room.relayId);
     return url.href;
   }
-  function inviteStatus(text){$('roomInviteStatus').hidden=!text;$('roomInviteStatus').textContent=text;}
-  function paintInvite(){
-    invite.hidden=!connected();
-    $('copyRoomLink').querySelector('span').textContent=words().copy;
-    $('shareRoomLink').querySelector('span').textContent=words().share;
-    $('roomInviteManual').setAttribute('aria-label',words().link);
-    if(inviteCode!==room.code){inviteCode=room.code;inviteStatus('');$('roomInviteManual').hidden=true;}
-    $('copyRoomLink').disabled=!roomLink();$('shareRoomLink').disabled=!roomLink()||sharing;
+  function setDialogStatus(id,text){const el=$(id);if(!el)return;el.hidden=!text;el.textContent=text;}
+  function inviteStatus(text){setDialogStatus('roomInviteStatus',text);}
+  function bindBackdropClose(dlg){
+    dlg.addEventListener('click',event=>{
+      if(event.target!==dlg)return;
+      const r=dlg.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dlg.close();
+    });
   }
-  async function copyLink(){
+  bindBackdropClose(qrDialog);
+  bindBackdropClose(shareDialog);
+  $('roomQrClose').addEventListener('click',()=>qrDialog.close());
+  $('roomShareClose').addEventListener('click',()=>shareDialog.close());
+
+  let cachedQrAsset=null;
+  function buildQrAsset(link,code,w){
+    const key=link+'|'+code+'|'+I18N.lang;
+    if(cachedQrAsset&&cachedQrAsset.key===key)return cachedQrAsset;
+    const canvas=document.createElement('canvas');
+    window.TempoliveQR.toCanvas(canvas,link,{size:600,margin:4,caption:'TEMPOLIVE · '+w.qrCodePrefix+code});
+    const dataUrl=canvas.toDataURL('image/png');
+    const b64=dataUrl.split(',')[1]||'';
+    const bin=atob(b64);
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const blob=new Blob([bytes],{type:'image/png'});
+    let file=null;
+    try{file=new File([blob],'TEMPOLIVE-room-'+code+'.png',{type:'image/png'});}catch(_){}
+    cachedQrAsset={key,blob,file,dataUrl,filename:'TEMPOLIVE-room-'+code+'.png'};
+    return cachedQrAsset;
+  }
+  function paintQrDialog(){
+    const link=roomLink(),w=words();
+    if(room.role!=='host'||!link){if(qrDialog.open)qrDialog.close();return;}
+    $('roomQrTitle').textContent=w.qrTitle;
+    $('roomQrClose').setAttribute('aria-label',w.closeDialog);
+    $('roomQrBadge').textContent=w.qrCodePrefix+room.code;
+    $('roomQrHint').textContent=w.qrHint;
+    $('roomQrShareImage').querySelector('span').textContent=w.shareQrImage;
+    $('roomQrShareImage').disabled=sharing;
+    $('roomQrLine').href=lineShareUrl(link,w.invite+room.code);
+    $('roomQrLine').querySelector('span').textContent=w.shareLine;
+    $('roomQrSaveFallback').querySelector('span').textContent=w.qrFallbackSave;
+    const host=$('roomQrSvg');
+    host.replaceChildren();
+    if(window.TempoliveQR){
+      host.append(window.TempoliveQR.toSvg(link,{margin:4,label:w.qrTitle+' '+room.code}));
+      buildQrAsset(link,room.code,w);
+    }
+  }
+  function openQrDialog(){
+    if(room.role!=='host'||!roomLink())return;
+    setDialogStatus('roomQrStatus','');
+    $('roomQrFallback').hidden=true;
+    paintQrDialog();
+    if(!qrDialog.open)qrDialog.showModal();
+  }
+
+  function paintShareDialog(){
+    const link=roomLink(),w=words();
+    if(!connected()||!link){if(shareDialog.open)shareDialog.close();return;}
+    const msg=w.invite+room.code;
+    $('roomShareTitle').textContent=w.shareTitle;
+    $('roomShareClose').setAttribute('aria-label',w.closeDialog);
+    $('roomShareSubtitle').textContent=w.shareSubtitle;
+    $('roomShareCode').textContent=w.qrCodePrefix+room.code;
+    $('roomShareUrl').textContent=link;
+    const lineBtn=$('roomShareLine');
+    lineBtn.href=lineShareUrl(link,msg);
+    lineBtn.querySelector('span').textContent=w.shareLine;
+    $('roomShareCopy').querySelector('span').textContent=w.copy;
+  }
+  function openShareDialog(){
+    if(!connected()||!roomLink())return;
+    setDialogStatus('roomShareStatus','');
+    paintShareDialog();
+    if(!shareDialog.open)shareDialog.showModal();
+  }
+  function triggerRoomShare(statusTargetId='roomInviteStatus'){
+    const link=roomLink();if(!link||sharing)return;
+    if(typeof navigator.share!=='function'){
+      openShareDialog();
+      return;
+    }
+    const code=room.code;let job;
+    try{job=navigator.share({title:'TEMPOLIVE',text:words().invite+code,url:link});}
+    catch(error){
+      if(error?.name==='AbortError')setDialogStatus(statusTargetId,words().cancelled);
+      else openShareDialog();
+      return;
+    }
+    sharing=true;paintInvite();
+    Promise.resolve(job).then(()=>{if(code===room.code)setDialogStatus(statusTargetId,words().shared);}).catch(error=>{
+      if(code!==room.code)return;
+      if(error?.name==='AbortError')setDialogStatus(statusTargetId,words().cancelled);
+      else openShareDialog();
+    }).finally(()=>{sharing=false;paintInvite();});
+  }
+  function downloadQrAsset(asset,code,w){
+    if(!asset||code!==room.code)return;
+    const a=document.createElement('a');
+    a.href=asset.dataUrl;
+    a.download=asset.filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setDialogStatus('roomQrStatus',w.qrImageSaved);
+  }
+  async function fallbackShareQr(asset,code,w){
+    if(code!==room.code)return;
+    $('roomQrFallback').hidden=false;
+    if(asset?.blob&&navigator.clipboard?.write&&typeof ClipboardItem==='function'){
+      try{
+        await navigator.clipboard.write([new ClipboardItem({'image/png':asset.blob})]);
+        if(code===room.code)setDialogStatus('roomQrStatus',w.qrImageCopied);
+        return;
+      }catch(_){}
+    }
+    if(code===room.code)setDialogStatus('roomQrStatus',w.qrFallbackHint);
+  }
+  function shareQrImage(){
+    const link=roomLink();
+    if(!link||room.role!=='host'||sharing||!window.TempoliveQR)return;
+    const code=room.code,w=words();
+    const asset=buildQrAsset(link,code,w);
+    if(typeof navigator.share==='function'){
+      let payload=null;
+      const fullPayload=asset.file?{files:[asset.file],title:'TEMPOLIVE',text:w.invite+code}:null;
+      const fileOnlyPayload=asset.file?{files:[asset.file]}:null;
+      if(fullPayload&&typeof navigator.canShare==='function'&&navigator.canShare(fullPayload))payload=fullPayload;
+      else if(fileOnlyPayload&&typeof navigator.canShare==='function'&&navigator.canShare(fileOnlyPayload))payload=fileOnlyPayload;
+      else payload={title:'TEMPOLIVE',text:w.invite+code,url:link};
+      let job;
+      try{job=navigator.share(payload);}
+      catch(error){
+        if(error?.name==='AbortError')setDialogStatus('roomQrStatus',w.cancelled);
+        else fallbackShareQr(asset,code,w);
+        return;
+      }
+      sharing=true;paintInvite();
+      Promise.resolve(job).then(()=>{
+        if(code!==room.code)return;
+        $('roomQrFallback').hidden=true;
+        setDialogStatus('roomQrStatus',w.shared);
+      }).catch(error=>{
+        if(code!==room.code)return;
+        if(error?.name==='AbortError')setDialogStatus('roomQrStatus',w.cancelled);
+        else fallbackShareQr(asset,code,w);
+      }).finally(()=>{sharing=false;paintInvite();});
+      return;
+    }
+    fallbackShareQr(asset,code,w);
+  }
+
+  function paintInvite(){
+    const isHost=room.role==='host';
+    invite.hidden=!connected();
+    $('shareRoomLink').querySelector('span').textContent=words().share;
+    $('showRoomQr').hidden=!isHost;
+    $('showRoomQr').querySelector('span').textContent=words().qrBtn;
+    $('roomInviteManual').setAttribute('aria-label',words().link);
+    if(inviteCode!==room.code){inviteCode=room.code;inviteStatus('');setDialogStatus('roomQrStatus','');setDialogStatus('roomShareStatus','');$('roomQrFallback').hidden=true;$('roomInviteManual').hidden=true;}
+    const hasLink=!!roomLink();
+    $('shareRoomLink').disabled=!hasLink||sharing;
+    $('showRoomQr').disabled=!isHost||!hasLink;
+    if(!isHost&&qrDialog.open)qrDialog.close();
+    if(!connected()&&shareDialog.open)shareDialog.close();
+    if(qrDialog.open)paintQrDialog();
+    if(shareDialog.open)paintShareDialog();
+  }
+  async function writeLinkToClipboard(link){
+    if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(link);
+  }
+  async function copyLink(statusTargetId='roomInviteStatus'){
     const link=roomLink();if(!link)return;
     const code=room.code;
     try{
-      if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(link);
+      await writeLinkToClipboard(link);
       if(code!==room.code)return;
-      inviteStatus(words().copied);$('roomInviteManual').hidden=true;
+      setDialogStatus(statusTargetId,words().copied);
+      if(statusTargetId==='roomInviteStatus')$('roomInviteManual').hidden=true;
     }catch(_){
       if(code!==room.code)return;
+      if(statusTargetId!=='roomInviteStatus'){if(shareDialog.open)shareDialog.close();if(qrDialog.open)qrDialog.close();}
       const field=$('roomInviteManual');field.value=link;field.hidden=false;field.focus({preventScroll:true});field.select();field.setSelectionRange(0,link.length);
       // execCommand is only a fallback inside the original user action; report
       // success only if the browser actually reports a successful copy.
       let copied=false;try{copied=document.execCommand('copy');}catch(_){}
       inviteStatus(copied?words().copied:words().manual);
-      if(copied){field.hidden=true;$('copyRoomLink').focus({preventScroll:true});}
+      if(copied){field.hidden=true;$('shareRoomLink').focus({preventScroll:true});}
     }
   }
-  $('copyRoomLink').addEventListener('click',copyLink);
+  $('roomShareCopy').addEventListener('click',()=>copyLink('roomShareStatus'));
+  $('showRoomQr').addEventListener('click',openQrDialog);
+  $('roomQrShareImage').addEventListener('click',shareQrImage);
+  $('roomQrSaveFallback').addEventListener('click',()=>{const link=roomLink();if(!link||room.role!=='host'||!window.TempoliveQR)return;downloadQrAsset(buildQrAsset(link,room.code,words()),room.code,words());});
   $('roomInviteManual').addEventListener('click',event=>event.target.select());
-  $('shareRoomLink').addEventListener('click',()=>{
-    const link=roomLink();if(!link||sharing)return;
-    if(typeof navigator.share!=='function'){copyLink();return;}
-    const code=room.code;let job;
-    try{job=navigator.share({title:'TEMPOLIVE',text:words().invite+code,url:link});}
-    catch(error){if(error?.name==='AbortError')inviteStatus(words().cancelled);else copyLink();return;}
-    sharing=true;paintInvite();
-    Promise.resolve(job).then(()=>{if(code===room.code)inviteStatus(words().shared);}).catch(error=>{
-      if(code!==room.code)return;
-      if(error?.name==='AbortError')inviteStatus(words().cancelled);else copyLink();
-    }).finally(()=>{sharing=false;paintInvite();});
-  });
+  $('shareRoomLink').addEventListener('click',()=>triggerRoomShare('roomInviteStatus'));
+  I18N.onChange(()=>{paintSync();paintInvite();});
   const priorRenderRoom=renderRoom;
   renderRoom=function(){const result=priorRenderRoom();paintSync();paintInvite();return result;};
 
