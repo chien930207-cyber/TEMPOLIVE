@@ -952,7 +952,7 @@
         $b('displayName').value = selectedInstrument;
     }
     function syncRoom() {
-        const joined = ['host', 'guest'].includes(room.role), nextSession = joined ? room.session : '';
+        const joined = ['host', 'guest'].includes(room.role), isHost = room.role === 'host', nextSession = joined ? room.session : '';
         if (nextSession !== session) {
             const previous = session;
             session = nextSession;
@@ -968,7 +968,7 @@
                 if (drawerVisible())
                     $b('bandDialog').close();
             }
-            if (!joined) {
+            if (!joined || !isHost) {
                 liveEnabled = false;
                 saveLiveSession('');
             }
@@ -983,11 +983,19 @@
             targetSig = '';
             resetComposer();
         }
-        const liveActive = joined && liveEnabled;
+        if (!isHost && liveEnabled) {
+            liveEnabled = false;
+            saveLiveSession('');
+        }
+        const liveActive = isHost && liveEnabled;
         document.body.classList.toggle('band-in-room', liveActive);
         $b('bandQuickOpen').hidden = !liveActive;
-        if ($b('roomLiveTalkToggle'))
-            $b('roomLiveTalkToggle').checked = liveEnabled;
+        if ($b('roomLiveTalkRow'))
+            $b('roomLiveTalkRow').hidden = !isHost;
+        if ($b('roomLiveTalkToggle')) {
+            $b('roomLiveTalkToggle').checked = liveActive;
+            $b('roomLiveTalkToggle').disabled = !isHost;
+        }
         if ($b('roomOpenLiveTalk'))
             $b('roomOpenLiveTalk').hidden = !liveActive;
         if (!liveActive && drawerVisible())
@@ -1001,8 +1009,8 @@
         updatePreview();
     }
     function openPanel() {
-        if (!['host', 'guest'].includes(room.role)) {
-            notify('請先建立或加入房間，才能使用 live傳話。');
+        if (room.role !== 'host') {
+            notify(room.role === 'guest' ? '僅主持人可開啟 live傳話。' : '請先建立房間，才能使用 live傳話。');
             return;
         }
         if (!liveEnabled) {
@@ -1092,7 +1100,7 @@
             if (!entry.hello || entry.bandVersion !== 1 || data.session !== this.session)
                 return;
             if (data.type === 'band-send')
-                hostSubmit(conn.peer, data.request);
+                deliver(conn.peer, 'band-reject', { id: isId(data.request?.id) ? data.request.id : '', reason: '僅主持人可開啟 live傳話。' });
             else if (data.type === 'band-receipt')
                 hostReceipt(conn.peer, data);
         });
@@ -1126,6 +1134,9 @@
             instrumentSig = '';
             renderInstruments();
             $b('instrumentAddBox').hidden = true;
+            const voiceSetup = document.querySelector('#roomDialog .room-voice-setup');
+            if (voiceSetup)
+                voiceSetup.hidden = name !== 'createRoom';
             liveEnabled = false;
             $b('roomLiveEnable').checked = false;
             $b('roomVoiceSubrow').hidden = true;
@@ -1138,6 +1149,13 @@
             $b('roomVoiceStatus').hidden = true;
     });
     $b('roomLiveTalkToggle')?.addEventListener('change', e => {
+        if (room.role !== 'host') {
+            e.target.checked = false;
+            liveEnabled = false;
+            saveLiveSession('');
+            syncRoom();
+            return;
+        }
         liveEnabled = e.target.checked;
         saveLiveSession();
         syncRoom();
@@ -1152,7 +1170,7 @@
         }
         $b('displayName').value = selectedInstrument;
         prefs.instrument = selectedInstrument;
-        liveEnabled = !!$b('roomLiveEnable').checked;
+        liveEnabled = dialogRoomRole === 'host' && !!$b('roomLiveEnable').checked;
         save();
         if (liveEnabled && prefs.autoSpeak && !speaker.armed)
             speaker.arm();

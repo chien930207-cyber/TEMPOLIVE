@@ -110,14 +110,15 @@
         }
         if (busy || timer || engine.recoverPromise)
             return;
-        if (['foreground', 'window-focus', 'system-audio-session', 'pageshow', 'devicechange'].includes(reason) && attempts >= 3)
+        if (['foreground', 'window-focus', 'system-audio-session', 'pageshow', 'devicechange', 'media-playing'].includes(reason))
             attempts = 0;
         if (navigator.audioSession?.state === 'interrupted') {
             status = 'waiting-for-system';
             renderRecoveryControl();
             return;
         }
-        if (attempts >= 3) {
+        const maxAttempts = document.hidden ? 8 : 3;
+        if (attempts >= maxAttempts) {
             status = 'manual-action-required';
             renderRecoveryControl();
             return;
@@ -151,7 +152,7 @@
                 if (wanted() && !engine.isReady())
                     check('retry');
             }
-        }, [120, 500, 1400][attempts] || 1400);
+        }, [150, 500, 1200, 2500, 4000, 5000, 5000, 5000][attempts] || 5000);
     }
     function bindContext(context) { if (!context || boundContexts.has(context))
         return; boundContexts.add(context); context.addEventListener('statechange', () => { if (context === engine.ctx)
@@ -385,7 +386,7 @@
                 !window.TempoliveBand?.snapshot()?.speaking && (wasRequested || wallNow() >= engine.gateHoldUntil))
                 stopCarrier();
         }
-        else if (ctx && ctx.state === 'running' && navigator.audioSession?.state !== 'interrupted') {
+        else if (ctx && ctx.state !== 'closed' && navigator.audioSession?.state !== 'interrupted') {
             if (!engine.mediaGate || engine.mediaGate.paused) {
                 if (!carrierPending && performance.now() - carrierAttemptAt > 3000) {
                     carrierAttemptAt = performance.now();
@@ -514,7 +515,7 @@
         renderControls();
         refreshSoon();
     }
-    for (const [name, handler] of [['play', play], ['pause', pause], ['stop', pause]]) {
+    for (const [name, handler] of [['play', play], ['pause', pause]]) {
         try {
             session.setActionHandler(name, handler);
             registrations[name] = true;
@@ -523,7 +524,7 @@
             registrations[name] = false;
         }
     }
-    for (const name of ['seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack']) {
+    for (const name of ['stop', 'seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack']) {
         try {
             session.setActionHandler(name, null);
         }

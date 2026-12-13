@@ -1224,6 +1224,9 @@ function openRoomDialog(role) {
     $('joinCode').value = '';
     $('joinCodeField').hidden = role !== 'guest';
     $('joinCode').required = role === 'guest';
+    const voiceSetup = document.querySelector('#roomDialog .room-voice-setup');
+    if (voiceSetup)
+        voiceSetup.hidden = role !== 'host';
     I18N.bind($('roomDialogTitle'), () => roomUiText(dialogRoomRole === 'host' ? 'create' : 'join'));
     I18N.bind($('roomSubmit'), () => roomUiText(dialogRoomRole === 'host' ? 'create' : 'join'));
     if ($('roomLiveEnable')) {

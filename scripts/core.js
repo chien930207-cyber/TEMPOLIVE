@@ -246,6 +246,28 @@ function audioDeadline(promise, message) {
     let timer;
     return Promise.race([Promise.resolve(promise), new Promise((_, reject) => { timer = setTimeout(() => reject(Error(message)), AUDIO_CONFIG.resumeTimeout); })]).finally(() => clearTimeout(timer));
 }
+function createCarrierWavBlobUrl() {
+    const sampleRate = 8000, seconds = 30, samples = sampleRate * seconds, dataSize = samples * 2;
+    const buffer = new ArrayBuffer(44 + dataSize), view = new DataView(buffer);
+    const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataSize, true);
+    const step = 2 * Math.PI * 15 / sampleRate, amp = 0.0015 * 32767;
+    for (let i = 0; i < samples; i++)
+        view.setInt16(44 + i * 2, Math.round(Math.sin(step * i) * amp), true);
+    return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
 class AudioEngine {
     constructor() {
         this.gameOutputSuppressed = false;
@@ -274,6 +296,7 @@ class AudioEngine {
         this.mediaGateContext = null;
         this.mediaGateDestination = null;
         this.mediaGateSource = null;
+        this.mediaGateUrl = '';
         this.mediaGateMode = 'idle';
         this.mediaGateNeeded = false;
         this.gateHoldUntil = 0;
@@ -337,39 +360,34 @@ class AudioEngine {
     }
     createMediaGate() {
         const ctx = this.ctx;
-        if (this.mediaGate && this.mediaGateContext === ctx && this.mediaGateDestination?.stream.active)
+        if (this.mediaGate && this.mediaGate.isConnected && this.mediaGateMode === 'blob-wav-loop') {
+            this.mediaGateContext = ctx;
             return this.mediaGate;
+        }
         this.disposeMediaGate();
         const audio = document.createElement('audio');
-        if (!ctx || ctx.state === 'closed' || typeof ctx.createMediaStreamDestination !== 'function' ||
-            typeof ctx.createConstantSource !== 'function' || !('srcObject' in audio)) {
+        if (!ctx || ctx.state === 'closed' || typeof Blob !== 'function' || typeof URL?.createObjectURL !== 'function') {
             this.mediaGateMode = 'unavailable';
             this.mediaGateNeeded = false;
             return null;
         }
-        let destination = null, source = null;
         try {
-            destination = ctx.createMediaStreamDestination();
-            source = ctx.createConstantSource();
-            source.offset.value = 0;
-            source.connect(destination);
-            source.start();
+            if (!this.mediaGateUrl)
+                this.mediaGateUrl = createCarrierWavBlobUrl();
             audio.id = 'mobilePlaybackGate';
             audio.hidden = true;
             audio.setAttribute('aria-hidden', 'true');
             audio.setAttribute('playsinline', '');
             audio.setAttribute('webkit-playsinline', '');
-            audio.preload = 'none';
-            audio.loop = false;
+            audio.preload = 'auto';
+            audio.loop = true;
             audio.muted = false;
             audio.volume = 1;
             audio.disableRemotePlayback = true;
-            audio.srcObject = destination.stream;
+            audio.src = this.mediaGateUrl;
             this.mediaGate = audio;
             this.mediaGateContext = ctx;
-            this.mediaGateDestination = destination;
-            this.mediaGateSource = source;
-            this.mediaGateMode = 'live-stream';
+            this.mediaGateMode = 'blob-wav-loop';
             document.body.append(audio);
             window.TempoliveAudioContinuity?.bindGate(audio);
             audio.addEventListener('pause', () => { if (this.mediaGate === audio && (desiredEvent().playing || room.role === 'guest'))
@@ -383,23 +401,10 @@ class AudioEngine {
         catch (error) {
             try {
                 audio.pause();
-                audio.srcObject = null;
+                audio.removeAttribute('src');
                 audio.remove();
             }
             catch (_) { }
-            try {
-                source?.stop();
-                source?.disconnect();
-            }
-            catch (_) { }
-            if (destination) {
-                for (const track of destination.stream.getTracks())
-                    track.stop();
-                try {
-                    destination.disconnect();
-                }
-                catch (_) { }
-            }
             this.mediaGate = null;
             this.mediaGateContext = null;
             this.mediaGateDestination = null;
@@ -411,7 +416,8 @@ class AudioEngine {
     }
     openMediaGate() {
         const required = this.mediaGateNeeded, controls = window.TempoliveMediaControls;
-        if (!required && !controls?.usesCarrier())
+        const mobile = /Android|iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (!required && !mobile && !controls?.usesCarrier())
             return Promise.resolve();
         const gate = this.createMediaGate();
         if (!gate)

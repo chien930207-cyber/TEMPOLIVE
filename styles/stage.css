@@ -689,6 +689,8 @@ body.design-refresh.room-guest:not(.tour-active) #transportNextSong,
 body.design-refresh.room-guest:not(.tour-active) #tapBtn,
 body.design-refresh.room-guest:not(.tour-active) #saveCurrent,
 body.design-refresh.room-guest:not(.tour-active) .song-card,
+body.design-refresh.room-guest:not(.tour-active) #roomLiveTalkRow,
+body.design-refresh.room-guest:not(.tour-active) #bandQuickOpen,
 body.design-refresh.room-guest:not(.tour-active) .settings-grid>div:not(:nth-child(2)),
 body.design-refresh.room-guest:not(.tour-active) .footer .host-only-shortcut{
  display:none!important;

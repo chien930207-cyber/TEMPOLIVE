@@ -27,7 +27,9 @@
         "\u5728\u6b4c\u66f2\u6e05\u55ae\u5f80\u53f3\u6ed1\u52d5\u5c31\u80fd\u76f4\u63a5\u522a\u9664\u6b4c\u66f2\uff0c\u4e26\u63d0\u4f9b\u300c\u5fa9\u539f\u300d\u63d0\u793a\uff0c\u6574\u7406\u6b4c\u55ae\u66f4\u5feb\u901f\u3002": "Swipe right on any song in your setlist to delete it directly, with a quick Undo option.",
         "\u6b4c\u55ae\u53ef\u62d6\u66f3\u8abf\u6574\u9806\u5e8f": "Drag to reorder your setlist",
         "\u6309\u4f4f\u6b4c\u66f2\u5de6\u5074\u62d6\u66f3\u5716\u793a\u4e0a\u4e0b\u79fb\u52d5\uff0c\u5373\u53ef\u76f4\u63a5\u91cd\u65b0\u6392\u5217\u6b4c\u55ae\u9806\u5e8f\u3002": "Press and drag the handle on the left of any song up or down to reorder your setlist directly.",
-        "\u958b\u59cb\u4f7f\u7528": "Got it"
+        "\u958b\u59cb\u4f7f\u7528": "Got it",
+        "\u50c5\u4e3b\u6301\u4eba\u53ef\u958b\u555f live\u50b3\u8a71\u3002": "Only the host can enable Live talk.",
+        "\u8acb\u5148\u5efa\u7acb\u623f\u9593\uff0c\u624d\u80fd\u4f7f\u7528 live\u50b3\u8a71\u3002": "Create a room before using Live talk."
     });
     ;
     const KEY = 'tempolive.ui-language.v1';
