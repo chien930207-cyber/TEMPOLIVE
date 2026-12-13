@@ -10,8 +10,7 @@
             var url = new URL(window.location.href);
             if (url.origin !== 'https://chien930207-cyber.github.io')
                 return;
-            if (!['/TEMPOLIVE/', '/TEMPOLIVE/index.html', '/TEMPOLIVE/live.html',
-                '/TEMPOLIVE/tempolive.html', '/TEMPOLIVE/tempolive-interface.html'].includes(url.pathname))
+            if (!['/TEMPOLIVE/', '/TEMPOLIVE/index.html'].includes(url.pathname))
                 return;
             url.pathname = '/TEMPOLIVE/index.html';
             url.searchParams.set('share', 'line-v234');
