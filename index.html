@@ -110,7 +110,7 @@
     $('destLabel').textContent = targetHost;
 
     function buildTargetUrl(extraParams) {
-      const u = new URL('/index.html', targetOrigin);
+      const u = new URL('/', targetOrigin);
       const room = params.get('room');
       const relay = params.get('relay');
       if (room) u.searchParams.set('room', room);
@@ -135,9 +135,14 @@
 
     function cleanupOldServiceWorker() {
       try {
+        const ownScope = new URL('./', location.href).href;
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistrations()
-            .then(regs => Promise.all(regs.map(r => r.unregister())))
+            .then(regs => Promise.all(
+              regs
+                .filter(r => r.scope === ownScope || r.scope.startsWith(ownScope))
+                .map(r => r.unregister())
+            ))
             .catch(() => {});
         }
         if ('caches' in window) {
@@ -195,15 +200,20 @@
           core.theme === 'dark' ||
           (core.tone && core.tone !== 'marimba') ||
           core.audioPower === 'standard' ||
+          (Number.isFinite(Number(core.volume)) && Number(core.volume) !== 70) ||
           (Number.isFinite(core.latency) && core.latency !== 0) ||
+          core.autoLatency === false ||
+          core.keepAwake === false ||
+          core.continueAudio === false ||
           (core.name && String(core.name).trim()) ||
           core.screenFlash === true ||
           core.localNote > 0
         )
       );
       const hasCustomBandPrefs = Boolean(band && (band.instrument || customPhrases > 0 || customInstruments > 0 || band.autoSpeak === true));
+      const hasGameVolPref = ls['tw.metronome.rhythm-game.volume.v1'] !== undefined && ls['tw.metronome.rhythm-game.volume.v1'] !== '100';
       const hasLangPref = ls['tempolive.ui-language.v1'] === 'en';
-      const hasData = customSongs > 0 || customPhrases > 0 || customInstruments > 0 || highScore > 0 || offsetVal !== 0 || hasCustomCorePrefs || hasCustomBandPrefs || hasLangPref;
+      const hasData = customSongs > 0 || customPhrases > 0 || customInstruments > 0 || highScore > 0 || offsetVal !== 0 || hasCustomCorePrefs || hasCustomBandPrefs || hasGameVolPref || hasLangPref;
 
       const payload = {
         app: APP_ID,
