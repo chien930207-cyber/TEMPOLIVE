@@ -423,7 +423,7 @@ let ripples=[];
 let canvas=null,ctx=null,canvasW=320,canvasH=180;
 let animationFrameId=0;
 let msgTimeout=0;
-let isPaused=false;
+let isPaused=false,pendingNextLevel=false;
 let activeSources=[];
 let playerTaps=[];
 let lastUiBeatKey='';
@@ -994,6 +994,7 @@ function gameLoop(){
 }
 
 function startGame(){
+  pendingNextLevel=false;
   signalHostGameAudio('begin');
   try{initAudio();}catch(error){signalHostGameAudio('failed');throw error;}
   clearLogicTimers();
@@ -1012,6 +1013,7 @@ function startGame(){
 }
 
 function startLevel(isReplay=false){
+  if(!isReplay)pendingNextLevel=false;
   clearLogicTimers();
   stopAllAudio();
   document.getElementById('review-summary').hidden=true;
@@ -1222,11 +1224,13 @@ function handleWin(accuracy,counts){
   }
   updateUI();
 
-  showFloatingText(combo>1?`${accuracy}% · ${combo}連勝`:`${accuracy}% ${tr('過關','Clear')}`);
+  showFloatingText(combo>1?tr(`${accuracy}% · ${combo}連勝`,`${accuracy}% · ${combo} streak`):`${accuracy}% ${tr('過關','Clear')}`);
   showMessage(tr(`通過第 ${level} 關 (+${gained})`,`Stage ${level} clear (+${gained})`),true,true,1800);
   playWinChime();
 
+  pendingNextLevel=true;
   scheduleLogic(()=>{
+    pendingNextLevel=false;
     level++;
     startLevel(false);
   },2200);
@@ -1285,7 +1289,13 @@ function togglePause(){
     pauseScreen.classList.add('hidden');
     if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
     stopAllAudio();
-    startLevel(true);
+    if(pendingNextLevel){
+      pendingNextLevel=false;
+      level++;
+      startLevel(false);
+    }else{
+      startLevel(true);
+    }
   }
 }
 

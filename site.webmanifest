@@ -4,7 +4,7 @@
   "short_name": "TEMPOLIVE",
   "lang": "zh-Hant-TW",
   "description": "TEMPOLIVE connected metronome, setlists and live team communication.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "launch_handler": {

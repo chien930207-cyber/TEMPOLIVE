@@ -1149,7 +1149,7 @@
 
   function roomLink(){
     if(!connected()||!/^\d{4}$/.test(room.code))return '';
-    const url=new URL('./index.html', /^https?:$/.test(location.protocol) ? location.href : 'https://tempolive.pages.dev/');
+    const url=new URL('./', /^https?:$/.test(location.protocol) ? location.href : 'https://tempolive.pages.dev/');
     url.search='';
     url.hash='';
     url.searchParams.set('room',room.code);

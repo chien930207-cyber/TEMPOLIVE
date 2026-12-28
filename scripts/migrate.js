@@ -338,9 +338,9 @@
       audioUiVersion: 14,
       accentDefaultVersion: Number(base.accentDefaultVersion) === 2 ? 2 : (Number(incoming.accentDefaultVersion) === 2 ? 2 : 2),
       latency: (isDefault || !Number(base.latency)) && Number.isFinite(Number(incoming.latency)) ? clamp(Number(incoming.latency), -1000, 1000) : clamp(Number(base.latency) || 0, -1000, 1000),
-      autoLatency: isDefault ? (incoming.autoLatency !== false) : (base.autoLatency !== false),
-      keepAwake: isDefault ? (incoming.keepAwake !== false) : (base.keepAwake !== false),
-      continueAudio: isDefault ? (incoming.continueAudio !== false) : (base.continueAudio !== false),
+      autoLatency: (isDefault || (adoptPref && base.autoLatency === true)) ? (incoming.autoLatency !== false) : (base.autoLatency !== false),
+      keepAwake: (isDefault || (adoptPref && base.keepAwake === true)) ? (incoming.keepAwake !== false) : (base.keepAwake !== false),
+      continueAudio: (isDefault || (adoptPref && base.continueAudio === true)) ? (incoming.continueAudio !== false) : (base.continueAudio !== false),
       localNote: isDefault ? ([4, 8, 16].includes(Number(incoming.localNote)) ? Number(incoming.localNote) : 0) : ((adoptPref && !Number(base.localNote) && [4, 8, 16].includes(Number(incoming.localNote))) ? Number(incoming.localNote) : ([4, 8, 16].includes(Number(base.localNote)) ? Number(base.localNote) : 0)),
       theme: (isDefault && incoming.theme === 'dark') ? 'dark' : ((adoptPref && base.theme !== 'dark' && incoming.theme === 'dark') ? 'dark' : (base.theme === 'dark' ? 'dark' : 'light')),
       screenFlash: isDefault ? (incoming.screenFlash === true) : ((adoptPref && !base.screenFlash && incoming.screenFlash === true) ? true : (base.screenFlash === true)),
@@ -380,13 +380,13 @@
       instrument: cleanBandText(base.instrument, 16) || cleanBandText(incoming.instrument, 16),
       customInstruments,
       customPhrases,
-      autoSpeak: isDefault
+      autoSpeak: isDefault || (base.autoSpeakVersion !== 2 && incoming.autoSpeakVersion === 2) || (!base.instrument && !exInst.length && !exPhr.length)
         ? (incoming.autoSpeakVersion === 2 ? incoming.autoSpeak === true : false)
         : (base.autoSpeakVersion === 2 ? base.autoSpeak === true : false),
-      volume: isDefault && Number.isFinite(Number(incoming.volume))
+      volume: (isDefault || (!base.instrument && Number(base.volume) === 100)) && Number.isFinite(Number(incoming.volume))
         ? clamp(Number(incoming.volume), 0, 100)
         : (Number.isFinite(Number(base.volume)) ? clamp(Number(base.volume), 0, 100) : 100),
-      zhVoiceRate: isDefault && Number.isFinite(Number(incoming.zhVoiceRate))
+      zhVoiceRate: (isDefault || (!base.instrument && Number(base.zhVoiceRate) === 1.2)) && Number.isFinite(Number(incoming.zhVoiceRate))
         ? clamp(Number(incoming.zhVoiceRate), 0.9, 1.5)
         : (Number.isFinite(Number(base.zhVoiceRate)) ? clamp(Number(base.zhVoiceRate), 0.9, 1.5) : 1.2),
       voiceURI: cleanBandText(base.voiceURI, 240) || cleanBandText(incoming.voiceURI, 240),
@@ -574,6 +574,8 @@
       html[data-theme="dark"] .tl-mig-status[data-kind="err"]{background:#3a1d10;color:#fed7aa;border-color:#ea580c}
       .tl-mig-spinner{width:28px;height:28px;margin:4px auto;border:3px solid var(--line,#d8d8d4);border-top-color:var(--ink,#171717);border-radius:50%;animation:tlMigSpin .8s linear infinite}
       @keyframes tlMigSpin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){.tl-mig-spinner{animation:none}}
+      body.tl-migrate-banner-open #installHint{display:none!important}
       #tlMigrateBanner{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99998;width:min(540px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--ink,#171717);color:var(--bg,#ffffff);box-shadow:0 16px 40px rgba(0,0,0,.28);font-size:13.5px;line-height:1.5}
       #tlMigrateBanner button{flex-shrink:0;border:1px solid currentColor;background:transparent;color:inherit;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
     `;
@@ -581,20 +583,35 @@
   }
 
   function removeOverlay() {
+    if (escHandler) {
+      doc.removeEventListener('keydown', escHandler);
+      escHandler = null;
+    }
     doc.getElementById('tlMigrateOverlay')?.remove();
   }
 
-  function createOverlay() {
+  let escHandler = null;
+  function createOverlay(opts = {}) {
     ensureStyles();
     removeOverlay();
     const overlay = doc.createElement('div');
     overlay.id = 'tlMigrateOverlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'tlMigrateHeading');
     const card = doc.createElement('div');
     card.id = 'tlMigrateCard';
     overlay.appendChild(card);
     doc.body.appendChild(overlay);
+    if (opts.onClose) {
+      escHandler = e => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          opts.onClose();
+        }
+      };
+      doc.addEventListener('keydown', escHandler);
+    }
     return { overlay, card };
   }
 
@@ -603,6 +620,7 @@
     const spinner = doc.createElement('div');
     spinner.className = 'tl-mig-spinner';
     const h = doc.createElement('h2');
+    h.id = 'tlMigrateHeading';
     h.style.textAlign = 'center';
     h.textContent = title;
     const p = doc.createElement('p');
@@ -613,8 +631,13 @@
 
   function openImportModal(opts = {}) {
     const isRouteMode = !!opts.routeMode;
-    const { card } = createOverlay();
+    const closeModal = () => {
+      if (isRouteMode) root.location.replace(cleanRedirectUrl());
+      else removeOverlay();
+    };
+    const { card } = createOverlay({ onClose: closeModal });
     const title = doc.createElement('h2');
+    title.id = 'tlMigrateHeading';
     title.textContent = opts.title || T('modalTitle');
     const desc = doc.createElement('p');
     desc.textContent = opts.message || T('modalDesc');
@@ -813,16 +836,21 @@
     banner.id = 'tlMigrateBanner';
     banner.setAttribute('role', 'status');
     banner.setAttribute('aria-live', 'polite');
+    const dismissBanner = () => {
+      banner.remove();
+      doc.body.classList.remove('tl-migrate-banner-open');
+    };
     const msg = doc.createElement('span');
     msg.textContent = T('donePrefix') + detail;
     const close = doc.createElement('button');
     close.type = 'button';
     close.textContent = T('gotIt');
-    close.addEventListener('click', () => banner.remove());
+    close.addEventListener('click', dismissBanner);
     banner.append(msg, close);
+    doc.body.classList.add('tl-migrate-banner-open');
     doc.body.appendChild(banner);
     root.setTimeout(() => {
-      if (banner.isConnected) banner.remove();
+      if (banner.isConnected) dismissBanner();
     }, 12000);
   }
 

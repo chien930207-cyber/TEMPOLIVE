@@ -46,6 +46,7 @@
         storageError = true;
     } }
     let liveEnabled = false;
+    let pendingHostLive = false;
     function saveLiveSession(sid = room.session) {
         try {
             if (sid && liveEnabled)
@@ -971,9 +972,18 @@
                 if (drawerVisible())
                     $b('bandDialog').close();
             }
-            if (!joined || !isHost) {
+            if (room.role === 'connecting' && pendingHostLive) {
+                liveEnabled = true;
+            }
+            else if (!joined || !isHost) {
+                pendingHostLive = false;
                 liveEnabled = false;
                 saveLiveSession('');
+            }
+            else if (pendingHostLive) {
+                liveEnabled = true;
+                pendingHostLive = false;
+                saveLiveSession(nextSession);
             }
             else if (!$b('roomDialog').open && loadLiveSession(nextSession)) {
                 liveEnabled = true;
@@ -1174,6 +1184,7 @@
         $b('displayName').value = selectedInstrument;
         prefs.instrument = selectedInstrument;
         liveEnabled = dialogRoomRole === 'host' && !!$b('roomLiveEnable').checked;
+        pendingHostLive = liveEnabled;
         save();
         if (liveEnabled && prefs.autoSpeak && !speaker.armed)
             speaker.arm();

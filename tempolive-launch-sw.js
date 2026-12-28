@@ -1,22 +1,27 @@
 /* TEMPOLIVE Service Worker (launch-r2-offline):
    Confined to this app's base directory. Network-first with CacheStorage fallback
    so solo metronome, setlists, and rhythm practice open offline as a PWA.
+   Handles Cloudflare Pages pretty URLs (no 308 redirected responses in cache).
    Never reads, writes, or deletes sibling-app caches. */
 'use strict';
 
 const OWN_BASE = new URL('./', self.location.href);
 const ROOT = OWN_BASE.pathname;
 const EXPECTED_SCOPE = OWN_BASE.href;
-const CACHE_NAME = 'tempolive-app-v2.6.0-r19';
+const CACHE_NAME = 'tempolive-app-v2.6.0-r20';
 
 const ENTRY_PATHS = new Set([
   ROOT,
   ROOT + 'index.html'
 ]);
+const GAME_PATHS = new Set([
+  ROOT + 'rhythm-game',
+  ROOT + 'rhythm-game.html'
+]);
 
 const PRECACHE_ASSETS = [
-  'index.html',
-  'rhythm-game.html',
+  '',
+  'rhythm-game',
   'site.webmanifest',
   'styles/tokens.css',
   'styles/base.css',
@@ -44,6 +49,17 @@ const PRECACHE_ASSETS = [
   'favicon.ico'
 ].map(asset => new URL(asset, OWN_BASE).href);
 
+function cleanResponse(res) {
+  if (!res || !res.redirected)
+    return res;
+  const headers = new Headers(res.headers);
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers
+  });
+}
+
 const CORRECT_SCOPE =
   self.registration.scope === EXPECTED_SCOPE &&
   new URL(self.location.href).pathname === ROOT + 'tempolive-launch-sw.js';
@@ -55,7 +71,7 @@ if (CORRECT_SCOPE) {
       await Promise.allSettled(
         PRECACHE_ASSETS.map(url =>
           fetch(url, { cache: 'no-cache', credentials: 'same-origin' })
-            .then(res => (res && res.ok ? cache.put(url, res) : null))
+            .then(res => (res && res.ok ? cache.put(url, cleanResponse(res)) : null))
             .catch(() => null)
         )
       );
@@ -88,6 +104,11 @@ if (CORRECT_SCOPE) {
       return;
     }
 
+    if (request.mode === 'navigate' && GAME_PATHS.has(url.pathname)) {
+      event.respondWith(loadGame(url));
+      return;
+    }
+
     if (request.mode !== 'navigate') {
       event.respondWith(networkFirstAsset(request));
     }
@@ -102,65 +123,94 @@ function isTempoliveHtml(source) {
 }
 
 async function loadEntry(from) {
-  const target = new URL('index.html', OWN_BASE);
+  const target = new URL('./', OWN_BASE);
   target.search = from.search;
-  const cacheKey = new URL('index.html', OWN_BASE).href;
+  const cacheKey = OWN_BASE.href;
 
   try {
     const response = await fetch(target.href, {
       cache: 'no-store',
-      redirect: 'manual',
+      redirect: 'follow',
       credentials: 'same-origin',
       headers: { Accept: 'text/html' }
     });
-    if (!response.ok || response.type === 'opaqueredirect' || response.redirected)
+    if (!response.ok)
       throw new Error('Invalid entry response');
-    if (response.url && new URL(response.url).pathname !== ROOT + 'index.html')
-      throw new Error('Wrong entry path');
-
-    const copy = response.clone();
-    const source = await copy.text();
+    const source = await response.clone().text();
     if (!isTempoliveHtml(source))
       throw new Error('Wrong application content');
-
+    const clean = new Response(source, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: new Headers(response.headers)
+    });
     const cache = await caches.open(CACHE_NAME);
-    await cache.put(cacheKey, response.clone());
-    return response;
+    cache.put(cacheKey, clean.clone()).catch(() => null);
+    return clean;
   }
-  catch (_) {
+  catch (error) {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(cacheKey);
+    const cached = await cache.match(cacheKey) || await cache.match(new URL('index.html', OWN_BASE).href);
     if (cached)
-      return cached;
-    return safeError();
+      return cleanResponse(cached);
+    return new Response(
+      '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEMPOLIVE</title><body style="font-family:system-ui,sans-serif;padding:24px;line-height:1.6"><h1>TEMPOLIVE 暫時無法連線</h1><p>首次開啟需要網路下載離線資源，連上網路後請重新開啟此頁面。</p></body>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+    );
+  }
+}
+
+async function loadGame(from) {
+  const cacheKey = new URL('rhythm-game', OWN_BASE).href;
+  const altKey = new URL('rhythm-game.html', OWN_BASE).href;
+  const target = new URL(from.pathname.endsWith('.html') ? 'rhythm-game.html' : 'rhythm-game', OWN_BASE);
+  target.search = from.search;
+  try {
+    const response = await fetch(target.href, {
+      cache: 'no-store',
+      redirect: 'follow',
+      credentials: 'same-origin',
+      headers: { Accept: 'text/html' }
+    });
+    if (!response.ok)
+      throw new Error('Invalid game response');
+    const source = await response.clone().text();
+    const clean = new Response(source, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: new Headers(response.headers)
+    });
+    const cache = await caches.open(CACHE_NAME);
+    cache.put(cacheKey, clean.clone()).catch(() => null);
+    return clean;
+  }
+  catch (error) {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(cacheKey) || await cache.match(altKey);
+    if (cached)
+      return cleanResponse(cached);
+    return new Response(
+      '<!doctype html><meta charset="utf-8"><title>TEMPOLIVE</title><body style="font-family:system-ui,sans-serif;padding:24px;text-align:center"><p>離線中尚無遊戲快取，連上網路後開啟一次即可離線遊玩。</p></body>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+    );
   }
 }
 
 async function networkFirstAsset(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request, { credentials: 'same-origin' });
+    const response = await fetch(request, { cache: 'no-cache', credentials: 'same-origin' });
     if (response && response.ok && response.type === 'basic') {
-      await cache.put(request, response.clone());
+      cache.put(request.url, cleanResponse(response.clone())).catch(() => null);
+      return response;
     }
-    return response;
+    const cached = await cache.match(request.url) || await cache.match(request, { ignoreSearch: true });
+    return cached ? cleanResponse(cached) : response;
   }
-  catch (_) {
-    const cached = await cache.match(request, { ignoreSearch: true });
+  catch (error) {
+    const cached = await cache.match(request.url) || await cache.match(request, { ignoreSearch: true });
     if (cached)
-      return cached;
-    return new Response('', { status: 503, statusText: 'Offline' });
+      return cleanResponse(cached);
+    throw error;
   }
-}
-
-function safeError() {
-  const text = '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEMPOLIVE</title><meta name="application-name" content="TEMPOLIVE"><style>body{font:16px/1.7 system-ui,sans-serif;max-width:32rem;margin:12vh auto;padding:24px;background:#f6f6f4;color:#181816}h1{font-size:24px}a{display:inline-block;padding:12px 20px;border:1px solid;border-radius:12px;color:inherit;text-decoration:none}small{display:block;margin-top:20px;opacity:.7}</style></head><body><h1>TEMPOLIVE</h1><p>目前離線且尚未快取主畫面。請先連上網路開啟一次 TEMPOLIVE，之後即可離線使用單人節拍器與歌單。</p><p>You are offline and the app has not been cached yet. Open TEMPOLIVE once online to enable offline solo practice and setlists.</p><a href="./index.html?launch-retry=1">重新開啟 TEMPOLIVE</a><small>launch-r2-offline · No app data was deleted.</small></body></html>';
-  return new Response(text, {
-    status: 503,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Tempolive-Launch': 'offline-uncached'
-    }
-  });
 }

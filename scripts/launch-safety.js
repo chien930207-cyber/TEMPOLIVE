@@ -4,7 +4,7 @@
     const ROOT = location.pathname.startsWith('/TEMPOLIVE/') ? '/TEMPOLIVE/' : '/';
     const RELEASE = 'launch-r2';
     const supportedLocation = /^https?:$/.test(location.protocol) && location.pathname.startsWith(ROOT);
-    const state = { release: RELEASE, manifestState: 'pending', manifestError: '', workerRegistered: false, workerError: '', workerScope: '', expectedIdentity: ROOT, startPath: ROOT + 'index.html' };
+    const state = { release: RELEASE, manifestState: 'pending', manifestError: '', workerRegistered: false, workerError: '', workerScope: '', expectedIdentity: ROOT, startPath: ROOT };
     let activeCheck = null;
     function emit() { window.dispatchEvent(new Event('tempolive:launch-safety')); }
     function snapshot() {
@@ -46,7 +46,7 @@
                 const valid = manifest.name === 'TEMPOLIVE' && manifest.short_name === 'TEMPOLIVE' &&
                     (manifest.id === '/TEMPOLIVE/' || manifest.id === ROOT) &&
                     identity === expectedBase &&
-                    start === expectedBase + 'index.html' && scope === expectedBase &&
+                    (start === expectedBase || start === expectedBase + 'index.html') && scope === expectedBase &&
                     Array.isArray(manifest.icons) && manifest.icons.length > 0 && manifest.icons.every(icon => {
                     const u = new URL(icon.src, manifestURL);
                     return u.origin === location.origin && u.pathname.startsWith(manifest.id === '/TEMPOLIVE/' ? '/TEMPOLIVE/' : ROOT);

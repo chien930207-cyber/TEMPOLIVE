@@ -1513,7 +1513,8 @@ setTimeout(restorePreviousRoom, 0);
         if (!loadingStarted) {
             loadingStarted = true;
             try {
-                frame.src = new URL('./rhythm-game.html', document.baseURI).href;
+                const gamePath = /\.pages\.dev$/i.test(location.hostname) ? './rhythm-game' : './rhythm-game.html';
+                frame.src = new URL(gamePath, document.baseURI).href;
                 if (!frame.isConnected)
                     document.getElementById('rhythmGameFrameTemplate').replaceWith(frame);
                 I18N.attr(frame, 'title', '節奏記憶挑戰');
