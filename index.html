@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TEMPOLIVE 連線節拍器｜已搬家至新網址</title>
+  <meta name="application-name" content="TEMPOLIVE">
+  <meta name="description" content="TEMPOLIVE 連線節拍器已搬家至 tempolive.pages.dev，可一鍵帶著歌單、傳話設定與小遊戲紀錄前往新網址。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="TEMPOLIVE">
+  <meta property="og:title" content="TEMPOLIVE 連線節拍器">
+  <meta property="og:description" content="儲存歌單、多人同步跟拍，還能用 LIVE 傳話溝通。">
+  <meta property="og:url" content="https://tempolive.pages.dev/">
+  <meta property="og:image" content="https://tempolive.pages.dev/tempolive-share-preview.png">
+  <meta property="og:image:secure_url" content="https://tempolive.pages.dev/tempolive-share-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TEMPOLIVE 連線節拍器">
+  <meta name="twitter:description" content="儲存歌單、多人同步跟拍，還能用 LIVE 傳話溝通。">
+  <meta name="twitter:image" content="https://tempolive.pages.dev/tempolive-share-preview.png">
+  <link rel="canonical" href="https://tempolive.pages.dev/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121210" media="(prefers-color-scheme: dark)">
+  <style>
+    :root{color-scheme:light dark;--bg:#f6f6f4;--card:#ffffff;--ink:#171715;--muted:#5e5e58;--line:#dcdcd6;--soft:#f2f2ee;--ok-bg:#ecfdf5;--ok-bd:#059669;--ok-ink:#065f46;--warn-bg:#fffbeb;--warn-bd:#d97706;--warn-ink:#92400e}
+    @media(prefers-color-scheme:dark){
+      :root{--bg:#121210;--card:#1c1c19;--ink:#f5f5f0;--muted:#a8a8a0;--line:#33332e;--soft:#252521;--ok-bg:#0d291f;--ok-bd:#10b981;--ok-ink:#a7f3d0;--warn-bg:#33230c;--warn-bd:#f59e0b;--warn-ink:#fde68a}
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif}
+    .card{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.1)}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700;margin-bottom:12px}
+    .logo{font-size:26px;font-weight:800;letter-spacing:.08em;margin:0 0 8px}
+    h1{font-size:20px;font-weight:700;margin:0 0 10px;line-height:1.4}
+    p{font-size:14px;line-height:1.7;color:var(--muted);margin:0 0 14px}
+    .dest{display:inline-block;padding:2px 8px;border-radius:7px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700}
+    .summary{margin:14px 0 16px;padding:13px 15px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:left;font-size:13px;line-height:1.7;color:var(--ink)}
+    .summary .muted{color:var(--muted);font-size:12px;margin-top:4px;display:block}
+    .steps{margin:10px 0 0;padding-left:20px;color:var(--ink);font-size:13px;line-height:1.7}
+    .steps li{margin-bottom:4px}
+    .actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .12s,opacity .15s}
+    .btn:active{transform:scale(.98)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg);font-size:15px;font-weight:700}
+    .btn.ghost{background:transparent;border-color:transparent;color:var(--muted);font-size:13px;min-height:40px}
+    .status{margin:14px 0 0;padding:11px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:13px;line-height:1.6}
+    .status.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-ink)}
+    .status.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-ink)}
+    #manualCodeBox{width:100%;min-height:80px;margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:1.4;resize:vertical}
+    .spinner{width:28px;height:28px;margin:14px auto;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .note{margin-top:16px;font-size:12px;color:var(--muted);line-height:1.6}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">新網址上線</div>
+    <div class="logo">TEMPOLIVE</div>
+    <h1 id="headline">正在檢查本機歌單與設定…</h1>
+    <p id="subtext">我們已搬家至新網址 <span class="dest" id="destLabel">tempolive.pages.dev</span>，原本的功能與更新都會在那裡持續運作。</p>
+    <div class="spinner" id="loader"></div>
+    <div class="summary" id="summaryBox" hidden></div>
+    <div class="actions" id="actions"></div>
+    <textarea id="manualCodeBox" readonly hidden aria-label="手動複製搬家代碼"></textarea>
+    <div class="status" id="statusBox" hidden></div>
+    <div class="note" id="footNote">舊網址上的本機資料不會被刪除，搬移過程只在你的瀏覽器中進行，不會上傳到任何伺服器。</div>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const DEFAULT_TARGET = 'https://tempolive.pages.dev';
+    const APP_ID = 'tempolive-migration';
+    const VERSION = 1;
+    const CODE_PREFIX = 'TL-MIGRATE-V1:';
+    const ALLOWED_KEYS = [
+      'tw.metronome.v1',
+      'tempolive.band.v1',
+      'tempolive.ui-language.v1',
+      'tw.metronome.rhythm-game.volume.v1',
+      'tempolive.whatsnew.version.v1',
+      'rhythmMasterHighScoreV2',
+      'rhythmMasterOffsetMsV1'
+    ];
+    const SAMPLE_NAMES = new Set(['歌曲 1', '歌曲 2', '歌曲 3', '開場讚美', '安靜敬拜', '回應詩歌']);
+
+    const params = new URLSearchParams(location.search);
+    const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const isEmbedded = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+    let targetOrigin = DEFAULT_TARGET;
+    if (isLocal && params.has('target')) {
+      try {
+        const candidate = new URL(params.get('target'));
+        if (candidate.protocol === 'http:' && (candidate.hostname === '127.0.0.1' || candidate.hostname === 'localhost')) {
+          targetOrigin = candidate.origin;
+        }
+      } catch (_) {}
+    }
+
+    const $ = id => document.getElementById(id);
+    const targetHost = new URL(targetOrigin).host;
+    $('destLabel').textContent = targetHost;
+
+    function buildTargetUrl(extraParams) {
+      const u = new URL('/index.html', targetOrigin);
+      const room = params.get('room');
+      const relay = params.get('relay');
+      if (room) u.searchParams.set('room', room);
+      if (relay) u.searchParams.set('relay', relay);
+      if (extraParams) {
+        for (const [k, v] of Object.entries(extraParams)) u.searchParams.set(k, v);
+      }
+      return u.href;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function setStatus(text, kind) {
+      const box = $('statusBox');
+      if (!text) { box.hidden = true; return; }
+      box.hidden = false;
+      box.className = 'status' + (kind ? ' ' + kind : '');
+      box.textContent = text;
+    }
+
+    function cleanupOldServiceWorker() {
+      try {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations()
+            .then(regs => Promise.all(regs.map(r => r.unregister())))
+            .catch(() => {});
+        }
+        if ('caches' in window) {
+          caches.keys()
+            .then(keys => Promise.all(keys.filter(k => k.startsWith('tempolive-app-')).map(k => caches.delete(k))))
+            .catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function bytesToBase64Url(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function encodeGzipBase64Url(obj) {
+      if (typeof CompressionStream !== 'function') return '';
+      const json = JSON.stringify(obj);
+      const cs = new CompressionStream('gzip');
+      const stream = new Blob([json]).stream().pipeThrough(cs);
+      const buf = new Uint8Array(await new Response(stream).arrayBuffer());
+      return bytesToBase64Url(buf);
+    }
+
+    function encodeRawBase64Url(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      return bytesToBase64Url(bytes);
+    }
+
+    function safeParse(str) {
+      if (!str) return null;
+      try { return JSON.parse(str); } catch (_) { return null; }
+    }
+
+    async function collectPayload() {
+      const ls = {};
+      for (const key of ALLOWED_KEYS) {
+        try {
+          const val = localStorage.getItem(key);
+          if (typeof val === 'string') ls[key] = val;
+        } catch (_) {}
+      }
+
+      const core = safeParse(ls['tw.metronome.v1']);
+      const band = safeParse(ls['tempolive.band.v1']);
+      const songs = Array.isArray(core?.songs) ? core.songs : [];
+      const customSongs = songs.filter(s => s && !s.sample && !SAMPLE_NAMES.has(String(s.name || '').trim())).length;
+      const customPhrases = Array.isArray(band?.customPhrases) ? band.customPhrases.length : 0;
+      const customInstruments = Array.isArray(band?.customInstruments) ? band.customInstruments.length : 0;
+      const highScore = Math.max(0, parseInt(ls['rhythmMasterHighScoreV2'], 10) || 0);
+      const offsetVal = parseInt(ls['rhythmMasterOffsetMsV1'], 10) || 0;
+      const hasCustomCorePrefs = Boolean(
+        core && (
+          core.theme === 'dark' ||
+          (core.tone && core.tone !== 'marimba') ||
+          core.audioPower === 'standard' ||
+          (Number.isFinite(core.latency) && core.latency !== 0) ||
+          (core.name && String(core.name).trim()) ||
+          core.screenFlash === true ||
+          core.localNote > 0
+        )
+      );
+      const hasCustomBandPrefs = Boolean(band && (band.instrument || customPhrases > 0 || customInstruments > 0 || band.autoSpeak === true));
+      const hasLangPref = ls['tempolive.ui-language.v1'] === 'en';
+      const hasData = customSongs > 0 || customPhrases > 0 || customInstruments > 0 || highScore > 0 || offsetVal !== 0 || hasCustomCorePrefs || hasCustomBandPrefs || hasLangPref;
+
+      const payload = {
+        app: APP_ID,
+        version: VERSION,
+        exportedAt: new Date().toISOString(),
+        sourceOrigin: location.origin,
+        localStorage: ls
+      };
+
+      const gzipEncoded = hasData ? await encodeGzipBase64Url(payload).catch(() => '') : '';
+      const rawEncoded = hasData && !gzipEncoded ? encodeRawBase64Url(payload) : '';
+      const transferCode = gzipEncoded ? (CODE_PREFIX + gzipEncoded) : JSON.stringify(payload);
+      return {
+        payload,
+        gzipEncoded,
+        rawEncoded,
+        transferCode,
+        stats: {
+          hasData,
+          customSongs,
+          totalSongs: songs.length,
+          customPhrases,
+          customInstruments,
+          highScore,
+          instrument: band?.instrument || ''
+        }
+      };
+    }
+
+    function downloadJson(payload) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'TEMPOLIVE-migration-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function copyTextSyncFallback(text) {
+      const box = $('manualCodeBox');
+      box.value = text;
+      box.hidden = false;
+      box.focus();
+      box.select();
+      try {
+        box.setSelectionRange(0, text.length);
+        return document.execCommand('copy');
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function makeCopyButton(transferCode, label, isPrimary) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'copyCodeBtn';
+      btn.className = isPrimary ? 'btn primary' : 'btn';
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          // Call synchronously inside click handler to preserve iOS Safari user gesture
+          navigator.clipboard.writeText(transferCode).then(() => {
+            btn.textContent = '✅ 已複製搬家代碼';
+            setStatus('✅ 已複製搬家代碼！現在請打開新的 ' + targetHost + ' → 右上角「設定」→「匯入舊網址資料」→ 貼上即可。', 'ok');
+          }).catch(() => {
+            const ok = copyTextSyncFallback(transferCode);
+            if (ok) {
+              btn.textContent = '✅ 已複製搬家代碼';
+              setStatus('✅ 已複製搬家代碼！請打開新網站 →「設定」→「匯入舊網址資料」→ 貼上即可。', 'ok');
+            } else {
+              setStatus('請長按下方的搬家代碼文字框全選複製，再貼到新網站的「設定 → 匯入舊網址資料」。', 'warn');
+            }
+          });
+          return;
+        }
+        const ok = copyTextSyncFallback(transferCode);
+        if (ok) {
+          btn.textContent = '✅ 已複製搬家代碼';
+          setStatus('✅ 已複製搬家代碼！請打開新網站 →「設定」→「匯入舊網址資料」→ 貼上即可。', 'ok');
+        } else {
+          setStatus('請長按下方的搬家代碼文字框全選複製，再貼到新網站的「設定 → 匯入舊網址資料」。', 'warn');
+        }
+      });
+      return btn;
+    }
+
+    function renderNoData() {
+      $('loader').hidden = true;
+      const hasRoom = !!params.get('room');
+      const dest = buildTargetUrl();
+      let remaining = hasRoom ? 0 : 3;
+      $('headline').textContent = 'TEMPOLIVE 已搬家至新網址';
+      $('subtext').innerHTML = hasRoom
+        ? '偵測到團隊房間邀請，正在立即為你前往新網址…'
+        : '本機沒有偵測到自訂歌單或舊紀錄，將在 <strong id="countdown">' + remaining + '</strong> 秒後自動前往 <span class="dest">' + escapeHtml(targetHost) + '</span>。';
+
+      const go = document.createElement('a');
+      go.className = 'btn primary';
+      go.href = dest;
+      go.textContent = '立即前往新網址';
+      $('actions').replaceChildren(go);
+
+      if (hasRoom) {
+        setTimeout(() => { location.replace(dest); }, 400);
+        return;
+      }
+      const timer = setInterval(() => {
+        remaining -= 1;
+        const cd = $('countdown');
+        if (cd) cd.textContent = String(Math.max(0, remaining));
+        if (remaining <= 0) {
+          clearInterval(timer);
+          location.replace(dest);
+        }
+      }, 1000);
+    }
+
+    function renderWithData(collected) {
+      const { payload, gzipEncoded, rawEncoded, transferCode, stats } = collected;
+      $('loader').hidden = true;
+
+      const parts = [];
+      if (stats.customSongs > 0) parts.push('<strong>' + stats.customSongs + '</strong> 首自訂歌曲');
+      if (stats.customPhrases > 0) parts.push('<strong>' + stats.customPhrases + '</strong> 則自訂短句');
+      if (stats.customInstruments > 0) parts.push('<strong>' + stats.customInstruments + '</strong> 個自訂樂器');
+      if (stats.highScore > 0) parts.push('小遊戲最高 <strong>' + stats.highScore + '</strong> 分');
+
+      const summary = $('summaryBox');
+      summary.hidden = false;
+
+      const downloadBtn = document.createElement('button');
+      downloadBtn.type = 'button';
+      downloadBtn.id = 'downloadBtn';
+      downloadBtn.className = 'btn';
+      downloadBtn.textContent = '下載完整紀錄檔（.json）';
+      downloadBtn.addEventListener('click', () => {
+        downloadJson(payload);
+        setStatus('已下載搬家紀錄檔，到新網站點「設定 → 匯入舊網址資料」選擇這個檔案即可。', 'ok');
+      });
+
+      const directLink = document.createElement('a');
+      directLink.id = 'directLink';
+      directLink.className = 'btn ghost';
+      directLink.href = buildTargetUrl();
+
+      if (isStandalone) {
+        $('headline').textContent = '請用搬家代碼把紀錄帶到新 App';
+        $('subtext').textContent = '偵測到你正在使用主畫面 App 開啟（iOS 會隔離舊 App 與新 App 的資料），照下面 3 步就能完整搬過去：';
+        summary.innerHTML =
+          '<div>偵測到本機舊紀錄：' + (parts.length ? parts.join('・') : '個人設定與偏好') + '</div>' +
+          (stats.instrument ? '<span class="muted">目前樂器／角色：' + escapeHtml(stats.instrument) + '</span>' : '') +
+          '<ol class="steps">' +
+            '<li>點下方「<strong>① 複製搬家代碼</strong>」（或下載 .json 檔）</li>' +
+            '<li>打開新的 <strong>' + escapeHtml(targetHost) + '</strong></li>' +
+            '<li>在新網站點右上角「<strong>設定</strong>」→「<strong>匯入舊網址資料</strong>」→ 貼上即可</li>' +
+          '</ol>';
+        const copyBtn = makeCopyButton(transferCode, '① 複製搬家代碼', true);
+        directLink.textContent = '前往新網址（建立新主畫面 App）';
+        $('actions').replaceChildren(copyBtn, downloadBtn, directLink);
+        return;
+      }
+
+      $('headline').textContent = 'TEMPOLIVE 已搬家至新網址';
+      $('subtext').innerHTML = '偵測到你在舊網址存有歌單或設定，點一下即可完整帶去 <span class="dest">' + escapeHtml(targetHost) + '</span>。';
+      summary.innerHTML =
+        '<div>偵測到本機舊紀錄：' + (parts.length ? parts.join('・') : '個人設定與偏好') + '</div>' +
+        (stats.instrument ? '<span class="muted">目前樂器／角色：' + escapeHtml(stats.instrument) + '</span>' : '');
+
+      const migrateBtn = document.createElement('button');
+      migrateBtn.type = 'button';
+      migrateBtn.id = 'migrateBtn';
+      migrateBtn.className = 'btn primary';
+      migrateBtn.textContent = '一鍵帶著歌單與設定前往新網址';
+
+      const copyBtn = makeCopyButton(transferCode, '複製搬家代碼（搬進 iPhone 主畫面 App）', false);
+      directLink.textContent = '不搬移紀錄，直接前往新網址';
+
+      let popup = null;
+      let handshakeDone = false;
+      let payloadSent = false;
+
+      window.addEventListener('message', event => {
+        if (event.origin !== targetOrigin) return;
+        const data = event.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'tl-migrate-ready' && !payloadSent && popup && !popup.closed) {
+          payloadSent = true;
+          setStatus('正在傳送歌單與設定到新網址…', '');
+          try {
+            popup.postMessage({ type: 'tl-migrate-payload', payload }, targetOrigin);
+          } catch (_) {
+            payloadSent = false;
+          }
+        } else if (data.type === 'tl-migrate-ack' && !handshakeDone) {
+          handshakeDone = true;
+          if (data.ok) {
+            migrateBtn.textContent = '已搬移完成，開啟新網址';
+            migrateBtn.disabled = false;
+            setStatus('✅ 紀錄已成功搬移至新網址！舊網址的資料仍保留在本機備份。', 'ok');
+          } else {
+            migrateBtn.disabled = false;
+            setStatus('搬移時發生問題，建議改用「複製搬家代碼」或「下載完整紀錄檔（.json）」，再到新網址匯入。', 'warn');
+          }
+        }
+      });
+
+      migrateBtn.addEventListener('click', () => {
+        if (handshakeDone) {
+          location.href = buildTargetUrl();
+          return;
+        }
+        payloadSent = false;
+        const url = buildTargetUrl({ migrate: '1' });
+        popup = window.open(url, 'tempolive_migrate');
+        if (!popup) {
+          if (gzipEncoded && gzipEncoded.length <= 32000) {
+            setStatus('瀏覽器擋住了新視窗，正在改用壓縮網址自動搬移…', 'warn');
+            location.href = buildTargetUrl() + '#tl-migrate=' + gzipEncoded;
+          } else if (rawEncoded && rawEncoded.length <= 32000) {
+            setStatus('瀏覽器擋住了新視窗，正在改用網址自動搬移…', 'warn');
+            location.href = buildTargetUrl() + '#tl-migrate-raw=' + rawEncoded;
+          } else {
+            setStatus('瀏覽器擋住了新視窗，請改點「複製搬家代碼」或「下載完整紀錄檔（.json）」，再到新網址匯入。', 'warn');
+            directLink.href = buildTargetUrl({ migrate: 'file' });
+            directLink.textContent = '前往新網址並匯入紀錄';
+          }
+          return;
+        }
+        migrateBtn.disabled = true;
+        setStatus('已開啟新網址視窗，等待接收歌單與設定…', '');
+        setTimeout(() => {
+          if (!handshakeDone) {
+            migrateBtn.disabled = false;
+            setStatus('如果新視窗沒有自動完成，請改用「複製搬家代碼」或「下載完整紀錄檔（.json）」，再到新網址匯入。', 'warn');
+          }
+        }, 12000);
+      });
+
+      $('actions').replaceChildren(migrateBtn, copyBtn, downloadBtn, directLink);
+      if (isEmbedded) {
+        setStatus('偵測到你正在 LINE / IG 等內建瀏覽器開啟。若一鍵搬移失敗，建議點右上角「以 Safari / Chrome 開啟」，或直接點上方「複製搬家代碼」。', 'warn');
+      }
+    }
+
+    cleanupOldServiceWorker();
+    collectPayload().then(collected => {
+      if (collected.stats.hasData) renderWithData(collected);
+      else renderNoData();
+    }).catch(() => {
+      renderNoData();
+    });
+  })();
+  </script>
+</body>
+</html>
