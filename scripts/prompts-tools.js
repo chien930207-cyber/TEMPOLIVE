@@ -9,7 +9,7 @@
             quietMs: 1800, startGuardMs: 4200, pollMs: 500, persistEveryMs: 5000,
             reminderGapMs: 30000,
             dailyKey: 'tempolive.reminders.daily.v1',
-            shareURL: 'https://chien930207-cyber.github.io/TEMPOLIVE/'
+            shareURL: /^https?:$/.test(location.protocol) ? new URL('./', location.href).href : 'https://tempolive.pages.dev/'
         });
         const COPY = {
             "zh-Hant": {
@@ -441,7 +441,7 @@
       <div class="sp-head"><div class="sp-brand"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>TEMPOLIVE</span></div><button type="button" class="sp-close" id="sharePromptClose"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <div class="sp-content">
         <h2 id="sharePromptTitle" tabindex="-1"></h2><p class="sp-body" id="sharePromptBody"></p>
-        <div id="spInstallIdentity" hidden style="display:flex;gap:12px;align-items:center;margin:0 0 16px"><img src="/TEMPOLIVE/apple-touch-icon.png" width="56" height="56" alt="TEMPOLIVE Logo" style="border-radius:12px;flex-shrink:0"><strong id="spInstallAppName" style="font-size:18px"></strong></div><p id="spInstallStatus" class="sp-guide-notice" role="status" aria-live="polite" hidden></p>
+        <div id="spInstallIdentity" hidden style="display:flex;gap:12px;align-items:center;margin:0 0 16px"><img src="./apple-touch-icon.png" width="56" height="56" alt="TEMPOLIVE Logo" style="border-radius:12px;flex-shrink:0"><strong id="spInstallAppName" style="font-size:18px"></strong></div><p id="spInstallStatus" class="sp-guide-notice" role="status" aria-live="polite" hidden></p>
         <section id="sharePromptWelcome">
           <div class="sp-actions"><button type="button" id="sharePromptAccept" class="sp-main"><span id="sharePromptAcceptIcon" aria-hidden="true"></span><span id="sharePromptAcceptText"></span></button></div>
           <div id="spCopyRow" class="sp-copy-backup">
@@ -498,7 +498,7 @@
                 return 'starting';
             if ([...document.querySelectorAll('dialog[open]')].some(el => el !== dialog))
                 return 'panel';
-            if (document.body.classList.contains('tour-active') || window.TempoliveTutorial?.snapshot()?.active)
+            if (document.body.classList.contains('tour-active') || window.TempoliveTutorial?.snapshot()?.active || window.TempoliveMigrate?.isActive?.())
                 return 'panel';
             const menu = get('languageMenu');
             if (menu && !menu.hidden)
@@ -1149,7 +1149,9 @@
 
   function roomLink(){
     if(!connected()||!/^\d{4}$/.test(room.code))return '';
-    const url=new URL('https://chien930207-cyber.github.io/TEMPOLIVE/index.html');
+    const url=new URL('./index.html', /^https?:$/.test(location.protocol) ? location.href : 'https://tempolive.pages.dev/');
+    url.search='';
+    url.hash='';
     url.searchParams.set('room',room.code);
     if(room.relayId)url.searchParams.set('relay',room.relayId);
     return url.href;
@@ -1367,6 +1369,7 @@
     }catch(_){return null;}
   }
   function openInvitation(){
+    if(window.TempoliveMigrate?.isActive?.())return;
     const inviteData=invitationFromURL();if(inviteData===null)return;
     const {code,relay}=inviteData;
     if(!/^\d{4}$/.test(code)){toast(words().invalid);return;}

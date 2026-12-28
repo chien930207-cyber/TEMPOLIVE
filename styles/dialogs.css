@@ -524,4 +524,13 @@ body.design-refresh.focus-mode.band-in-room:not(.tour-active) .metro-card>.metro
   #whatsNewDialog #whatsNewTitle{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){#whatsNewDialog[open]{animation:none}}
+.settings-migrate{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.settings-migrate-copy{min-width:0;flex:1}
+.settings-migrate h3{font-size:16px;font-weight:600;margin:0}
+.settings-migrate p{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 0 0}
+.settings-migrate button{flex-shrink:0}
+@media(max-width:480px){
+  .settings-migrate{padding-top:16px;margin-top:16px;gap:12px}
+  .settings-migrate p{font-size:12px}
+}
 

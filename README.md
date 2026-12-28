@@ -6,7 +6,7 @@
 
 為教會敬拜團、樂團與音控同工設計的零費用多人同步網頁節拍器。事前整理歌單速度、建立團隊房間後即可透過連結或 QR Code 邀請團員加入，由主持人統一控拍與切歌，全團在各自耳機同步跟拍，並支援主持人即時語音／文字提醒與節奏練習。
 
-**[立即開啟 TEMPOLIVE](https://chien930207-cyber.github.io/TEMPOLIVE/)**
+**[立即開啟 TEMPOLIVE](https://tempolive.pages.dev/)**
 
 ---
 
@@ -98,7 +98,9 @@
 | `scripts/guide-tour.js` | 18 步驟互動式操作導覽與示意圖渲染引擎。 |
 | `scripts/stage-media.js` | 放大模式排版、音訊中斷續播與鎖定畫面 Media Session 控制。 |
 | `scripts/recovery-dialog.js` | 切回前景或中斷後的音訊／房間恢復對話框。 |
-| `scripts/launch-safety.js` | 網址規範化、PWA Manifest 與 Service Worker 註冊控制。 |
+| `scripts/migrate.js` | 舊網址跨網域資料搬家接收器與安全合併引擎。 |
+| `scripts/launch-safety.js` | PWA Manifest 與 Service Worker 註冊控制。 |
+| `_headers` & `404.html` | Cloudflare Pages 安全標頭（含 `SAMEORIGIN` 支援小遊戲 iframe）、快取與 404 頁。 |
 | `scripts/i18n.js` | 繁體中文／英文動態翻譯引擎與即時語言切換。 |
 | `scripts/analytics.js` | Google Analytics 4 (GA4) 按鍵使用紀錄（離線安全、不阻塞主流程）。 |
 | `tempolive-launch-sw.js` | PWA 專屬 Service Worker（Network-First 與離線快取回退）。 |

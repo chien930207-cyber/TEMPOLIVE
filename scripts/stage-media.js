@@ -557,7 +557,7 @@
 ;
 (() => {
     const standalone = () => navigator.standalone === true || !!window.matchMedia?.('(display-mode: standalone)').matches;
-    window.TempoliveAppShell = Object.freeze({ snapshot: () => ({ release: 'app-r4-launch-isolation', standalone: standalone(), expectedIdentity: '/TEMPOLIVE/', manifestURL: document.querySelector('link[rel="manifest"]')?.href || '', appleCapable: document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.content === 'yes', iconURLs: [...document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]')].map(e => e.href), serviceWorkerAdded: !!window.TempoliveLaunchSafety?.snapshot().workerRegistered }) });
+    window.TempoliveAppShell = Object.freeze({ snapshot: () => ({ release: 'app-r4-launch-isolation', standalone: standalone(), expectedIdentity: location.pathname.startsWith('/TEMPOLIVE/') ? '/TEMPOLIVE/' : '/', manifestURL: document.querySelector('link[rel="manifest"]')?.href || '', appleCapable: document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.content === 'yes', iconURLs: [...document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]')].map(e => e.href), serviceWorkerAdded: !!window.TempoliveLaunchSafety?.snapshot().workerRegistered }) });
 })();
 ;
 window.TempoliveRuntimeRelease = "2.5.0-room-tools";

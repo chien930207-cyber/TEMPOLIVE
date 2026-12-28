@@ -169,6 +169,8 @@ const localSaveStatus = { ok: null, lastSavedAt: null, error: '' };
 function flushLocal({ quiet = false } = {}) {
     clearTimeout(saveTimer);
     saveTimer = undefined;
+    if (window.__TEMPOLIVE_MIGRATING)
+        return true;
     if (!localSaveDirty)
         return localSaveStatus.ok !== false;
     try {

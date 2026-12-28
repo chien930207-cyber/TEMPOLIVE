@@ -799,7 +799,12 @@ $('importFile').addEventListener('change', async (e) => {
     try {
         if (file.size > 2000000)
             throw Error('large');
-        const data = JSON.parse(await file.text());
+        const raw = await file.text();
+        if (window.TempoliveMigrate?.importFromText && (/^\s*TL-MIGRATE-V1:/i.test(raw) || raw.includes('"tempolive-migration"'))) {
+            await window.TempoliveMigrate.importFromText(raw);
+            return;
+        }
+        const data = JSON.parse(raw);
         if (data.app !== 'tw-metronome-setlist' || data.version !== 1 || !Array.isArray(data.songs) || data.songs.length > CONFIG.maxSongs)
             throw Error('format');
         const songs = data.songs.map(s => { const name = cleanText(s.name); if (!name)
@@ -1207,8 +1212,8 @@ window.addEventListener('focus', armGuestRecoveryOnReturn);
 window.addEventListener('pageshow', armGuestRecoveryOnReturn);
 window.addEventListener('online', () => { $('offlineBanner').hidden = true; });
 window.addEventListener('offline', () => { $('offlineBanner').hidden = false; });
-window.addEventListener('pagehide', () => { localSaveDirty = true; flushLocal({ quiet: true }); room.remember(); });
-document.addEventListener('freeze', () => { localSaveDirty = true; flushLocal({ quiet: true }); room.remember(); });
+window.addEventListener('pagehide', () => { if (window.__TEMPOLIVE_MIGRATING) return; localSaveDirty = true; flushLocal({ quiet: true }); room.remember(); });
+document.addEventListener('freeze', () => { if (window.__TEMPOLIVE_MIGRATING) return; localSaveDirty = true; flushLocal({ quiet: true }); room.remember(); });
 window.addEventListener('online', () => room.handlePageResume());
 document.addEventListener('resume', () => { armGuestRecoveryOnReturn(); engine.schedule(); });
 const ROOM_UI_COPY = Object.freeze({ "zh-Hant": { "create": "\u5efa\u7acb\u623f\u9593", "join": "\u52a0\u5165\u623f\u9593", "role": "\u6a02\u5668\uff0f\u89d2\u8272", "choose": "\u8acb\u9078\u64c7", "add": "\u65b0\u589e\u6a02\u5668\uff0f\u89d2\u8272", "code": "\u623f\u9593\u4ee3\u78bc", "codeHint": "4 \u4f4d\u6578\u5b57", "liveEnable": "\u958b\u555f live\u50b3\u8a71", "auto": "\u81ea\u52d5\u64ad\u5831", "test": "\u8a66\u807d", "custom": "\u6a02\u5668\uff0f\u89d2\u8272\u540d\u7a31", "confirm": "\u65b0\u589e" }, "en": { "create": "Create room", "join": "Join room", "role": "Instrument / role", "choose": "Select", "add": "Add instrument or role", "code": "Room code", "codeHint": "4-digit code", "liveEnable": "Enable live talk", "auto": "Auto-read messages", "test": "Test voice", "custom": "Instrument / role name", "confirm": "Add" } });
@@ -1661,7 +1666,7 @@ setTimeout(restorePreviousRoom, 0);
     function tryOpenWhatsNew() {
         if (shownThisLoad || readSeen() === VERSION)
             return;
-        if (document.hidden || document.querySelector('dialog[open]') || document.body.classList.contains('tour-active') || room.role !== 'solo')
+        if (document.hidden || document.querySelector('dialog[open]') || document.body.classList.contains('tour-active') || room.role !== 'solo' || window.TempoliveMigrate?.isActive?.())
             return;
         openWhatsNew(false);
     }

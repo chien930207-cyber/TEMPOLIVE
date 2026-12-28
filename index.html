@@ -9,12 +9,12 @@
 <!-- TEMPOLIVE link preview: static, before styles and scripts. -->
 <meta content="TEMPOLIVE 連線節拍器" property="og:title"/>
 <meta content="儲存歌單、多人同步跟拍，還能用 LIVE 傳話溝通。" property="og:description"/>
-<meta content="https://chien930207-cyber.github.io/TEMPOLIVE/tempolive-share-preview.png" property="og:image"/>
+<meta content="https://tempolive.pages.dev/tempolive-share-preview.png" property="og:image"/>
 <meta content="website" property="og:type"/>
 <meta content="TEMPOLIVE" property="og:site_name"/>
 <meta content="zh_TW" property="og:locale"/>
-<meta content="https://chien930207-cyber.github.io/TEMPOLIVE/" property="og:url"/>
-<meta content="https://chien930207-cyber.github.io/TEMPOLIVE/tempolive-share-preview.png" property="og:image:secure_url"/>
+<meta content="https://tempolive.pages.dev/" property="og:url"/>
+<meta content="https://tempolive.pages.dev/tempolive-share-preview.png" property="og:image:secure_url"/>
 <meta content="image/png" property="og:image:type"/>
 <meta content="1200" property="og:image:width"/>
 <meta content="630" property="og:image:height"/>
@@ -22,10 +22,10 @@
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="TEMPOLIVE 連線節拍器" name="twitter:title"/>
 <meta content="儲存歌單、多人同步跟拍，還能用 LIVE 傳話溝通。" name="twitter:description"/>
-<meta content="https://chien930207-cyber.github.io/TEMPOLIVE/tempolive-share-preview.png" name="twitter:image"/>
+<meta content="https://tempolive.pages.dev/tempolive-share-preview.png" name="twitter:image"/>
 <meta content="TEMPOLIVE 連線節拍器" name="twitter:image:alt"/>
-<link href="https://chien930207-cyber.github.io/TEMPOLIVE/tempolive-share-preview.png" rel="image_src"/>
-<link href="https://chien930207-cyber.github.io/TEMPOLIVE/" rel="canonical"/>
+<link href="https://tempolive.pages.dev/tempolive-share-preview.png" rel="image_src"/>
+<link href="https://tempolive.pages.dev/" rel="canonical"/>
 <meta content="light dark" name="color-scheme"/>
 <meta content="#f6f6f4" name="theme-color"/>
 <meta content="TEMPOLIVE 連線節拍器：調整節奏、準備歌單、與團隊同步播放與 LIVE 傳話。" name="description"/>
@@ -43,7 +43,7 @@
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="app-r5-offline-modular" name="tempolive-app-release"/>
 <meta content="launch-r2" name="tempolive-launch-release"/>
-<meta content="/TEMPOLIVE/" name="tempolive-app-id"/>
+<meta content="/" name="tempolive-app-id"/>
 <meta content="2.6.0-modular-offline" name="tempolive-release"/>
 <meta content="index,follow,max-image-preview:large" name="robots"/>
 <!-- Google tag (gtag.js) -->
@@ -70,6 +70,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
 <script defer src="./scripts/qr.js"></script>
 <script defer src="./scripts/prompts-tools.js"></script>
 <script defer src="./scripts/recovery-dialog.js"></script>
+<script defer src="./scripts/migrate.js"></script>
 <script defer src="./scripts/analytics.js"></script>
 </head>
 <body class="design-refresh">
@@ -404,6 +405,13 @@ gtag('config', 'G-QB7GDXQ7QJ');
         <label class="check-row" style="margin-top:12px"><input checked="" id="keepAwake" type="checkbox"/><span>播放時保持螢幕開啟（裝置支援時）<span class="muted" id="wakeStatus"></span></span></label>
         <p class="audio-warning">藍牙不是房間連線方式。各台裝置需要網路，並各自連接耳機。藍牙延遲不一且可能變動，正式演出請優先使用有線監聽，並先實測。</p>
       </div>
+    </section>
+    <section aria-labelledby="migrateSettingsTitle" class="settings-migrate" id="migrateSettingsSection">
+      <div class="settings-migrate-copy">
+        <h3 id="migrateSettingsTitle">匯入舊網址資料</h3>
+        <p id="migrateSettingsHint">從舊網址搬移歌單、自訂短句與小遊戲紀錄，會與目前資料安全合併。</p>
+      </div>
+      <button class="btn small-btn" id="openMigrateImportBtn" type="button">匯入紀錄</button>
     </section>
   </div>
 </dialog>

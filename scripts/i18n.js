@@ -52,7 +52,10 @@
         "\u6309\u4f4f\u6b4c\u66f2\u5de6\u5074\u62d6\u66f3\u5716\u793a\u4e0a\u4e0b\u79fb\u52d5\uff0c\u5373\u53ef\u76f4\u63a5\u91cd\u65b0\u6392\u5217\u6b4c\u55ae\u9806\u5e8f\u3002": "Press and drag the handle on the left of any song up or down to reorder your setlist directly.",
         "\u958b\u59cb\u4f7f\u7528": "Got it",
         "\u50c5\u4e3b\u6301\u4eba\u53ef\u958b\u555f live\u50b3\u8a71\u3002": "Only the host can enable Live talk.",
-        "\u8acb\u5148\u5efa\u7acb\u623f\u9593\uff0c\u624d\u80fd\u4f7f\u7528 live\u50b3\u8a71\u3002": "Create a room before using Live talk."
+        "\u8acb\u5148\u5efa\u7acb\u623f\u9593\uff0c\u624d\u80fd\u4f7f\u7528 live\u50b3\u8a71\u3002": "Create a room before using Live talk.",
+        "\u532f\u5165\u820a\u7db2\u5740\u8cc7\u6599": "Import data from old URL",
+        "\u5f9e\u820a\u7db2\u5740\u642c\u79fb\u6b4c\u55ae\u3001\u81ea\u8a02\u77ed\u53e5\u8207\u5c0f\u904a\u6232\u7d00\u9304\uff0c\u6703\u8207\u76ee\u524d\u8cc7\u6599\u5b89\u5168\u5408\u4f75\u3002": "Transfer setlists, custom phrases, and game records from the old URL. Data is merged safely.",
+        "\u532f\u5165\u7d00\u9304": "Import data"
     });
     ;
     const KEY = 'tempolive.ui-language.v1';

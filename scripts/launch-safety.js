@@ -1,36 +1,10 @@
-/* TEMPOLIVE Launch Safety, Address Normalization & Install Controller */
-(function () {
-    'use strict';
-    function normalizePublicAddress() {
-        try {
-            if (window.top !== window.self)
-                return;
-            if (document.querySelector('meta[name="tempolive-test-build"]'))
-                return;
-            var url = new URL(window.location.href);
-            if (url.origin !== 'https://chien930207-cyber.github.io')
-                return;
-            if (!['/TEMPOLIVE/', '/TEMPOLIVE/index.html'].includes(url.pathname))
-                return;
-            url.pathname = '/TEMPOLIVE/index.html';
-            url.searchParams.set('share', 'line-v234');
-            if (url.href !== window.location.href) {
-                window.history.replaceState(window.history.state, '', url.href);
-            }
-        }
-        catch (_) {
-        }
-    }
-    normalizePublicAddress();
-    window.addEventListener('pageshow', normalizePublicAddress);
-})();
-
+/* TEMPOLIVE Launch Safety & Install Controller */
 (function () {
     'use strict';
     const ROOT = location.pathname.startsWith('/TEMPOLIVE/') ? '/TEMPOLIVE/' : '/';
     const RELEASE = 'launch-r2';
     const supportedLocation = /^https?:$/.test(location.protocol) && location.pathname.startsWith(ROOT);
-    const state = { release: RELEASE, manifestState: 'pending', manifestError: '', workerRegistered: false, workerError: '', workerScope: '', expectedIdentity: '/TEMPOLIVE/', startPath: ROOT + 'index.html' };
+    const state = { release: RELEASE, manifestState: 'pending', manifestError: '', workerRegistered: false, workerError: '', workerScope: '', expectedIdentity: ROOT, startPath: ROOT + 'index.html' };
     let activeCheck = null;
     function emit() { window.dispatchEvent(new Event('tempolive:launch-safety')); }
     function snapshot() {
