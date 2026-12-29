@@ -235,6 +235,8 @@
           hasData,
           customSongs,
           totalSongs: songs.length,
+          latencyMs: Number.isFinite(Number(core?.latency)) ? Number(core.latency) : 0,
+          gameOffsetMs: offsetVal,
           customPhrases,
           customInstruments,
           highScore,
@@ -340,6 +342,8 @@
 
       const parts = [];
       if (stats.customSongs > 0) parts.push('<strong>' + stats.customSongs + '</strong> 首自訂歌曲');
+      if (stats.latencyMs !== 0) parts.push('耳機同步 <strong>' + (stats.latencyMs > 0 ? '+' : '') + stats.latencyMs + ' ms</strong>');
+      if (stats.gameOffsetMs !== 0) parts.push('遊戲耳機校正 <strong>' + (stats.gameOffsetMs > 0 ? '+' : '') + stats.gameOffsetMs + ' ms</strong>');
       if (stats.customPhrases > 0) parts.push('<strong>' + stats.customPhrases + '</strong> 則自訂短句');
       if (stats.customInstruments > 0) parts.push('<strong>' + stats.customInstruments + '</strong> 個自訂樂器');
       if (stats.highScore > 0) parts.push('小遊戲最高 <strong>' + stats.highScore + '</strong> 分');
