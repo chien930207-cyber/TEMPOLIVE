@@ -515,13 +515,32 @@
   }
 
   async function gunzipBase64UrlToJson(b64) {
+    const MAX_BYTES = 2 * 1024 * 1024;
     const bytes = base64UrlToBytes(b64);
+    if (bytes.byteLength > MAX_BYTES) {
+      throw new Error(T('invalidFmt'));
+    }
     if (typeof root.DecompressionStream !== 'function') {
       throw new Error(T('noDecomp'));
     }
     const ds = new root.DecompressionStream('gzip');
-    const stream = new Blob([bytes]).stream().pipeThrough(ds);
-    const text = await new Response(stream).text();
+    const reader = new Blob([bytes]).stream().pipeThrough(ds).getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BYTES) {
+        try { await reader.cancel(); } catch (_) {}
+        throw new Error(T('invalidFmt'));
+      }
+      chunks.push(value);
+    }
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) { merged.set(c, offset); offset += c.byteLength; }
+    const text = new TextDecoder('utf-8').decode(merged);
     return JSON.parse(text);
   }
 
@@ -745,6 +764,10 @@
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files?.[0];
       if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        setStatus(T('fileErr') + '2 MB limit', 'err');
+        return;
+      }
       try {
         const text = await file.text();
         await runImport(text);

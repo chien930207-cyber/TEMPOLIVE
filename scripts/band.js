@@ -93,12 +93,8 @@
     function spoken(m) {
         if (I18N.lang === 'en')
             return nativeSpoken(m, I18N.lang);
-        if (I18N.lang !== 'en') {
-            const end = /[.!?。！？]$/.test(m.text) ? '' : '。';
-            return shortRole(m.senderLabel) + '說：' + m.targetLabel + '，' + m.text + end;
-        }
-        const target = ['所有人', '全部人'].includes(m.targetLabel) ? 'Everyone' : I18N.person({ name: m.targetLabel, instrument: m.targetInstrument });
-        return speakLabel(m.senderLabel, 'en', m.senderInstrument) + ' says: ' + target + ', ' + (messagePhrase(m, 'en').startsWith('I ') ? messagePhrase(m, 'en') : messagePhrase(m, 'en').replace(/^./, c => c.toLowerCase())) + '.';
+        const end = /[.!?。！？]$/.test(m.text) ? '' : '。';
+        return shortRole(m.senderLabel) + '說：' + shortRole(m.targetLabel) + '，' + m.text + end;
     }
     function localMessage(m) { return { id: m.id, senderId: m.senderId, senderLabel: text(m.senderLabel, 24), targetLabel: text(m.targetLabel, 24), text: text(m.text), targetIds: [...m.targetIds], createdAt: m.createdAt, expiresAt: m.expiresAt, phraseId: C.phrases.some(p => p.id === m.phraseId) ? m.phraseId : 'custom', senderInstrument: text(m.senderInstrument || '', 16), targetInstrument: text(m.targetInstrument || '', 16) }; }
     function sendToHost(type, more) { if (room.role === 'guest' && room.connection?.open && !room.recovering)
@@ -622,6 +618,7 @@
         if (packet.status === 'received' && !['pending', 'noack', 'offline'].includes(target.state))
             return;
         target.state = packet.status;
+        statusToSender(record);
     }
     function acknowledgeArrival(item) {
         const packet = { id: item.id, senderId: item.senderId, status: 'received' };
@@ -817,7 +814,7 @@
         if (restartTimer) {
             clearTimeout(alertHideTimer);
             alertShownAt = performance.now();
-            alertHideTimer = setTimeout(hideAlert, 3000);
+            alertHideTimer = setTimeout(hideAlert, 5500);
         }
         activeAlert = item;
         paintAlert(item);
@@ -1043,7 +1040,7 @@
         $b('bandQuickOpen').setAttribute('aria-expanded', 'true');
     }
     function tick() {
-        if (room.recovering && speaker.active && !speaker.active.safe && !speaker.active.mandarin)
+        if (room.recovering && speaker.active && !speaker.active.safe && !speaker.active.mandarin && !speaker.active.native)
             speaker.cancel('blocked');
         const time = now();
         if (online()) {
@@ -1255,13 +1252,13 @@
         prefs.voiceURI = e.target.value; save(); speaker.armed = false; speaker.problem = ''; renderVoiceState(); announceStatus(); });
     $b('bandAlertClose').addEventListener('click', hideAlert);
     $b('bandAlertReplay').addEventListener('click', () => replay(activeAlert));
-    document.addEventListener('visibilitychange', () => { if (document.hidden && speaker.active && !speaker.active.safe && !speaker.active.mandarin)
+    document.addEventListener('visibilitychange', () => { if (document.hidden && speaker.active && !speaker.active.safe && !speaker.active.mandarin && !speaker.active.native)
         speaker.cancel('blocked'); });
     window.addEventListener('pagehide', event => { if (!event.persisted)
         speaker.cancel('blocked'); hideAlert(); });
     new MutationObserver(changes => { if (activeAlert && changes.some(m => m.target.tagName === 'DIALOG'))
         showAlert(activeAlert, false); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
-    window.TempoliveBand = Object.freeze({ version: '1.14-live-drawer', snapshot: () => ({ session, liveEnabled, online: online(), drawerOpen: drawerVisible(), alertVisible: !!activeAlert, alertAutoHideMs: 3000, composerStep, selectedTarget, sending, instrument: prefs.instrument, self: currentId(), people: getPeople().map(p => ({ ...p })), volume: prefs.volume, voiceState: speaker.status(), autoSpeak: prefs.autoSpeak, queue: speaker.queue.length, speaking: !!speaker.active, received: inbox.map(m => ({ ...m })), sent: outbox.map(m => ({ ...m, targets: m.targets.map(t => ({ ...t })) })), localStorageAvailable: !storageError, customInstruments: [...prefs.customInstruments], customPhrases: [...prefs.customPhrases] }), open: openPanel, cancelLocalSpeech: () => speaker.cancel('interrupted'), cancelNativeSpeech: () => { if (speaker.active && !speaker.active.safe && !speaker.active.mandarin && !speaker.active.native)
+    window.TempoliveBand = Object.freeze({ version: '1.14-live-drawer', snapshot: () => ({ session, liveEnabled, online: online(), drawerOpen: drawerVisible(), alertVisible: !!activeAlert, alertAutoHideMs: 5500, composerStep, selectedTarget, sending, instrument: prefs.instrument, self: currentId(), people: getPeople().map(p => ({ ...p })), volume: prefs.volume, voiceState: speaker.status(), autoSpeak: prefs.autoSpeak, queue: speaker.queue.length, speaking: !!speaker.active, received: inbox.map(m => ({ ...m })), sent: outbox.map(m => ({ ...m, targets: m.targets.map(t => ({ ...t })) })), localStorageAvailable: !storageError, customInstruments: [...prefs.customInstruments], customPhrases: [...prefs.customPhrases] }), open: openPanel, cancelLocalSpeech: () => speaker.cancel('interrupted'), cancelNativeSpeech: () => { if (speaker.active && !speaker.active.safe && !speaker.active.mandarin && !speaker.active.native)
             speaker.cancel('interrupted'); }, speechMode: () => ({ safe: !!speaker.active?.safe, revision: LIVE_VOICE_REVISION, mode: I18N.lang === 'zh-Hant' ? 'system-mandarin' : 'system-' + I18N.lang, rate: I18N.lang === 'zh-Hant' ? prefs.zhVoiceRate : NATIVE_RATE, lastMandarin: speaker.lastMandarin ? { ...speaker.lastMandarin } : null, lastNative: speaker.lastNative ? { ...speaker.lastNative } : null, selectedVoice: speaker.voice()?.name || null, selectedLocale: speaker.voice()?.lang || voiceLanguage(), loaded: false, bank: { disabled: true, reason: 'Legacy recordings are never played' } }) });
     I18N.onChange(() => { renderVoices(); renderVoiceState(); });
     renderInstruments();

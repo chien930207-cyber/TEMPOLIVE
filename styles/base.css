@@ -503,7 +503,7 @@ body.design-refresh{font-family:var(--ui-font);font-size:16px;background:var(--b
  .design-refresh .settings-grid{grid-template-columns:minmax(66px,.8fr) minmax(120px,1.45fr) minmax(78px,.95fr);gap:8px}
  .design-refresh .settings-grid .field-label{font-size:12px;margin-bottom:8px}.design-refresh .settings-grid select{padding:7px 6px;height:48px;min-height:48px;font-size:16px}
  .design-refresh .count-field{grid-column:auto;display:block;border-top:0;padding:0}.design-refresh .count-field .field-label{margin-bottom:8px}.design-refresh .count-field select{width:100%}
- .design-refresh .note-segment{height:48px;padding:2px;gap:0;border-radius:10px}.design-refresh .note-option{min-height:42px;gap:2px;flex-direction:column;font-size:10px;line-height:1}.design-refresh .note-option svg{height:22px;width:19px}.design-refresh .note-option span{font-size:10px}
+ .design-refresh .note-segment{height:48px;padding:2px;gap:0;border-radius:10px}.design-refresh .note-option{min-height:42px;gap:2px;flex-direction:column;font-size:11px;line-height:1}.design-refresh .note-option svg{height:22px;width:19px}.design-refresh .note-option span{font-size:11px}
  .design-refresh .control-foot{margin-top:16px;padding-top:7px;gap:6px}.design-refresh .counter{font-size:11px}.design-refresh .save-current{font-size:12px;gap:5px;min-height:44px}.design-refresh .save-current svg{width:15px;height:15px}
  .design-refresh .song-card{padding:20px 18px 12px}.design-refresh .room-card{padding:22px 19px}.design-refresh .section-title h2{font-size:18px}.design-refresh .song-name{font-size:16px}.design-refresh .song-meta{font-size:12px}.design-refresh .section-intro{font-size:13px}
  .design-refresh .song-tools{gap:10px}.design-refresh .song-tools .text-btn{font-size:12px}.design-refresh .song-tools>.small{font-size:11px!important}
@@ -516,12 +516,12 @@ body.design-refresh{font-family:var(--ui-font);font-size:16px;background:var(--b
 }
 @media(max-width:360px){
  .design-refresh .header{padding:0 10px;gap:6px}.design-refresh .brand{gap:5px}.design-refresh .brand-icon{width:24px;height:30px;border-radius:8px}.design-refresh .brand-icon svg{width:19px;height:19px}.design-refresh .brand-name{font-size:15px}.design-refresh .brand-description{font-size:9px;letter-spacing:0}.design-refresh .header-actions>.icon-btn{width:44px;height:44px}.design-refresh .header-actions svg{width:19px;height:19px}
- .design-refresh .shell{padding:12px 10px 18px}.design-refresh .metro-card,.design-refresh.focus-mode .metro-card{padding-left:14px;padding-right:14px}.design-refresh .current-title{max-width:168px;font-size:16px}.design-refresh .mini-state{font-size:10px}
+ .design-refresh .shell{padding:12px 10px 18px}.design-refresh .metro-card,.design-refresh.focus-mode .metro-card{padding-left:14px;padding-right:14px}.design-refresh .current-title{max-width:168px;font-size:16px}.design-refresh .mini-state{font-size:11px}
  .design-refresh #bpm{font-size:100px;height:118px;max-width:calc(100% - 114px)}.design-refresh .tempo-control,.design-refresh.focus-mode .tempo-control{gap:12px}.design-refresh .tempo-control .stepper{width:44px;height:46px}.design-refresh .beat-track{gap:8px}
  .design-refresh .transport,.design-refresh.focus-mode .transport{grid-template-columns:60px minmax(0,1fr) 68px;gap:7px}.design-refresh .transport #playBtn,.design-refresh.focus-mode .transport #playBtn{font-size:14px;gap:4px;padding:8px 4px;min-width:0}.design-refresh .transport .tap-btn{width:auto;padding:8px 4px}.design-refresh .transport .transport-next{padding:8px 4px}.design-refresh .transport #playBtn svg{width:14px;height:14px}
  .design-refresh .settings-grid{grid-template-columns:.9fr 1.5fr;gap:13px 12px}.design-refresh .count-field{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--line)}.design-refresh .count-field .field-label{margin:0}.design-refresh .count-field select{width:120px}.design-refresh .note-option{flex-direction:row;font-size:12px;gap:5px}.design-refresh .note-option span{font-size:11px}
  .design-refresh .main-volume{padding-left:6px;padding-right:6px;gap:4px}.design-refresh .main-volume>label{font-size:11px}.design-refresh .main-volume .volume-line{gap:3px}
- .design-refresh .control-foot{gap:4px}.design-refresh .counter{font-size:10px}.design-refresh .save-current{font-size:11px;padding-left:5px}.design-refresh .song-card{padding-left:16px;padding-right:16px}.design-refresh .song-tools{gap:8px}
+ .design-refresh .control-foot{gap:4px}.design-refresh .counter{font-size:11px}.design-refresh .save-current{font-size:11px;padding-left:5px}.design-refresh .song-card{padding-left:16px;padding-right:16px}.design-refresh .song-tools{gap:8px}
 }
 @media(max-height:580px){.design-refresh #settingsDialog{top:12px;max-height:calc(100dvh - 24px)}.design-refresh #rhythmGameDialog{height:calc(100dvh - 16px)}.design-refresh .rhythm-dialog-header{padding-top:8px;padding-bottom:8px}.design-refresh .rhythm-game-audio{padding-top:3px;padding-bottom:3px}}
 @media(prefers-reduced-motion:reduce){.design-refresh *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
@@ -796,10 +796,11 @@ html[lang=en] .member-state{max-width:105px;text-align:right;white-space:normal;
 .design-refresh .song-item.deleting{pointer-events:none}
 .design-refresh .song-item.deleting .song-swipe-fg{transition:transform .17s ease-in,opacity .17s ease-in}
 .design-refresh .song-drag{
-  width:38px;height:44px;min-width:38px;min-height:44px;margin-left:2px;
+  width:44px;height:44px;min-width:44px;min-height:44px;margin-left:0;
   border-radius:9px;color:var(--muted);cursor:grab;touch-action:none;
   display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
 }
+.design-refresh #addSong{min-height:44px}
 .design-refresh .song-drag svg{width:18px;height:18px}
 .design-refresh .song-drag:hover:not(:disabled){color:var(--ink);background:var(--soft)}
 .design-refresh .song-drag:disabled{opacity:.28;cursor:default}

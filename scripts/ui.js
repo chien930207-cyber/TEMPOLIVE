@@ -13,7 +13,7 @@ function renderBeatLayout(settings) {
             b.className = 'beat';
             I18N.set(b, i + 1);
             b.addEventListener('click', () => { const accents = [...state.settings.accents]; if (i >= accents.length)
-                return; accents[i] = (accents[i] + 2) % 3; requestSettings({ accents }); });
+                return; const nextAccent = [1, 2, 0]; accents[i] = nextAccent[accents[i]] ?? 1; requestSettings({ accents }); });
             track.append(b);
         });
     }
@@ -406,11 +406,12 @@ function renderSongs() {
     lastSongsStructureSig = structureSig;
     list.replaceChildren();
     if (!state.songs.length) {
-        const p = document.createElement('p');
-        p.className = 'muted small';
-        p.style.padding = '20px 8px';
-        I18N.set(p, '還沒有歌曲，將目前的節奏存成第一首吧。');
-        list.append(p);
+        const empty = document.createElement('li');
+        empty.className = 'song-empty muted small';
+        empty.style.padding = '20px 8px';
+        empty.style.listStyle = 'none';
+        I18N.set(empty, '還沒有歌曲，將目前的節奏存成第一首吧。');
+        list.append(empty);
     }
     state.songs.forEach((song, i) => {
         const li = document.createElement('li');
@@ -657,12 +658,6 @@ function openSong(songId = null, useCurrent = false) {
     editingSong = songId;
     const song = state.songs.find(s => s.id === songId);
     editingBase = clone(useCurrent ? state.settings : (song?.settings || state.settings));
-    if (!song && !useCurrent) {
-        editingBase.meter = '4/4';
-        editingBase.note = 4;
-        editingBase.countIn = 0;
-        editingBase.accents = fitAccentCarry('4/4', accentCarryFrom(editingBase.accents));
-    }
     I18N.set($('songDialogTitle'), song ? '編輯歌曲' : '新增歌曲');
     $('songName').value = song?.name || '';
     $('songBpm').value = editingBase.bpm;
@@ -688,13 +683,21 @@ $('songForm').addEventListener('submit', e => {
     }
     const meter = $('songMeter').value, settings = validSettings({ bpm: Number($('songBpm').value), meter, note: Number($('songNote').value), countIn: Number($('songCountIn').value), accents: meter === editingBase.meter ? editingBase.accents : fitAccentCarry(meter, accentCarryFrom(editingBase.accents)) }, true);
     const song = { id: editingSong || id(), name, settings, sample: false }, index = state.songs.findIndex(s => s.id === editingSong);
-    if (index >= 0)
+    const isEditingExisting = index >= 0;
+    const isEditingActive = isEditingExisting && song.id === state.activeId;
+    const isPlayingNow = !!desiredEvent().playing;
+    if (isEditingExisting)
         state.songs[index] = song;
     else
         state.songs.push(song);
     if (room.role !== 'guest' && room.role !== 'connecting' && !room.recovering) {
-        state.activeId = song.id;
-        requestSettings(settings, { immediate: true, songChange: index < 0, keepAccents: true });
+        if (isEditingActive) {
+            requestSettings(settings, { immediate: true, songChange: false, keepAccents: true });
+        }
+        else if (!isEditingExisting && !isPlayingNow) {
+            state.activeId = song.id;
+            requestSettings(settings, { immediate: true, songChange: true, keepAccents: true });
+        }
     }
     const stored = saveLocal(true);
     renderSongs();
@@ -702,6 +705,37 @@ $('songForm').addEventListener('submit', e => {
     toast(stored ? TEXT.saved : '\u6b4c\u66f2\u5df2\u4fdd\u7559\u5728\u76ee\u524d\u9801\u9762\uff0c\u4f46\u700f\u89bd\u5668\u7121\u6cd5\u5132\u5b58\uff1b\u8acb\u5148\u532f\u51fa\u6b4c\u55ae\u5099\u4efd\u3002');
 });
 $('songName').addEventListener('input', () => $('songName').setCustomValidity(I18N.t('')));
+const deletedSongStack = [];
+function showUndoToast(message) {
+    if (!deletedSongStack.length) {
+        toast(message);
+        return;
+    }
+    toast(message, {
+        label: '\u5fa9\u539f',
+        onClick: () => {
+            const item = deletedSongStack.pop();
+            if (!item)
+                return;
+            if (!state.songs.some(s => s.id === item.song.id)) {
+                const insertAt = clamp(item.index, 0, state.songs.length);
+                state.songs.splice(insertAt, 0, item.song);
+                if (item.wasActive && room.role !== 'guest' && room.role !== 'connecting' && !room.recovering) {
+                    state.activeId = item.song.id;
+                    requestSettings(clone(item.song.settings), { songChange: true, immediate: true, keepAccents: true });
+                }
+                else {
+                    if (item.wasActive)
+                        state.activeId = item.song.id;
+                    renderControls();
+                }
+                saveLocal(true);
+            }
+            const rest = deletedSongStack.length;
+            showUndoToast(rest ? ('\u5df2\u5fa9\u539f\u300c' + I18N.song(item.song) + '\u300d') : '\u5df2\u5fa9\u539f\u6b4c\u66f2\u3002');
+        }
+    });
+}
 function deleteSongById(songId, { undoable = false } = {}) {
     const index = state.songs.findIndex(s => s.id === songId);
     if (index < 0)
@@ -720,26 +754,10 @@ function deleteSongById(songId, { undoable = false } = {}) {
         toast(stored ? '\u5df2\u522a\u9664\u6b4c\u66f2\u3002' : '\u5df2\u5f9e\u76ee\u524d\u9801\u9762\u522a\u9664\uff0c\u4f46\u700f\u89bd\u5668\u672a\u80fd\u4fdd\u5b58\u8b8a\u66f4\uff1b\u8acb\u532f\u51fa\u6b4c\u55ae\u5099\u4efd\u3002');
         return true;
     }
-    toast('\u5df2\u522a\u9664\u300c' + I18N.song(removed) + '\u300d', {
-        label: '\u5fa9\u539f',
-        onClick: () => {
-            if (state.songs.some(s => s.id === removed.id))
-                return;
-            const insertAt = clamp(index, 0, state.songs.length);
-            state.songs.splice(insertAt, 0, removed);
-            if (wasActive && room.role !== 'guest' && room.role !== 'connecting' && !room.recovering) {
-                state.activeId = removed.id;
-                requestSettings(clone(removed.settings), { songChange: true, immediate: true, keepAccents: true });
-            }
-            else {
-                if (wasActive)
-                    state.activeId = removed.id;
-                renderControls();
-            }
-            saveLocal(true);
-            toast('\u5df2\u5fa9\u539f\u6b4c\u66f2\u3002');
-        }
-    });
+    deletedSongStack.push({ song: removed, index, wasActive });
+    if (deletedSongStack.length > 5)
+        deletedSongStack.shift();
+    showUndoToast('\u5df2\u522a\u9664\u300c' + I18N.song(removed) + '\u300d');
     return true;
 }
 $('deleteSong').addEventListener('click', () => {
@@ -753,8 +771,8 @@ $('moveSongUp').addEventListener('click', () => moveSong(-1));
 $('moveSongDown').addEventListener('click', () => moveSong(1));
 $('addSong').addEventListener('click', () => openSong());
 $('saveCurrent').addEventListener('click', () => openSong(state.activeId, true));
-function bindInstantSongStep(button, direction) {
-    let lastPointerAt = -Infinity, flashTimer = 0;
+function bindInstantSongStep(button, direction, { touchSafe = false } = {}) {
+    let lastPointerAt = -Infinity, flashTimer = 0, downX = 0, downY = 0, downId = null;
     const trigger = () => {
         if (button.disabled)
             return;
@@ -766,17 +784,36 @@ function bindInstantSongStep(button, direction) {
     button.addEventListener('pointerdown', e => {
         if ((e.pointerType === 'mouse' && e.button !== 0) || e.isPrimary === false || button.disabled)
             return;
+        if (touchSafe && e.pointerType === 'touch') {
+            downId = e.pointerId;
+            downX = e.clientX;
+            downY = e.clientY;
+            return;
+        }
         lastPointerAt = performance.now();
         trigger();
     });
+    if (touchSafe) {
+        button.addEventListener('pointerup', e => {
+            if (downId === null || e.pointerId !== downId)
+                return;
+            const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+            downId = null;
+            if (moved < 10) {
+                lastPointerAt = performance.now();
+                trigger();
+            }
+        });
+        button.addEventListener('pointercancel', () => { downId = null; });
+    }
     button.addEventListener('click', e => {
         if (e.detail !== 0 && performance.now() - lastPointerAt < 650)
             return;
         trigger();
     });
 }
-bindInstantSongStep($('prevSong'), -1);
-bindInstantSongStep($('nextSong'), 1);
+bindInstantSongStep($('prevSong'), -1, { touchSafe: true });
+bindInstantSongStep($('nextSong'), 1, { touchSafe: true });
 bindInstantSongStep($('transportNextSong'), 1);
 bindInstantSongStep($('transportPrevSong'), -1);
 $('freeMode').addEventListener('click', () => { state.activeId = null; requestSettings({}, { immediate: true, songChange: true }); });
@@ -805,7 +842,7 @@ $('importFile').addEventListener('change', async (e) => {
             return;
         }
         const data = JSON.parse(raw);
-        if (data.app !== 'tw-metronome-setlist' || data.version !== 1 || !Array.isArray(data.songs) || data.songs.length > CONFIG.maxSongs)
+        if (data.app !== 'tw-metronome-setlist' || data.version !== 1 || !Array.isArray(data.songs) || data.songs.length === 0 || data.songs.length > CONFIG.maxSongs)
             throw Error('format');
         const songs = data.songs.map(s => { const name = cleanText(s.name); if (!name)
             throw Error('name'); return { id: id(), name, sample: !!s.sample, settings: validSettings(s.settings, true) }; });
@@ -991,7 +1028,7 @@ function renderThemeControls(theme = state.theme) {
 function applyTheme() {
     const dark = state.theme === 'dark';
     document.documentElement.dataset.theme = state.theme;
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#191a18' : '#f7f7f5';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#151514' : '#f6f6f4';
     renderThemeControls(state.theme);
 }
 $('themeBtn').addEventListener('click', () => {
@@ -1057,10 +1094,11 @@ document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e =
         d.close();
 } }));
 document.addEventListener('keydown', e => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || e.target.closest('input,select,textarea,[contenteditable=true]'))
+    const target = e.target;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || target?.closest?.('input,select,textarea,[contenteditable=true]'))
         return;
     if (e.code === 'Space') {
-        if (e.target.closest('button'))
+        if (target?.closest?.('button'))
             return;
         e.preventDefault();
         togglePlay();
@@ -1072,6 +1110,10 @@ document.addEventListener('keydown', e => {
     else if (e.key.toLowerCase() === 'n') {
         e.preventDefault();
         nextSong();
+    }
+    else if (e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        previousSong();
     }
     else if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
@@ -1201,14 +1243,33 @@ $('keepAwake').addEventListener('change', e => { state.keepAwake = e.target.chec
     requestWake();
 else
     releaseWake(); });
-document.addEventListener('visibilitychange', () => { room.remember(); engine.schedule(); if (!document.hidden) {
+let lastHiddenAt = 0, lastFocusResumeAt = 0;
+document.addEventListener('visibilitychange', () => {
+    room.remember();
+    engine.schedule();
+    if (document.hidden) {
+        lastHiddenAt = Date.now();
+    }
+    else {
+        lastHiddenAt = 0;
+        lastFocusResumeAt = Date.now();
+        armGuestRecoveryOnReturn();
+        requestWake();
+        if (room.role === 'guest' && !room.recovering)
+            room.burstSync();
+        renderControls();
+    }
+});
+window.addEventListener('focus', () => {
+    const nowMs = Date.now();
+    const needsRecovery = room.recovering || (['host', 'guest'].includes(room.role) && !room.peer?.wire?.ready);
+    if (lastHiddenAt === 0 && !needsRecovery && (nowMs - lastFocusResumeAt < 4000))
+        return;
+    if (!needsRecovery && (nowMs - lastFocusResumeAt < 4000))
+        return;
+    lastFocusResumeAt = nowMs;
     armGuestRecoveryOnReturn();
-    requestWake();
-    if (room.role === 'guest' && !room.recovering)
-        room.burstSync();
-    renderControls();
-} });
-window.addEventListener('focus', armGuestRecoveryOnReturn);
+});
 window.addEventListener('pageshow', armGuestRecoveryOnReturn);
 window.addEventListener('online', () => { $('offlineBanner').hidden = true; });
 window.addEventListener('offline', () => { $('offlineBanner').hidden = false; });
@@ -1597,6 +1658,8 @@ setTimeout(restorePreviousRoom, 0);
     });
     window.addEventListener('message', event => {
         if (event.source !== frame.contentWindow)
+            return;
+        if (location.origin !== 'null' && event.origin !== location.origin)
             return;
         if (event.data?.type === 'rhythm-game-close')
             close();

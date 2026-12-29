@@ -952,6 +952,10 @@ class Room {
             return;
         }
         if (this.role === 'guest') {
+            if (Date.now() - (this.lastSeenWall || Date.now()) > 40000) {
+                this.connectGuest(this.generation);
+                return;
+            }
             if ((!this.connection || !this.connection.open) && this.peer.candidates.length > 1 && this.recoveryStreak % 3 === 0) {
                 this.peer.cycleRelay();
                 return;
@@ -985,6 +989,11 @@ class Room {
                 c.lastSeen = Math.max(c.lastSeen, nowMono - 15000);
                 c.lastSeenWall = Math.max(c.lastSeenWall || 0, nowWall - 15000);
             }
+        }
+        if (this.role === 'guest' && Date.now() - (this.lastSeenWall || Date.now()) > 40000) {
+            this.lastReconnect = wallNow();
+            this.connectGuest(this.generation);
+            return;
         }
         const wireAlive = !!this.peer.wire?.probeAlive?.(2200);
         this.lastReconnect = 0;

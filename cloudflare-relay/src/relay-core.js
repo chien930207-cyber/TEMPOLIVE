@@ -80,8 +80,10 @@ export class RoomRelayCore {
 
         const PairCtor = this.env?.WebSocketPair || globalThis.WebSocketPair;
         const [client, server] = Object.values(new PairCtor());
+        const roomMatch = ROOM_RE.exec(url.pathname);
+        const room = roomMatch ? roomMatch[1] : '';
         this.ctx.acceptWebSocket(server, [params.peer]);
-        server.serializeAttachment({ peer: params.peer, uid: params.uid });
+        server.serializeAttachment({ peer: params.peer, uid: params.uid, room });
         return new Response(null, { status: 101, webSocket: client });
     }
 
@@ -119,6 +121,15 @@ export class RoomRelayCore {
             recipients = this.ctx.getWebSockets(targetPeer);
         }
         else if (frame.t.includes('/room/')) {
+            const roomIdx = frame.t.indexOf('/room/');
+            const topicPeer = frame.t.slice(roomIdx + 6);
+            if (!PEER_RE.test(topicPeer))
+                return;
+            const att = typeof ws.deserializeAttachment === 'function' ? ws.deserializeAttachment() : null;
+            if (!att || att.peer !== topicPeer)
+                return;
+            if (att.room && !topicPeer.endsWith('-' + att.room))
+                return;
             recipients = this.ctx.getWebSockets();
         }
         else {

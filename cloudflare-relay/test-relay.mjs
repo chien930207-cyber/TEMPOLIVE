@@ -177,6 +177,17 @@ try {
         assert.equal(JSON.parse(packet.d).data.type, 'snapshot');
     }
 
+    // 6b. Guest attempting to spoof /room/<hostPeer> broadcast must be dropped silently
+    await room.core.webSocketMessage(guestSockets[0], JSON.stringify({
+        k: 'pub',
+        t: 'tw-metronome-202609-v2/room/tw-beat-v2-4826',
+        d: { protocol: 'tm-relay-2', kind: 'broadcast', from: 'tw-beat-v2-4826', uid: 'u-host', seq: 99, data: { type: 'snapshot' } }
+    }));
+    assert.equal(hostWs.sent.length, 0);
+    for (const g of guestSockets) {
+        assert.equal(g.sent.length, 0);
+    }
+
     // 7. Reject oversized message without throwing
     await room.core.webSocketMessage(hostWs, 'x'.repeat(MAX_FRAME_BYTES + 10));
     assert.equal(guestSockets[0].sent.length, 0);
