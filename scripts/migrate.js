@@ -70,6 +70,8 @@
       donePrefix: '✅ 已從舊網址成功匯入紀錄 ',
       prefsFallback: '（含個人設定與偏好）',
       songs: n => n + ' 首歌曲',
+      latency: ms => '耳機同步 ' + (ms > 0 ? '+' : '') + ms + ' ms',
+      gameOffset: ms => '遊戲耳機校正 ' + (ms > 0 ? '+' : '') + ms + ' ms',
       phrases: n => n + ' 則自訂短句',
       instruments: n => n + ' 個自訂樂器',
       highScore: n => '小遊戲最高 ' + n + ' 分',
@@ -115,6 +117,8 @@
       donePrefix: '✅ Imported records from the old URL ',
       prefsFallback: '(settings & preferences)',
       songs: n => n + (n === 1 ? ' song' : ' songs'),
+      latency: ms => 'headphone sync ' + (ms > 0 ? '+' : '') + ms + ' ms',
+      gameOffset: ms => 'game offset ' + (ms > 0 ? '+' : '') + ms + ' ms',
       phrases: n => n + (n === 1 ? ' custom phrase' : ' custom phrases'),
       instruments: n => n + (n === 1 ? ' custom instrument' : ' custom instruments'),
       highScore: n => 'game best ' + n + ' pts',
@@ -348,7 +352,7 @@
     };
 
     const customSongs = mergedSongs.filter(s => !s.sample && !SAMPLE_NAMES.has(s.name)).length;
-    return { value: JSON.stringify(next), songsMerged: mergedSongs.length, customSongs };
+    return { value: JSON.stringify(next), songsMerged: mergedSongs.length, customSongs, latency: next.latency };
   }
 
   function mergeBandPrefs(existingRaw, incomingRaw) {
@@ -419,6 +423,8 @@
     const stats = {
       songs: 0,
       customSongs: 0,
+      latencyMs: 0,
+      gameOffsetMs: 0,
       customInstruments: 0,
       customPhrases: 0,
       highScore: 0,
@@ -441,6 +447,7 @@
         write('tw.metronome.v1', merged.value);
         stats.songs = merged.songsMerged;
         stats.customSongs = merged.customSongs;
+        stats.latencyMs = Number(merged.latency) || 0;
       }
     }
 
@@ -468,7 +475,9 @@
       const curVal = parseInt(curRaw, 10) || 0;
       const incVal = parseInt(ls['rhythmMasterOffsetMsV1'], 10);
       if (Number.isFinite(incVal) && (curRaw === null || curVal === 0)) {
-        write('rhythmMasterOffsetMsV1', String(clamp(incVal, -200, 200)));
+        const clamped = clamp(incVal, -200, 200);
+        write('rhythmMasterOffsetMsV1', String(clamped));
+        stats.gameOffsetMs = clamped;
       }
     }
 
@@ -827,6 +836,8 @@
     const parts = [];
     if (stats.customSongs > 0) parts.push(T('songs')(stats.customSongs));
     else if (stats.songs > 0) parts.push(T('songs')(stats.songs));
+    if (Number(stats.latencyMs) !== 0 && Number.isFinite(Number(stats.latencyMs))) parts.push(T('latency')(Number(stats.latencyMs)));
+    if (Number(stats.gameOffsetMs) !== 0 && Number.isFinite(Number(stats.gameOffsetMs))) parts.push(T('gameOffset')(Number(stats.gameOffsetMs)));
     if (stats.customPhrases > 0) parts.push(T('phrases')(stats.customPhrases));
     if (stats.customInstruments > 0) parts.push(T('instruments')(stats.customInstruments));
     if (stats.highScore > 0) parts.push(T('highScore')(stats.highScore));
