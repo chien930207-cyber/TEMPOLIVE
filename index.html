@@ -459,7 +459,18 @@
         }, 12000);
       });
 
-      $('actions').replaceChildren(migrateBtn, copyBtn, downloadBtn, directLink);
+      const roomCode = params.get('room');
+      const actionNodes = [];
+      if (roomCode && /^\d{4}$/.test(roomCode)) {
+        const joinNow = document.createElement('a');
+        joinNow.id = 'joinRoomFirstBtn';
+        joinNow.className = 'btn primary';
+        joinNow.href = buildTargetUrl();
+        joinNow.textContent = '先直接加入房間 ' + roomCode + '（稍後再搬家）';
+        actionNodes.push(joinNow);
+      }
+      actionNodes.push(migrateBtn, copyBtn, downloadBtn, directLink);
+      $('actions').replaceChildren(...actionNodes);
       if (isEmbedded) {
         setStatus('偵測到你正在 LINE / IG 等內建瀏覽器開啟。若一鍵搬移失敗，建議點右上角「以 Safari / Chrome 開啟」，或直接點上方「複製搬家代碼」。', 'warn');
       }
