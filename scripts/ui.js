@@ -50,7 +50,7 @@ function renderControls() {
         $('localNoteHint').hidden = !['host', 'guest'].includes(room.role);
     }
     renderBeatLayout(currentEvent().playing ? currentEvent().settings : settings);
-    I18N.set($('beatHint'), follower ? '節奏由主持人統一控制' : '點選拍點：重音 → 一般 → 靜音');
+    I18N.set($('beatHint'), follower ? '節奏由主持人統一控制' : '點選拍點：一般 → 重音 → 靜音');
     const playing = desiredEvent().playing;
     const needsRecovery = follower && !state.mute && state.volume > 0 && (guestAudioRecoveryRequired || !engine.isReady());
     $('playBtn').disabled = room.role === 'connecting';
