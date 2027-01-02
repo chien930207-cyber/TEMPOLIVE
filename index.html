@@ -143,7 +143,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
     <div class="intro-tip"><svg aria-hidden="true"><use href="#i-headphones"></use></svg>戴上耳機，專注每一拍</div>
   </section>
 
-  <div class="offline-banner" hidden="" id="offlineBanner" role="status">目前離線：單人節拍器、歌單與節奏練習仍可使用，跨裝置房間需要網路。</div>
+  <div class="offline-banner" data-i18n-block="" hidden="" id="offlineBanner" role="status"><span class="clause">目前離線：</span><span class="clause">單人節拍器、歌單與節奏練習仍可使用，</span><span class="clause">跨裝置房間需要網路。</span></div>
 
   <div class="workspace">
     <div class="left">
@@ -182,7 +182,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
           </div>
           <div aria-label="每拍重音設定" class="beat-track" id="beats" role="group"></div>
         </div>
-        <div class="beat-hint" id="beatHint">點選拍點：一般 → 重音 → 靜音</div>
+        <div class="beat-hint" data-i18n-block="" id="beatHint"><span class="clause">點選拍點：</span><span class="keep">一般 → 重音 → 靜音</span></div>
 
         <div class="transport">
           <button aria-label="開始節拍器" class="btn primary play-btn" id="playBtn" type="button"><svg aria-hidden="true"><use href="#i-play"></use></svg><span>開始節拍</span></button>
@@ -190,7 +190,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
           <button aria-label="切換下一首" class="btn transport-skip" id="transportNextSong" title="下一首" type="button"><svg aria-hidden="true"><use href="#i-next"></use></svg></button>
           <button class="btn tap-btn" id="tapBtn" title="連續點按至少兩次，或按 T 鍵" type="button">點按測速</button>
         </div>
-        <div class="transport-info" id="transportInfo">準備好了，從第一拍開始。</div>
+        <div class="transport-info" data-i18n-block="" id="transportInfo"><span class="clause">準備好了，</span><span class="clause">從第一拍開始。</span></div>
         <button aria-controls="bandDialog" aria-expanded="false" aria-haspopup="dialog" aria-label="打開 live傳話，新功能" class="band-quick-open" hidden="" id="bandQuickOpen" title="live傳話" type="button">
           <span aria-hidden="true" class="band-tab-icon"><svg class="band-tab-arrow"><use href="#i-band-back"></use></svg><svg><use href="#i-band-message"></use></svg></span>
           <span aria-hidden="true" class="band-tab-live">live</span>
@@ -241,7 +241,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
           <h2>歌曲清單<span class="song-count" id="songCount">03</span></h2>
           <button class="text-btn" id="freeMode" type="button">自由練習</button>
         </div>
-        <p class="section-intro">事先設好速度，拖曳左側圖示排序，右滑刪除。</p>
+        <p class="section-intro" data-i18n-block=""><span class="clause">事先設好速度，</span><span class="clause">拖曳左側圖示排序，</span><span class="clause">右滑刪除。</span></p>
         <ol class="song-list" id="songList"></ol>
         <div aria-label="歌曲快速切換" class="song-actions song-navigation" role="group">
           <button aria-label="切換前一首" class="btn song-step" id="prevSong" title="前一首" type="button"><svg aria-hidden="true" class="song-prev-icon"><use href="#i-next"></use></svg><span>前一首</span></button>
@@ -262,9 +262,9 @@ gtag('config', 'G-QB7GDXQ7QJ');
         <div id="roomIdle">
           <div class="room-idle-head">
             <div class="room-icon"><svg aria-hidden="true"><use href="#i-people"></use></svg></div>
-            <h2>不同裝置，同一節奏。</h2>
+            <h2 data-i18n-block=""><span class="clause">不同裝置，</span><span class="clause">同一節奏。</span></h2>
           </div>
-          <p class="description">由一人控制節奏，全員用耳機同步跟拍。</p>
+          <p class="description" data-i18n-block=""><span class="clause">由一人控制節奏，</span><span class="clause">全員用耳機同步跟拍。</span></p>
           <div class="room-buttons">
             <button class="btn primary" id="createRoom" type="button">建立房間</button>
             <button class="btn" id="joinRoom" type="button">代碼加入</button>
@@ -296,7 +296,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
             <label class="check-row room-live-toggle"><input id="roomLiveTalkToggle" type="checkbox"/><span>live傳話</span></label>
             <button class="btn small-btn" hidden="" id="roomOpenLiveTalk" type="button">傳話</button>
           </div>
-          <div class="connection-note" id="connectionNote">知道代碼的人都可加入。主持人離開後房間結束。</div>
+          <div class="connection-note" data-i18n-block="" id="connectionNote"><span class="clause">知道代碼的人都可加入。</span><span class="clause">主持人離開後房間結束。</span></div>
           <button class="btn full small-btn" id="leaveRoom" type="button">結束房間</button>
         </div>
       </section>
@@ -304,7 +304,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
   </div>
 
   <footer class="footer">
-    <span><svg aria-hidden="true"><use href="#i-shield"></use></svg>歌單與個人設定儲存於此瀏覽器，不會自動跨裝置同步。</span>
+    <span><svg aria-hidden="true"><use href="#i-shield"></use></svg><span data-i18n-block=""><span class="clause">歌單與個人設定儲存於此瀏覽器，</span><span class="clause">不會自動跨裝置同步。</span></span></span>
     <div class="shortcut-help"><span><kbd>空白鍵</kbd> 播放 / 停止</span><span class="host-only-shortcut"><kbd>T</kbd> 測速</span><span class="host-only-shortcut"><kbd>P</kbd> 上一首</span><span class="host-only-shortcut"><kbd>N</kbd> 下一首</span></div>
   </footer>
 </main>
@@ -320,7 +320,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
   </div>
   <div class="band-dialog-body" id="bandDrawerBody">
     <div class="band-connect-note" hidden="" id="bandConnectNote" role="status"></div>
-    <div class="band-flow-line"><p id="bandFlowHint">選對象 → 點短句 → 自動送出</p><span aria-label="第一步，共兩步" class="band-step-counter" id="bandStepStatus">1 / 2</span></div>
+    <div class="band-flow-line"><p data-i18n-block="" id="bandFlowHint"><span class="keep">選對象</span> → <span class="keep">點短句</span> → <span class="keep">自動送出</span></p><span aria-label="第一步，共兩步" class="band-step-counter" id="bandStepStatus">1 / 2</span></div>
     <section aria-labelledby="bandTargetTitle" class="band-step-panel" id="bandTargetStep">
       <h3 id="bandTargetTitle" tabindex="-1">要傳給誰？</h3>
       <div aria-labelledby="bandTargetTitle" class="band-tiles" id="bandTargets" role="group"></div>
@@ -329,7 +329,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
     <section aria-labelledby="bandPhraseTitle" class="band-step-panel" hidden="" id="bandPhraseStep">
       <div class="band-target-strip"><div><span>傳給</span><strong id="bandSelectedTarget"></strong></div><button class="btn small-btn" id="bandBack" type="button"><svg aria-hidden="true"><use href="#i-band-back"></use></svg>換對象</button></div>
       <h3 id="bandPhraseTitle" tabindex="-1">想說什麼？</h3>
-      <p class="band-direct-hint">點選一句，就會傳送並返回主畫面。</p>
+      <p class="band-direct-hint" data-i18n-block=""><span class="clause">點選一句，</span><span class="clause">就會傳送並返回主畫面。</span></p>
       <div aria-labelledby="bandPhraseTitle" class="band-tiles" id="bandPhrases" role="group"></div>
       <form class="band-custom-box" hidden="" id="bandCustomBox">
         <label class="field-label" for="bandCustomText">自訂訊息 <span class="muted">最多 40 字</span></label>
@@ -375,7 +375,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
       <button aria-checked="false" aria-describedby="themeState" aria-labelledby="themeLabel" class="theme-toggle" id="themeBtn" role="switch" type="button"><span class="theme-track"><span class="theme-thumb"><svg aria-hidden="true"><use href="#i-sun"></use></svg></span></span></button>
     </section>
     <section aria-labelledby="screenFlashLabel" class="settings-appearance settings-flash">
-      <div><h3 id="screenFlashLabel">螢幕閃爍</h3><p id="screenFlashState">關閉，不顯示拍點螢光</p></div>
+      <div><h3 id="screenFlashLabel">螢幕閃爍</h3><p data-i18n-block="" id="screenFlashState"><span class="clause">關閉，</span><span class="clause">不顯示拍點螢光</span></p></div>
       <button aria-checked="false" aria-describedby="screenFlashState screenFlashHint" aria-labelledby="screenFlashLabel" class="theme-toggle" id="screenFlashBtn" role="switch" type="button"><span class="theme-track"><span class="theme-thumb"><svg aria-hidden="true"><use href="#i-screen-flash"></use></svg></span></span></button>
     </section>
     <p class="flash-hint" id="screenFlashHint">預設關閉。僅在節拍器區塊顯示拍點螢光：淺色模式為黑色，深色模式為白色，每次發光約 0.32 秒，並逐漸淡出，不閃動整個頁面。高速時自動減少閃爍次數；對閃光敏感者請保持關閉。</p>
@@ -385,21 +385,21 @@ gtag('config', 'G-QB7GDXQ7QJ');
         <div class="audio-grid"><div><label class="field-label" for="tone">節拍音色</label><select aria-describedby="toneDescription" id="tone"></select><p class="audio-explain" id="toneDescription" style="margin-top:9px"></p></div></div>
         <div class="audio-power-row"><label class="field-label" for="audioPower">輸出強度</label><select aria-describedby="audioPowerHint" id="audioPower"><option value="standard">標準</option><option selected="" value="boost">加強</option></select></div>
         <p class="audio-explain" id="audioPowerHint" style="margin-top:9px"></p>
-        <p class="audio-explain" style="margin-top:9px">使用耳機請先降低音量，再逐步調整。手機外放的實際音量仍受喇叭功率限制。</p>
+        <p class="audio-explain" data-i18n-block="" style="margin-top:9px"><span class="clause">使用耳機請先降低音量，再逐步調整。</span><span class="clause">手機外放的實際音量仍受喇叭功率限制。</span></p>
         <hr class="rule"/>
         <label class="field-label" for="audioOutput">聲音輸出裝置</label>
         <div class="output-row"><select id="audioOutput"><option value="">系統預設（喇叭／耳機）</option></select><button class="btn small-btn" id="chooseOutput" type="button">選擇輸出</button><button class="btn small-btn" id="testAudio" type="button">試聽音色</button></div>
-        <p class="audio-explain" id="outputHint" style="margin-top:12px">未連接耳機時，可直接使用手機喇叭；請調高系統的媒體音量。使用藍牙時，請先在系統配對並選擇輸出。</p>
+        <p class="audio-explain" data-i18n-block="" id="outputHint" style="margin-top:12px"><span class="clause">未連接耳機時，可直接使用手機喇叭；</span><span class="clause">請調高系統的媒體音量。</span><span class="clause">使用藍牙時，請先在系統配對並選擇輸出。</span></p>
         <section class="audio-continuity-setting">
           <label class="check-row" for="continueAudio"><input aria-describedby="continueAudioHint earDetectionHint" checked="" id="continueAudio" type="checkbox"/><span>音訊中斷後自動續播</span></label>
-          <p class="audio-explain" id="continueAudioHint">預設開啟。耳機切換或音訊中斷後，會嘗試恢復原本播放的節拍；不會自動開始已停止或靜音的節拍。</p>
-          <p class="audio-explain" id="earDetectionHint">網頁無法關閉耳機的配戴偵測。若拿下單邊耳機仍會暫停，請在耳機或系統設定關閉「自動耳部偵測／取下暫停」。</p>
+          <p class="audio-explain" data-i18n-block="" id="continueAudioHint"><span class="clause">預設開啟。耳機切換或音訊中斷後，</span><span class="clause">會嘗試恢復原本播放的節拍；</span><span class="clause">不會自動開始已停止或靜音的節拍。</span></p>
+          <p class="audio-explain" data-i18n-block="" id="earDetectionHint"><span class="clause">網頁無法關閉耳機的配戴偵測。</span><span class="clause">若拿下單邊耳機仍會暫停，</span><span class="clause">請在耳機或系統設定關閉<span class="keep">「自動耳部偵測／取下暫停」</span>。</span></p>
         </section>
         <div class="calibration">
           <div class="calibration-header"><label for="latency">本機時間校正</label><div class="row" style="gap:6px"><input aria-label="時間校正毫秒" id="latencyValue" max="300" min="-300" step="5" type="number" value="0"/><span class="small muted">ms</span></div></div>
           <input id="latency" max="300" min="-300" step="5" type="range" value="0"/>
           <div class="range-labels"><span>提前 300 ms</span><span>延後 300 ms</span></div>
-          <p class="audio-explain" style="margin-top:13px">聲音比其他人慢，往負值調整；太快則往正值調整。只影響這台裝置。</p>
+          <p class="audio-explain" data-i18n-block="" style="margin-top:13px"><span class="clause">聲音比其他人慢，往負值調整；</span><span class="clause">太快則往正值調整。</span><span class="clause">只影響這台裝置。</span></p>
         </div>
         <label class="check-row"><input checked="" id="autoLatency" type="checkbox"/><span>使用瀏覽器提供的輸出延遲估計（不等於實際量測）</span></label>
         <label class="check-row" style="margin-top:12px"><input checked="" id="keepAwake" type="checkbox"/><span>播放時保持螢幕開啟（裝置支援時）<span class="muted" id="wakeStatus"></span></span></label>
@@ -409,7 +409,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
     <section aria-labelledby="migrateSettingsTitle" class="settings-migrate" id="migrateSettingsSection">
       <div class="settings-migrate-copy">
         <h3 id="migrateSettingsTitle">匯入舊網址資料</h3>
-        <p id="migrateSettingsHint">從舊網址搬移歌單、自訂短句與小遊戲紀錄，會與目前資料安全合併。</p>
+        <p data-i18n-block="" id="migrateSettingsHint"><span class="clause">從舊網址搬移歌單、自訂短句與小遊戲紀錄，</span><span class="clause">會與目前資料安全合併。</span></p>
       </div>
       <button class="btn small-btn" id="openMigrateImportBtn" type="button">匯入紀錄</button>
     </section>
@@ -419,7 +419,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
 <dialog aria-labelledby="songDialogTitle" id="songDialog">
   <div class="dialog-head"><h2 id="songDialogTitle">新增歌曲</h2><button aria-label="關閉" class="icon-btn" data-close="songDialog" type="button"><svg aria-hidden="true"><use href="#i-close"></use></svg></button></div>
   <form class="dialog-body" id="songForm">
-    <p>儲存速度與拍號，下次點歌名即可切換。</p>
+    <p data-i18n-block=""><span class="clause">儲存速度與拍號，</span><span class="clause">下次點歌名即可切換。</span></p>
     <label class="field-label" for="songName">歌曲名稱</label>
     <input autocomplete="off" id="songName" maxlength="40" placeholder="例如：歌曲 1" required=""/>
     <div class="dialog-grid">
@@ -451,27 +451,27 @@ gtag('config', 'G-QB7GDXQ7QJ');
 
 <dialog aria-describedby="guideIntro" aria-labelledby="helpTitle" id="helpDialog">
   <div class="dialog-head guide-header">
-    <div><h2 id="helpTitle">使用說明</h2><p id="guideIntro">連上團隊、同步節拍、即時傳話，也能獨自練習。</p></div>
+    <div><h2 id="helpTitle">使用說明</h2><p data-i18n-block="" id="guideIntro"><span class="clause">連上團隊、同步節拍、即時傳話，</span><span class="clause">也能獨自練習。</span></p></div>
     <button aria-label="關閉使用說明" autofocus="" class="icon-btn" data-close="helpDialog" id="guideClose" type="button"><svg aria-hidden="true"><use href="#i-close"></use></svg></button>
   </div>
   <div class="guide-scroll" id="guideScroll">
     <section aria-labelledby="guideStartTitle" class="guide-primary">
       <h3 id="guideStartTitle">TEMPOLIVE 的核心功能</h3>
       <div class="guide-primary-grid">
-        <article aria-labelledby="guide-feature-room" class="guide-feature" data-guide-feature="room"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-people"></use></svg></span><h4 id="guide-feature-room">團隊房間</h4></div><p class="guide-feature-lead">建立房間，分享連結或掃描 QR Code。</p><p class="guide-feature-copy">主持人可分享房間連結或顯示加入 QR Code，團員掃描或輸入 4 位代碼即可加入。</p></article>
-        <article aria-labelledby="guide-feature-sync" class="guide-feature" data-guide-feature="sync"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-quarter"></use></svg></span><h4 id="guide-feature-sync">同步節拍</h4></div><p class="guide-feature-lead">主持人控制，團員專心跟拍。</p><p class="guide-feature-copy">團員端自動精簡操作介面，各自調整本機音量與耳機延遲校正，不影響其他人。</p></article>
-        <article aria-labelledby="guide-feature-talk" class="guide-feature" data-guide-feature="talk"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-band-message"></use></svg></span><h4 id="guide-feature-talk">live傳話</h4></div><p class="guide-feature-lead">僅限主持人開啟與發送。</p><p class="guide-feature-copy">主持人選對象點短句即可送出；團員端負責接收訊息與自動語音播報。</p></article>
-        <article aria-labelledby="guide-feature-metronome" class="guide-feature" data-guide-feature="metronome"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-logo"></use></svg></span><h4 id="guide-feature-metronome">節拍器</h4></div><p class="guide-feature-lead">選速度、調節奏，再開始播放。</p><p class="guide-feature-copy">設定 40–300 BPM、拍號與音符細分；點拍點切換重音、一般或靜音。</p></article>
+        <article aria-labelledby="guide-feature-room" class="guide-feature" data-guide-feature="room"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-people"></use></svg></span><h4 id="guide-feature-room">團隊房間</h4></div><p class="guide-feature-lead" data-i18n-block=""><span class="clause">建立房間，</span><span class="clause">分享連結或掃描 <span class="keep">QR Code</span>。</span></p><p class="guide-feature-copy" data-i18n-block=""><span class="clause">主持人可分享房間連結或顯示加入 <span class="keep">QR Code</span>，</span><span class="clause">團員掃描或輸入 <span class="keep">4 位代碼</span>即可加入。</span></p></article>
+        <article aria-labelledby="guide-feature-sync" class="guide-feature" data-guide-feature="sync"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-quarter"></use></svg></span><h4 id="guide-feature-sync">同步節拍</h4></div><p class="guide-feature-lead" data-i18n-block=""><span class="clause">主持人控制，</span><span class="clause">團員專心跟拍。</span></p><p class="guide-feature-copy" data-i18n-block=""><span class="clause">團員端自動精簡操作介面，</span><span class="clause">各自調整本機音量與耳機延遲校正，不影響其他人。</span></p></article>
+        <article aria-labelledby="guide-feature-talk" class="guide-feature" data-guide-feature="talk"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-band-message"></use></svg></span><h4 id="guide-feature-talk">live傳話</h4></div><p class="guide-feature-lead">僅限主持人開啟與發送。</p><p class="guide-feature-copy" data-i18n-block=""><span class="clause">主持人選對象點短句即可送出；</span><span class="clause">團員端負責接收訊息與自動語音播報。</span></p></article>
+        <article aria-labelledby="guide-feature-metronome" class="guide-feature" data-guide-feature="metronome"><div class="guide-feature-head"><span aria-hidden="true" class="guide-feature-icon"><svg><use href="#i-logo"></use></svg></span><h4 id="guide-feature-metronome">節拍器</h4></div><p class="guide-feature-lead" data-i18n-block=""><span class="clause">選速度、調節奏，</span><span class="clause">再開始播放。</span></p><p class="guide-feature-copy" data-i18n-block=""><span class="clause">設定 <span class="keep">40–300 BPM</span>、拍號與音符細分；</span><span class="clause">點拍點切換重音、一般或靜音。</span></p></article>
       </div>
     </section>
     <section aria-labelledby="guideTopicsTitle" class="guide-topic-list">
       <h3 id="guideTopicsTitle">更多操作與注意事項</h3>
-      <details class="guide-topic" id="guide-rhythm"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-quarter"></use></svg><span>速度、拍號與細分</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>拍點輕重音</dt><dd>點選拍點，依序切換「一般 → 重音 → 靜音」。</dd></div><div class="guide-fact"><dt>速度基準</dt><dd>BPM 以四分音符為基準；拍點則依拍號的分母計數。</dd></div><div class="guide-fact"><dt>音符細分</dt><dd>在每個四分音符的時間內，四分、八分、十六分音符分別發聲 1、2、4 次。</dd></div><div class="guide-fact"><dt>播放中調整</dt><dd>速度、拍點重音與音符細分會即時套用；已發出的聲音不會重播。</dd></div></dl><aside class="guide-note"><strong>6/8 的速度換算</strong><p>6/8 的每一拍點是八分音符，長度為半個四分音符。樂譜標示「附點四分音符 = 70」時，這裡請設為 105 BPM。</p></aside></div></details>
-      <details class="guide-topic" id="guide-setlist"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-save"></use></svg><span>歌單管理與預備拍</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>儲存歌曲</dt><dd>新增或編輯歌曲，設定歌名、速度與拍號，再按「儲存歌曲」。編輯非目前播放歌曲不會影響現場節拍。</dd></div><div class="guide-fact"><dt>現場切歌</dt><dd>點歌名，或使用前一首／下一首（僅主持人或單人模式可用）。播放中會在小節交界切換，並延續目前的輕重音設定。</dd></div><div class="guide-fact"><dt>排序與刪除</dt><dd>按住歌曲左側拖曳（或聚焦後按上下方向鍵）即可調整順序；將歌曲往右滑即可快速刪除，支援連續復原最多 5 筆。</dd></div><div class="guide-fact"><dt>預備拍</dt><dd>可選關閉、1 小節或 2 小節。只在從停止狀態開始播放時生效。</dd></div></dl><aside class="guide-note"><strong>整理與備份</strong><p>歌單可拖曳排序、右滑刪除復原、更新目前設定與匯出備份。預設三首僅為範例，不是真實歌曲的建議速度。</p></aside></div></details>
-      <details class="guide-topic" id="guide-room"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-people"></use></svg><span>團隊房間與傳話</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>主持人</dt><dd>建立房間後可用「分享房間」送出連結，或點「顯示加入 QR Code」讓團員掃描加入（也可分享 QR 圖片）。</dd></div><div class="guide-fact"><dt>團員</dt><dd>掃描 QR Code 或輸入 4 位代碼加入；介面會自動精簡，保留本機音量、音色與耳機延遲校正。單房最多支援 50 人同時同步。</dd></div><div class="guide-fact"><dt>短暫切出不斷線</dt><dd>暫時切換 App 或關閉螢幕時會保留房間狀態，切回畫面後自動恢復連線與對時。</dd></div><div class="guide-fact"><dt>live傳話</dt><dd>僅限主持人開啟與發送；主持人選對象點短句送出，團員端接收訊息與語音播報。</dd></div></dl><aside class="guide-note"><strong>不是聲音串流</strong><p>房間傳送節奏與時間資訊並自動分流至多組免費公開中繼，各裝置在本機發聲。主持人暫時離線時，繼續最後同步的節拍；重連前無法收到新的變速或暫停指令。</p></aside></div></details>
-      <details class="guide-topic" id="guide-audio"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-headphones"></use></svg><span>聲音與同步問題</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>聽不到節拍</dt><dd>先確認本機沒有靜音、系統媒體音量及輸出裝置正確。畫面出現「恢復本機聲音」時，點中央按鈕恢復。</dd></div><div class="guide-fact"><dt>聲音比別人快或慢</dt><dd>在設定中調整「本機時間校正」：太慢往負值，太快往正值。只影響這台裝置。</dd></div><div class="guide-fact"><dt>藍牙與網路</dt><dd>藍牙用於耳機輸出，不是房間連線方式。各裝置都需要網路。</dd></div></dl><aside class="guide-note"><strong>演出前請先實測</strong><p>網路校時不等於耳機聲音完全同步。藍牙、音效卡與系統排程都會影響延遲；本版適合試用與排練，不保證零延遲或不中斷。</p></aside></div></details>
-      <details class="guide-topic" id="guide-privacy"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-shield"></use></svg><span>資料保存與隱私</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>資料存在哪裡？</dt><dd>歌單與個人設定用 localStorage 保存於目前瀏覽器，不會自動跨裝置同步。</dd></div><div class="guide-fact"><dt>什麼時候要備份？</dt><dd>更新或移動檔案前先匯出歌單。若從舊網址搬家，請至「設定 → 匯入舊網址資料」使用搬家代碼或 .json 檔安全合併。</dd></div><div class="guide-fact"><dt>房間分享什麼？</dt><dd>房間分享樂器名稱、目前歌名與節奏，不會同步整份歌單。</dd></div></dl><aside class="guide-note"><strong>請勿傳送敏感資料</strong><p>4 位代碼是邀請碼，不是安全密碼。房間使用公開 WSS 中繼；傳話文字經中繼與主持人轉送，並非端對端加密。本機儲存也不適合敏感資訊；請勿填真實姓名、敏感歌名或私密訊息。</p></aside></div></details>
-      <details class="guide-topic" id="guide-shortcuts"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-guide-keyboard"></use></svg><span>鍵盤快速鍵</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-keys"><div><dt><kbd>空白鍵</kbd></dt><dd>播放／停止</dd></div><div><dt><kbd>T</kbd></dt><dd>點按測速</dd></div><div><dt><kbd>P</kbd></dt><dd>上一首</dd></div><div><dt><kbd>N</kbd></dt><dd>下一首</dd></div><div><dt><kbd>F</kbd></dt><dd>放大／還原節拍器</dd></div><div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>速度 ±1 BPM</dd></div><div><dt><kbd>Shift</kbd><span>+</span><kbd>↑</kbd><kbd>↓</kbd></dt><dd>速度 ±5 BPM</dd></div></dl><p class="guide-footnote">輸入文字或開啟對話視窗時，不會觸發主畫面快速鍵。</p><p class="guide-footnote">房間參與者的空白鍵操作本機收聽或聲音恢復，不會停止整個房間。</p></div></details>
+      <details class="guide-topic" id="guide-rhythm"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-quarter"></use></svg><span>速度、拍號與細分</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>拍點輕重音</dt><dd data-i18n-block=""><span class="clause">點選拍點，依序切換</span><span class="keep">「一般 → 重音 → 靜音」。</span></dd></div><div class="guide-fact"><dt>速度基準</dt><dd data-i18n-block=""><span class="clause">BPM 以四分音符為基準；</span><span class="clause">拍點則依拍號的分母計數。</span></dd></div><div class="guide-fact"><dt>音符細分</dt><dd data-i18n-block=""><span class="clause">在每個四分音符的時間內，</span><span class="clause">四分、八分、十六分音符</span><span class="clause">分別發聲 1、2、4 次。</span></dd></div><div class="guide-fact"><dt>播放中調整</dt><dd data-i18n-block=""><span class="clause">速度、拍點重音與音符細分會即時套用；</span><span class="clause">已發出的聲音不會重播。</span></dd></div></dl><aside class="guide-note"><strong>6/8 的速度換算</strong><p data-i18n-block=""><span class="clause"><span class="keep">6/8</span> 的每一拍點是八分音符，長度為半個四分音符。</span><span class="clause">樂譜標示<span class="keep">「附點四分音符 = 70」</span>時，這裡請設為 <span class="keep">105 BPM</span>。</span></p></aside></div></details>
+      <details class="guide-topic" id="guide-setlist"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-save"></use></svg><span>歌單管理與預備拍</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>儲存歌曲</dt><dd data-i18n-block=""><span class="clause">新增或編輯歌曲，設定歌名、速度與拍號，</span><span class="clause">再按<span class="keep">「儲存歌曲」</span>。</span><span class="clause">編輯非目前播放歌曲不會影響現場節拍。</span></dd></div><div class="guide-fact"><dt>現場切歌</dt><dd data-i18n-block=""><span class="clause">點歌名，或使用前一首／下一首（僅主持人或單人模式可用）。</span><span class="clause">播放中會在小節交界切換，</span><span class="clause">並延續目前的輕重音設定。</span></dd></div><div class="guide-fact"><dt>排序與刪除</dt><dd data-i18n-block=""><span class="clause">按住歌曲左側拖曳（或聚焦後按上下方向鍵）即可調整順序；</span><span class="clause">將歌曲往右滑即可快速刪除，</span><span class="clause">支援連續復原最多 5 筆。</span></dd></div><div class="guide-fact"><dt>預備拍</dt><dd data-i18n-block=""><span class="clause">可選關閉、1 小節或 2 小節。</span><span class="clause">只在從停止狀態開始播放時生效。</span></dd></div></dl><aside class="guide-note"><strong>整理與備份</strong><p data-i18n-block=""><span class="clause">歌單可拖曳排序、右滑刪除復原、</span><span class="clause">更新目前設定與匯出備份。</span><span class="clause">預設三首僅為範例，</span><span class="clause">不是真實歌曲的建議速度。</span></p></aside></div></details>
+      <details class="guide-topic" id="guide-room"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-people"></use></svg><span>團隊房間與傳話</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>主持人</dt><dd data-i18n-block=""><span class="clause">建立房間後可用<span class="keep">「分享房間」</span>送出連結，</span><span class="clause">或點<span class="keep">「顯示加入 QR Code」</span>讓團員掃描加入（也可分享 QR 圖片）。</span></dd></div><div class="guide-fact"><dt>團員</dt><dd data-i18n-block=""><span class="clause">掃描 <span class="keep">QR Code</span> 或輸入 <span class="keep">4 位代碼</span>加入；</span><span class="clause">介面會自動精簡，保留本機音量、音色與耳機延遲校正。</span><span class="clause">單房最多支援 <span class="keep">50 人同時同步</span>。</span></dd></div><div class="guide-fact"><dt>短暫切出不斷線</dt><dd data-i18n-block=""><span class="clause">暫時切換 App 或關閉螢幕時會保留房間狀態，</span><span class="clause">切回畫面後自動恢復連線與對時。</span></dd></div><div class="guide-fact"><dt>live傳話</dt><dd data-i18n-block=""><span class="clause">僅限主持人開啟與發送；</span><span class="clause">主持人選對象點短句送出，</span><span class="clause">團員端接收訊息與語音播報。</span></dd></div></dl><aside class="guide-note"><strong>不是聲音串流</strong><p data-i18n-block=""><span class="clause">房間傳送節奏與時間資訊並自動分流至多組免費公開中繼，各裝置在本機發聲。</span><span class="clause">主持人暫時離線時，繼續最後同步的節拍；</span><span class="clause">重連前無法收到新的變速或暫停指令。</span></p></aside></div></details>
+      <details class="guide-topic" id="guide-audio"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-headphones"></use></svg><span>聲音與同步問題</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>聽不到節拍</dt><dd data-i18n-block=""><span class="clause">先確認本機沒有靜音、系統媒體音量及輸出裝置正確。</span><span class="clause">畫面出現<span class="keep">「恢復本機聲音」</span>時，</span><span class="clause">點中央按鈕恢復。</span></dd></div><div class="guide-fact"><dt>聲音比別人快或慢</dt><dd data-i18n-block=""><span class="clause">在設定中調整<span class="keep">「本機時間校正」</span>：</span><span class="clause">太慢往負值，太快往正值。</span><span class="clause">只影響這台裝置。</span></dd></div><div class="guide-fact"><dt>藍牙與網路</dt><dd data-i18n-block=""><span class="clause">藍牙用於耳機輸出，不是房間連線方式。</span><span class="clause">各裝置都需要網路。</span></dd></div></dl><aside class="guide-note"><strong>演出前請先實測</strong><p data-i18n-block=""><span class="clause">網路校時不等於耳機聲音完全同步。</span><span class="clause">藍牙、音效卡與系統排程都會影響延遲；</span><span class="clause">本版適合試用與排練，</span><span class="clause">不保證零延遲或不中斷。</span></p></aside></div></details>
+      <details class="guide-topic" id="guide-privacy"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-shield"></use></svg><span>資料保存與隱私</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-facts"><div class="guide-fact"><dt>資料存在哪裡？</dt><dd data-i18n-block=""><span class="clause">歌單與個人設定用 <span class="keep">localStorage</span> 保存於目前瀏覽器，</span><span class="clause">不會自動跨裝置同步。</span></dd></div><div class="guide-fact"><dt>什麼時候要備份？</dt><dd data-i18n-block=""><span class="clause">更新或移動檔案前先匯出歌單。</span><span class="clause">若從舊網址搬家，請至<span class="keep">「設定 → 匯入舊網址資料」</span></span><span class="clause">使用搬家代碼或 <span class="keep">.json</span> 檔安全合併。</span></dd></div><div class="guide-fact"><dt>房間分享什麼？</dt><dd data-i18n-block=""><span class="clause">房間分享樂器名稱、目前歌名與節奏，</span><span class="clause">不會同步整份歌單。</span></dd></div></dl><aside class="guide-note"><strong>請勿傳送敏感資料</strong><p data-i18n-block=""><span class="clause"><span class="keep">4 位代碼</span>是邀請碼，不是安全密碼。</span><span class="clause">房間使用公開 <span class="keep">WSS</span> 中繼；傳話文字經中繼與主持人轉送，並非端對端加密。</span><span class="clause">本機儲存也不適合敏感資訊；請勿填真實姓名、敏感歌名或私密訊息。</span></p></aside></div></details>
+      <details class="guide-topic" id="guide-shortcuts"><summary><svg aria-hidden="true" class="guide-topic-icon"><use href="#i-guide-keyboard"></use></svg><span>鍵盤快速鍵</span><svg aria-hidden="true" class="guide-chevron"><use href="#i-chevron"></use></svg></summary><div class="guide-topic-content"><dl class="guide-keys"><div><dt><kbd>空白鍵</kbd></dt><dd>播放／停止</dd></div><div><dt><kbd>T</kbd></dt><dd>點按測速</dd></div><div><dt><kbd>P</kbd></dt><dd>上一首</dd></div><div><dt><kbd>N</kbd></dt><dd>下一首</dd></div><div><dt><kbd>F</kbd></dt><dd>放大／還原節拍器</dd></div><div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>速度 ±1 BPM</dd></div><div><dt><kbd>Shift</kbd><span>+</span><kbd>↑</kbd><kbd>↓</kbd></dt><dd>速度 ±5 BPM</dd></div></dl><p class="guide-footnote" data-i18n-block=""><span class="clause">輸入文字或開啟對話視窗時，</span><span class="clause">不會觸發主畫面快速鍵。</span></p><p class="guide-footnote" data-i18n-block=""><span class="clause">房間參與者的空白鍵操作本機收聽或聲音恢復，</span><span class="clause">不會停止整個房間。</span></p></div></details>
     </section>
   </div>
 </dialog>
@@ -486,7 +486,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
 <dialog aria-describedby="rhythmGameSubtitle" aria-labelledby="rhythmGameTitle" id="rhythmGameDialog">
   <div class="rhythm-dialog-header"><div><h2 id="rhythmGameTitle">節奏小遊戲</h2><p id="rhythmGameSubtitle">遊戲與節拍聲自動切換</p></div><button aria-label="收起遊戲並返回節拍器" class="rhythm-close" id="closeRhythmGame" type="button"><svg aria-hidden="true"><use href="#i-close"></use></svg><span>返回節拍器</span></button></div>
   <div aria-labelledby="rhythmGameVolumeLabel" class="rhythm-game-audio" role="group"><label for="rhythmGameVolume" id="rhythmGameVolumeLabel"><svg aria-hidden="true"><use href="#i-volume"></use></svg><span>遊戲音量</span></label><input aria-describedby="rhythmGameVolumeHint" id="rhythmGameVolume" max="100" min="0" step="1" type="range" value="100"/><output for="rhythmGameVolume" id="rhythmGameVolumeValue">100%</output><span class="rhythm-game-volume-hint" id="rhythmGameVolumeHint">不影響節拍器</span></div>
-  <p class="rhythm-active-notice" hidden="" id="rhythmActiveNotice">遊玩時暫時關閉本機節拍聲，結束或返回後恢復原先播放狀態。不影響房間其他人。</p>
+  <p class="rhythm-active-notice" data-i18n-block="" hidden="" id="rhythmActiveNotice"><span class="clause">遊玩時暫時關閉本機節拍聲，</span><span class="clause">結束或返回後恢復原先播放狀態。</span><span class="clause">不影響房間其他人。</span></p>
   <div class="rhythm-frame-wrap"><div class="rhythm-loading" id="rhythmGameLoading">準備遊戲中…</div><template id="rhythmGameFrameTemplate"><iframe allow="autoplay" id="rhythmGameFrame" referrerpolicy="no-referrer" title="節奏記憶挑戰"></iframe></template></div>
 </dialog>
 
@@ -506,7 +506,7 @@ gtag('config', 'G-QB7GDXQ7QJ');
     <div class="wn-title-wrap">
       <span class="pill wn-version" id="whatsNewBadge">v2.6.0 更新介紹</span>
       <h2 id="whatsNewTitle">這次有什麼新改動</h2>
-      <p class="wn-subtitle" id="whatsNewSubtitle">讓團員跟拍更專心，歌單整理更順手。</p>
+      <p class="wn-subtitle" data-i18n-block="" id="whatsNewSubtitle"><span class="clause">讓團員跟拍更專心，</span><span class="clause">歌單整理更順手。</span></p>
     </div>
     <button aria-label="關閉更新介紹" autofocus="" class="icon-btn" data-close="whatsNewDialog" id="whatsNewClose" type="button"><svg aria-hidden="true"><use href="#i-close"></use></svg></button>
   </div>
@@ -516,21 +516,21 @@ gtag('config', 'G-QB7GDXQ7QJ');
         <span aria-hidden="true" class="wn-icon"><svg><use href="#i-people"></use></svg></span>
         <div>
           <strong>連線團員畫面更精簡</strong>
-          <p>非主持人加入房間後，自動隱藏測速、上下首與歌單等主持操作，只保留收聽、耳機同步與即時傳話。</p>
+          <p data-i18n-block=""><span class="clause">非主持人加入房間後，</span><span class="clause">自動隱藏測速、上下首與歌單等主持操作，</span><span class="clause">只保留收聽、耳機同步與即時傳話。</span></p>
         </div>
       </li>
       <li class="wn-item">
         <span aria-hidden="true" class="wn-icon"><svg><use href="#i-trash"></use></svg></span>
         <div>
           <strong>歌單右滑即可刪除</strong>
-          <p>在歌曲清單往右滑動就能直接刪除歌曲，並提供「復原」提示，整理歌單更快速。</p>
+          <p data-i18n-block=""><span class="clause">在歌曲清單往右滑動就能直接刪除歌曲，</span><span class="clause">並提供<span class="keep">「復原」</span>提示，整理歌單更快速。</span></p>
         </div>
       </li>
       <li class="wn-item">
         <span aria-hidden="true" class="wn-icon"><svg><use href="#i-drag"></use></svg></span>
         <div>
           <strong>歌單可拖曳調整順序</strong>
-          <p>按住歌曲左側拖曳圖示上下移動，即可直接重新排列歌單順序。</p>
+          <p data-i18n-block=""><span class="clause">按住歌曲左側拖曳圖示上下移動，</span><span class="clause">即可直接重新排列歌單順序。</span></p>
         </div>
       </li>
     </ul>

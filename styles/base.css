@@ -32,7 +32,7 @@ button,summary{-webkit-user-select:none;user-select:none}
 .sidebar .audio-grid{grid-template-columns:1fr;gap:16px}
 .sidebar .audio-card>summary{gap:10px}
 .sidebar .audio-card>summary>div{min-width:0}
-.sidebar .audio-card>summary p{white-space:normal;overflow-wrap:anywhere}
+.sidebar .audio-card>summary p{white-space:normal;overflow-wrap:break-word;line-break:strict}
 .sidebar .audio-content{padding-top:18px}
 .sidebar .output-row{gap:8px}
 .sidebar .output-row select{flex-basis:100%;min-width:0}
@@ -128,7 +128,7 @@ button,summary{-webkit-user-select:none;user-select:none}
 #settingsDialog .calibration input[type="number"]{width:84px}
 #settingsDialog .check-row{line-height:1.7}
 #settingsDialog .audio-warning{margin-bottom:0}
-.settings-notice{font-size:13px;line-height:1.7;background:var(--soft);padding:10px 12px;border-radius:10px;margin:0 20px 14px;overflow-wrap:anywhere}
+.settings-notice{font-size:13px;line-height:1.7;background:var(--soft);padding:10px 12px;border-radius:10px;margin:0 20px 14px;overflow-wrap:break-word;line-break:strict}
 @media(max-width:760px){
   #settingsDialog{top:80px;right:14px;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px)}
 }
@@ -225,8 +225,11 @@ button,summary{-webkit-user-select:none;user-select:none}
 html{scroll-padding-top:100px}
 body.design-refresh{font-family:var(--ui-font);font-size:16px;background:var(--bg);letter-spacing:0;}
 .design-refresh button,.design-refresh input,.design-refresh select{font-family:inherit}
-.design-refresh p{text-wrap:pretty}
-.design-refresh h2,.design-refresh h3{text-wrap:balance;letter-spacing:0}
+.clause{display:inline-block;max-width:100%}.keep{white-space:nowrap}html[lang="en"] .clause{display:inline}html[lang="en"] .keep{white-space:normal}
+.design-refresh p{text-wrap:pretty;line-break:strict;overflow-wrap:break-word}
+.design-refresh h1,.design-refresh h2,.design-refresh h3,.design-refresh h4{text-wrap:balance;line-break:strict;overflow-wrap:break-word;letter-spacing:0}
+.design-refresh :is(.intro-tip,.offline-banner,.beat-hint,.transport-info,.section-intro,.room-card .description,.room-note,.connection-note,.footer,.footer>span,.toast,.listen-banner,.form-error,.settings-notice,.settings-appearance p,.settings-migrate p,.rhythm-dialog-header p,.rhythm-active-notice,.dialog-body>p,#songDialog .dialog-body>p,#settingsDialog .audio-explain){text-wrap:balance;line-break:strict;overflow-wrap:break-word}
+.design-refresh :is(.audio-explain,.audio-warning,.flash-hint,.dialog-body .note-box,.dialog-body .note-box p,#permissionDialog .dialog-body p){text-wrap:pretty;line-break:strict;overflow-wrap:break-word}
 .design-refresh :is(button,input,select,summary,a):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .design-refresh :is(button,input,select,summary){touch-action:manipulation}
 .design-refresh .btn{border-radius:var(--control-radius);font-weight:600;min-height:48px;transition:background .14s ease,border-color .14s ease,transform .1s ease}
@@ -296,7 +299,7 @@ body.design-refresh{font-family:var(--ui-font);font-size:16px;background:var(--b
 .design-refresh .transport .transport-next{background:var(--soft);border-color:transparent;gap:5px;font-size:14px}
 .design-refresh .transport .tap-btn{background:var(--surface);font-size:14px}
 .design-refresh .transport .tap-btn.tapped{background:var(--strong);color:var(--on-strong)}
-.design-refresh .transport-info{font-size:12px;line-height:1.65;min-height:23px;margin-top:10px;overflow-wrap:anywhere}
+.design-refresh .transport-info{font-size:12px;line-height:1.65;min-height:23px;margin-top:10px;overflow-wrap:break-word;line-break:strict}
 .design-refresh .main-volume{gap:14px;margin-top:17px;padding:8px 14px;border-radius:13px;min-height:58px;border:1px solid transparent;background:var(--soft)}
 .design-refresh .main-volume>label{font-size:14px;font-weight:600}
 .design-refresh .main-volume .volume-line{gap:9px}
@@ -567,7 +570,7 @@ html[lang=en] .current-title{max-width:min(360px,50vw)}
 html[lang=en] .settings-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
 html[lang=en] .count-field .field-label{white-space:nowrap}
 html[lang=en] .main-volume>label{font-size:13px}
-html[lang=en] .transport-info{font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+html[lang=en] .transport-info{font-size:12px;line-height:1.65;overflow-wrap:break-word}
 html[lang=en] .song-step{font-size:14px}
 html[lang=en] .room-buttons .btn{font-size:13px;padding-left:8px;padding-right:8px}
 html[lang=en] .settings-appearance{gap:12px}
@@ -667,7 +670,7 @@ html[lang=en] .member-state{max-width:105px;text-align:right;white-space:normal;
 
 
 /* Source layer: tempolive-media-brand-style */
-.media-brand-info{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.media-brand-info h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:600;line-height:1.5}.media-brand-info .audio-explain{margin-top:7px;overflow-wrap:anywhere}
+.media-brand-info{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.media-brand-info h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:600;line-height:1.5}.media-brand-info .audio-explain{margin-top:7px;overflow-wrap:break-word;line-break:strict}
 
 /* UI/UX Pro Max & Design Taste polish layer */
 .design-refresh .offline-banner{

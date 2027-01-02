@@ -668,8 +668,14 @@
             get('sharePromptWelcome').hidden = guide;
             get('spInstallGuide').hidden = !guide;
             get('sharePromptTitle').textContent = guide ? t.guideTitle : install ? t.installTitle : t.title;
-            get('sharePromptBody').textContent = guide ? t.guideIntro : install ? t.installBody : t.body;
-            get('sharePromptPrivacy').textContent = install ? t.installPrivacy : t.privacy;
+        get('sharePromptBody').textContent = guide ? t.guideIntro : install ? t.installBody : t.body;
+        if (language() === 'zh-Hant' && !guide && !install) {
+            get('sharePromptBody').innerHTML = '<span class="clause">將連結傳給團員，</span><span class="clause">下次排練一起使用連線節拍器。</span>';
+        }
+        get('sharePromptPrivacy').textContent = install ? t.installPrivacy : t.privacy;
+        if (language() === 'zh-Hant' && !install) {
+            get('sharePromptPrivacy').innerHTML = '<span class="clause">只分享預設介紹與網站連結，</span><span class="clause">不包含你的歌單或房間資訊。</span>';
+        }
             get('sharePromptLater').textContent = ['copied', 'richCopied'].includes(statusKey) ? t.done : t.later;
             get('sharePromptClose').setAttribute('aria-label', t.close);
             const installState = installation.snapshot(), installText = installation.text();
@@ -685,6 +691,9 @@
             get('spCopyInvitation').disabled = sharedPending;
             get('spCopyInvitation').title = t.copyRichDetail;
             get('spCopyHint').textContent = t.backupHint;
+            if (language() === 'zh-Hant') {
+                get('spCopyHint').innerHTML = '<span class="clause">分享內容不完整？</span><span class="clause">可複製後直接貼上。</span>';
+            }
             const showRich = richManual && !guide && !install;
             get('spRichManual').hidden = !showRich;
             get('spRichLabel').textContent = t.richPreview;
@@ -1019,6 +1028,7 @@
       qrBtn:'\u986f\u793a\u52a0\u5165 QR Code',
       qrTitle:'\u6383\u63cf\u52a0\u5165\u623f\u9593',
       qrHint:'\u8acb\u5718\u54e1\u7528\u624b\u6a5f\u76f8\u6a5f\u6383\u63cf\uff0c\u5373\u53ef\u81ea\u52d5\u5e36\u5165\u623f\u865f\u52a0\u5165\u3002',
+      qrHintHtml:'<span class="clause">請團員用手機相機掃描，</span><span class="clause">即可自動帶入房號加入。</span>',
       qrCodePrefix:'\u623f\u865f ',
       shareQrImage:'\u5206\u4eab QR Code',
       qrImageCopied:'\u6b64\u700f\u89bd\u5668\u7121\u6cd5\u76f4\u63a5\u559a\u8d77\u5206\u4eab\uff0c\u5df2\u8907\u88fd QR \u5716\u7247\uff08\u53ef\u76f4\u63a5\u8cbc\u4e0a\uff09\uff0c\u6216\u9ede\u4e0b\u65b9\u7528 LINE \u50b3\u9001\uff0f\u5132\u5b58\u5716\u7247\u3002',
@@ -1027,6 +1037,7 @@
       qrFallbackHint:'\u6b64\u700f\u89bd\u5668\u672a\u652f\u63f4\u7cfb\u7d71\u5206\u4eab\uff0c\u53ef\u76f4\u63a5\u9ede\u4e0b\u65b9\u7528 LINE \u50b3\u9001\u6216\u5132\u5b58 QR \u5716\u7247\u3002',
       shareTitle:'\u5206\u4eab\u623f\u9593\u9080\u8acb',
       shareSubtitle:'\u6b64\u700f\u89bd\u5668\u672a\u652f\u63f4\u7cfb\u7d71\u5206\u4eab\u9078\u55ae\uff0c\u53ef\u76f4\u63a5\u7528 LINE \u50b3\u9001\u6216\u8907\u88fd\u9023\u7d50\uff08\u5728\u624b\u6a5f\u4e0a\u6703\u76f4\u63a5\u958b\u555f\u7cfb\u7d71\u5206\u4eab\uff09\u3002',
+      shareSubtitleHtml:'<span class="clause">此瀏覽器未支援系統分享選單，</span><span class="clause">可直接用 <span class="keep">LINE</span> 傳送或複製連結</span><span class="clause">（手機會直接開啟系統分享）。</span>',
       shareLine:'\u7528 LINE \u50b3\u9001',
       closeDialog:'\u95dc\u9589',
       invalid:'\u623f\u9593\u9023\u7d50\u7121\u6548\uff0c\u8acb\u78ba\u8a8d 4 \u4f4d\u623f\u865f\u3002',
@@ -1193,7 +1204,8 @@
     $('roomQrTitle').textContent=w.qrTitle;
     $('roomQrClose').setAttribute('aria-label',w.closeDialog);
     $('roomQrBadge').textContent=w.qrCodePrefix+room.code;
-    $('roomQrHint').textContent=w.qrHint;
+    if(I18N.lang==='zh-Hant'&&w.qrHintHtml)$('roomQrHint').innerHTML=w.qrHintHtml;
+    else $('roomQrHint').textContent=w.qrHint;
     $('roomQrShareImage').querySelector('span').textContent=w.shareQrImage;
     $('roomQrShareImage').disabled=sharing;
     $('roomQrLine').href=lineShareUrl(link,w.invite+room.code);
@@ -1220,7 +1232,8 @@
     const msg=w.invite+room.code;
     $('roomShareTitle').textContent=w.shareTitle;
     $('roomShareClose').setAttribute('aria-label',w.closeDialog);
-    $('roomShareSubtitle').textContent=w.shareSubtitle;
+    if(I18N.lang==='zh-Hant'&&w.shareSubtitleHtml)$('roomShareSubtitle').innerHTML=w.shareSubtitleHtml;
+    else $('roomShareSubtitle').textContent=w.shareSubtitle;
     $('roomShareCode').textContent=w.qrCodePrefix+room.code;
     $('roomShareUrl').textContent=link;
     const lineBtn=$('roomShareLine');
@@ -1469,6 +1482,11 @@ function mountTempoliveInstallHint(options) {
     const mobile=p==='ios'||p==='android'||p==='inapp';
     get('installHintTitle').textContent=mobile?t.title:t.desktopTitle;
     get('installHintDescription').textContent=busy?t.busy:(mobile?t.detail:t.desktopDetail);
+    if(options.getLanguage()==='zh-Hant'&&!busy){
+      get('installHintDescription').innerHTML=mobile
+        ?'<span class="clause">桌面新增圖示，</span><span class="clause">下次點一下就能開啟。</span>'
+        :'<span class="clause">加入應用程式清單，</span><span class="clause">下次開啟更方便。</span>';
+    }
     const button=get('installHintAction');
     button.textContent=busy?t.wait:mobile?t.add:t.install;
     button.disabled=busy||!!s.busy;

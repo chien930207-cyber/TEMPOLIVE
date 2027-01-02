@@ -15,8 +15,11 @@
         'zh-Hant': {
             title: '\u6062\u5fa9\u7bc0\u62cd\u64ad\u653e',
             returned: '\u5df2\u8fd4\u56de TEMPOLIVE\u3002\n\u9ede\u4e00\u4e0b\uff0c\u91cd\u65b0\u63a5\u56de\u76ee\u524d\u7bc0\u62cd\u3002',
+            returnedHtml: '<span class="clause">已返回 <span class="keep">TEMPOLIVE</span>。</span>\n<span class="clause">點一下，重新接回目前節拍。</span>',
             interrupted: '\u5075\u6e2c\u5230\u672c\u6a5f\u97f3\u8a0a\u4e2d\u65b7\u3002\n\u9ede\u4e00\u4e0b\uff0c\u7e7c\u7e8c\u8ddf\u4e0a\u7bc0\u62cd\u3002',
+            interruptedHtml: '<span class="clause">偵測到本機音訊中斷。</span>\n<span class="clause">點一下，繼續跟上節拍。</span>',
             detail: '\u53ea\u6062\u5fa9\u9019\u53f0\u88dd\u7f6e\uff0c\u4e0d\u5f71\u97ff\u5176\u4ed6\u5718\u54e1\u3002',
+            detailHtml: '<span class="clause">只恢復這台裝置，</span><span class="clause">不影響其他團員。</span>',
             action: '\u6062\u5fa9\u64ad\u653e', working: '\u6062\u5fa9\u4e2d\u2026', later: '\u5148\u4e0d\u8981', close: '\u95dc\u9589\u6062\u5fa9\u63d0\u9192',
             error: '\u7cfb\u7d71\u4ecd\u672a\u91cb\u653e\u97f3\u8a0a\u3002\u8acb\u5148\u7d50\u675f\u5176\u4ed6\u97f3\u6e90\u6216\u901a\u8a71\uff0c\u518d\u9ede\u4e00\u6b21\u3002',
             success: '\u5df2\u91cd\u65b0\u555f\u7528\u672c\u6a5f\u64ad\u653e\u3002', stopped: '\u7bc0\u62cd\u5df2\u66ab\u505c\uff0c\u4e0d\u6703\u81ea\u52d5\u555f\u52d5\u3002', test: '\u56de\u5fa9\u64ad\u653e\u6e2c\u8a66'
@@ -75,8 +78,14 @@
     function paint() {
         const t = text();
         document.getElementById('recoveryTitle').textContent = t.title;
-        document.getElementById('recoveryBody').textContent = t[reason === 'returned' ? 'returned' : 'interrupted'];
-        document.getElementById('recoveryDetail').textContent = t.detail;
+        if (I18N.lang === 'zh-Hant') {
+            document.getElementById('recoveryBody').innerHTML = reason === 'returned' ? t.returnedHtml : t.interruptedHtml;
+            document.getElementById('recoveryDetail').innerHTML = t.detailHtml;
+        }
+        else {
+            document.getElementById('recoveryBody').textContent = t[reason === 'returned' ? 'returned' : 'interrupted'];
+            document.getElementById('recoveryDetail').textContent = t.detail;
+        }
         document.getElementById('recoveryActionText').textContent = busy ? t.working : t.action;
         button.setAttribute('aria-label', busy ? t.working : t.action);
         button.disabled = busy;

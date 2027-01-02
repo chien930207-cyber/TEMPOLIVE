@@ -604,6 +604,10 @@ window.TempoliveRuntimeRelease = "2.5.0-room-tools";
         buffer.textContent = syncText('buffer') + ' | ' + d.commandLeadMs + ' ms';
         document.getElementById('syncDetail').textContent = syncText('pending');
         document.getElementById('syncBoundary').textContent = syncText('note');
+        if (I18N.lang === 'zh-Hant') {
+            document.getElementById('syncDetail').innerHTML = '<span class="clause">房間內的調整會經指令緩衝後同時生效；</span><span class="clause">單人操作仍立即生效。</span>';
+            document.getElementById('syncBoundary').innerHTML = '<span class="clause">輸出時間是瀏覽器估計，不是耳機實際發聲的量測。</span><span class="clause">仍有差異時，</span><span class="clause">可用上方<span class="keep">「本機時間校正」</span>微調。</span>';
+        }
         document.getElementById('syncRefresh').textContent = syncText('refresh');
     }
     document.getElementById('syncRefresh').addEventListener('click', async () => {

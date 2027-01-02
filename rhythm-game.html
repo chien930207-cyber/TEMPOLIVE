@@ -30,6 +30,10 @@ button:disabled{opacity:.42;cursor:not-allowed}
 h1,h2,p{margin:0}
 .hidden,[hidden]{display:none!important}
 .muted{color:var(--muted)}
+.clause{display:inline-block;max-width:100%}
+.keep{white-space:nowrap}
+html[lang="en"] .clause{display:inline}
+html[lang="en"] .keep{white-space:normal}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 18px;
@@ -108,6 +112,7 @@ h1,h2,p{margin:0}
   display:inline-block;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:.02em;text-align:center;
   color:var(--ink);padding:7px 18px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
   transition:opacity .16s,transform .16s;box-shadow:0 4px 18px rgb(0 0 0 / .08);
+  text-wrap:balance;line-break:strict;overflow-wrap:break-word;
 }
 #status-text.msg-strong{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}
 .scale-0{transform:scale(.94)}
@@ -132,19 +137,19 @@ h1,h2,p{margin:0}
 }
 .game-mark svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--muted);margin-bottom:5px}
-#screen-title{font-size:30px;line-height:1.35;font-weight:700;letter-spacing:.01em;color:var(--ink);margin-bottom:6px}
-.screen-subtitle{font-size:14px;color:var(--muted)}
+#screen-title{font-size:30px;line-height:1.35;font-weight:700;letter-spacing:.01em;color:var(--ink);margin-bottom:6px;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
+.screen-subtitle{font-size:14px;color:var(--muted);text-wrap:balance;line-break:strict;overflow-wrap:break-word}
 
 .rules{
   display:grid;gap:10px;text-align:left;background:var(--soft);border:1px solid var(--line);
   border-radius:16px;padding:15px 16px;margin:18px 0 14px;
 }
-.rule-line{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.rule-line{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
 .step-n{
   font-size:12px;width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
   border:1px solid var(--line);border-radius:50%;margin-top:1px;color:var(--muted);background:var(--surface);
 }
-.facts{font-size:12px;line-height:1.65;color:var(--muted);margin-top:3px}
+.facts{font-size:12px;line-height:1.65;color:var(--muted);margin-top:3px;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
 
 .offset-box{
   text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);
@@ -159,21 +164,21 @@ h1,h2,p{margin:0}
 .offset-body{padding:10px 14px 12px;border-top:1px solid var(--line);display:grid;gap:8px}
 .offset-controls{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .offset-controls .btn{min-height:36px;padding:4px 9px;font-size:12.5px;flex:1;min-width:0;font-variant-numeric:tabular-nums}
-.offset-note{font-size:11.5px;color:var(--muted);line-height:1.5}
+.offset-note{font-size:11.5px;color:var(--muted);line-height:1.5;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
 
 .highscore-box{font-size:14px;color:var(--muted);margin-bottom:14px}
 .highscore-box strong{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums;padding-left:8px}
 #start-btn{min-width:210px;min-height:50px;font-size:16px}
 
 .pause-screen{background:var(--surface);z-index:20}
-.pause-screen h1,.return-screen h1{font-size:29px;line-height:1.35;font-weight:700;margin-bottom:10px}
-.pause-screen p.pause-desc,.return-screen p{max-width:360px;margin:0 auto 16px;font-size:14px;color:var(--muted);line-height:1.7}
+.pause-screen h1,.return-screen h1{font-size:29px;line-height:1.35;font-weight:700;margin-bottom:10px;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
+.pause-screen p.pause-desc,.return-screen p{max-width:360px;margin:0 auto 16px;font-size:14px;color:var(--muted);line-height:1.7;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
 .pause-actions{display:grid;gap:9px;width:min(280px,100%);margin:0 auto}
 .pause-offset{max-width:330px;margin:0 auto 16px}
 
 .return-screen{z-index:30;background:var(--surface)}
 .return-screen .return-actions{margin:0 auto;max-width:280px;width:100%}
-.return-screen .restart-note{font-size:12px;line-height:1.7;margin:14px auto 0;max-width:320px}
+.return-screen .restart-note{font-size:12px;line-height:1.7;margin:14px auto 0;max-width:320px;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
 .return-screen .btn:disabled{opacity:.5;cursor:wait}
 #resume-host-error{font-size:13px;margin-top:14px;color:var(--ink)}
 
@@ -268,13 +273,13 @@ h1,h2,p{margin:0}
     </div>
     <p class="eyebrow" id="start-eyebrow">聽與記憶</p>
     <h1 id="screen-title">節奏記憶挑戰</h1>
-    <p class="screen-subtitle" id="screen-subtitle">聽完 4 拍示範與 4 拍預備拍後，照著節拍敲出來。</p>
+    <p class="screen-subtitle" id="screen-subtitle"><span class="clause">聽完 <span class="keep">4 拍示範</span>與 <span class="keep">4 拍預備拍</span>後，</span><span class="clause">照著節拍敲出來。</span></p>
 
     <div class="rules" id="challenge-rules">
-      <div class="rule-line"><span class="step-n">1</span><span id="rule-1">聽 4 拍示範與 4 拍「預備 1-2-3-4」後，第 1 拍準時開敲。</span></div>
-      <div class="rule-line"><span class="step-n">2</span><span id="rule-2">點圓鈕或按 空白鍵 / F / J 敲擊；圓鈕顯示「敲一下」即開始。</span></div>
-      <div class="rule-line"><span class="step-n">3</span><span id="rule-3">準確率達 85% 自動進入下一關，結束可在軌道上看每拍快慢。</span></div>
-      <p class="facts" id="challenge-facts">10 個漸進關卡 · 3 次失誤機會 · 依速度動態調整判定窗</p>
+      <div class="rule-line"><span class="step-n">1</span><span id="rule-1"><span class="clause">聽 <span class="keep">4 拍示範</span>與 4 拍<span class="keep">「預備 1-2-3-4」</span>後，</span><span class="clause">第 1 拍準時開敲。</span></span></div>
+      <div class="rule-line"><span class="step-n">2</span><span id="rule-2"><span class="clause">點圓鈕或按 <span class="keep">空白鍵 / F / J</span> 敲擊；</span><span class="clause">圓鈕顯示<span class="keep">「敲一下」</span>即開始。</span></span></div>
+      <div class="rule-line"><span class="step-n">3</span><span id="rule-3"><span class="clause">準確率達 <span class="keep">85%</span> 自動進入下一關，</span><span class="clause">結束可在軌道上看每拍快慢。</span></span></div>
+      <p class="facts" id="challenge-facts"><span class="keep">10 個漸進關卡 · </span><span class="keep">3 次失誤機會 · </span><span class="keep">依速度動態調整判定窗</span></p>
     </div>
 
     <details class="offset-box" id="start-offset-box">
@@ -287,7 +292,7 @@ h1,h2,p{margin:0}
           <button type="button" class="btn" data-offset-step="5">+5</button>
           <button type="button" class="btn" data-offset-step="10">+10</button>
         </div>
-        <p class="offset-note" id="start-offset-note">如果已自動補償後仍覺得總是整體「偏慢」（例如藍牙耳機），可微調「+」。</p>
+        <p class="offset-note" id="start-offset-note"><span class="clause">如果已自動補償後仍覺得總是整體<span class="keep">「偏慢」</span></span><span class="clause">（例如藍牙耳機），可微調<span class="keep">「+」</span>。</span></p>
       </div>
     </details>
 
@@ -300,7 +305,7 @@ h1,h2,p{margin:0}
   <div class="screen-inner">
     <p class="eyebrow" id="pause-eyebrow">稍作休息</p>
     <h1 id="pause-title">遊戲已暫停</h1>
-    <p class="pause-desc" id="pause-desc">為了確保節拍準確，點選繼續後會重新播放本題。</p>
+    <p class="pause-desc" id="pause-desc"><span class="clause">為了確保節拍準確，</span><span class="clause">點選繼續後會重新播放本題。</span></p>
     <details class="offset-box pause-offset" id="pause-offset-box">
       <summary><span id="pause-offset-label">耳機延遲校正</span><output id="pause-offset-value">0 ms</output></summary>
       <div class="offset-body">
@@ -685,29 +690,35 @@ function applyLangTexts(){
   I18N.set(document.getElementById('tap-key'),tr('空白鍵 / F / J','Space / F / J'));
   I18N.set(document.getElementById('start-eyebrow'),tr('聽與記憶','LISTEN & REPEAT'));
   I18N.set(document.getElementById('screen-title'),tr('節奏記憶挑戰','Rhythm Memory'));
-  I18N.set(document.getElementById('screen-subtitle'),tr('聽完 4 拍示範與 4 拍預備拍後，照著節拍敲出來。','Hear 4 beats demo, 4 beats count-in, then repeat accurately.'));
+  const setRich=(id,zhHtml,enText)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    if(I18N.lang==='en')I18N.set(el,enText);
+    else el.innerHTML=zhHtml;
+  };
+  setRich('screen-subtitle','<span class="clause">聽完 <span class="keep">4 拍示範</span>與 <span class="keep">4 拍預備拍</span>後，</span><span class="clause">照著節拍敲出來。</span>','Hear 4 beats demo, 4 beats count-in, then repeat accurately.');
   I18N.set(document.getElementById('start-btn'),tr('開始挑戰','Start Challenge'));
-  I18N.set(document.getElementById('rule-1'),tr('聽 4 拍示範與 4 拍「預備 1-2-3-4」後，第 1 拍準時開敲。','Hear 4 beats demo and 4-beat count-in, then start right on beat 1.'));
-  I18N.set(document.getElementById('rule-2'),tr('點圓鈕或按 空白鍵 / F / J 敲擊；圓鈕顯示「敲一下」即開始。','Tap or press Space / F / J as soon as the button shows TAP.'));
-  I18N.set(document.getElementById('rule-3'),tr('準確率達 85% 自動進入下一關，結束可在軌道上看每拍快慢。','Score 85%+ to advance automatically; review early/late timing on the track.'));
-  I18N.set(document.getElementById('challenge-facts'),tr('10 個漸進關卡 · 3 次失誤機會 · 依速度動態調整判定窗','10 progressive stages · 3 lives · BPM-scaled timing windows'));
+  setRich('rule-1','<span class="clause">聽 <span class="keep">4 拍示範</span>與 4 拍<span class="keep">「預備 1-2-3-4」</span>後，</span><span class="clause">第 1 拍準時開敲。</span>','Hear 4 beats demo and 4-beat count-in, then start right on beat 1.');
+  setRich('rule-2','<span class="clause">點圓鈕或按 <span class="keep">空白鍵 / F / J</span> 敲擊；</span><span class="clause">圓鈕顯示<span class="keep">「敲一下」</span>即開始。</span>','Tap or press Space / F / J as soon as the button shows TAP.');
+  setRich('rule-3','<span class="clause">準確率達 <span class="keep">85%</span> 自動進入下一關，</span><span class="clause">結束可在軌道上看每拍快慢。</span>','Score 85%+ to advance automatically; review early/late timing on the track.');
+  setRich('challenge-facts','<span class="keep">10 個漸進關卡 · </span><span class="keep">3 次失誤機會 · </span><span class="keep">依速度動態調整判定窗</span>','10 progressive stages · 3 lives · BPM-scaled timing windows');
   I18N.set(document.getElementById('start-offset-label'),tr('耳機延遲校正','Headphone offset'));
   I18N.set(document.getElementById('pause-offset-label'),tr('耳機延遲校正','Headphone offset'));
   I18N.set(document.getElementById('start-offset-reset'),tr('歸零','Reset'));
   I18N.set(document.getElementById('pause-offset-reset'),tr('歸零','Reset'));
-  I18N.set(document.getElementById('start-offset-note'),tr('如果已自動補償後仍覺得總是整體「偏慢」（例如藍牙耳機），可微調「+」。','Automatic browser output compensation is on; nudge + only if hits still read late.'));
+  setRich('start-offset-note','<span class="clause">如果已自動補償後仍覺得總是整體<span class="keep">「偏慢」</span></span><span class="clause">（例如藍牙耳機），可微調<span class="keep">「+」</span>。</span>','Automatic browser output compensation is on; nudge + only if hits still read late.');
   I18N.set(document.getElementById('start-highscore-label'),tr('最高分數','Best score'));
   I18N.set(document.getElementById('pause-eyebrow'),tr('稍作休息','PAUSED'));
   I18N.set(document.getElementById('pause-title'),tr('遊戲已暫停','Game paused'));
-  I18N.set(document.getElementById('pause-desc'),tr('為了確保節拍準確，點選繼續後會重新播放本題。','Resuming restarts the current bar so timing stays locked.'));
+  setRich('pause-desc','<span class="clause">為了確保節拍準確，</span><span class="clause">點選繼續後會重新播放本題。</span>','Resuming restarts the current bar so timing stays locked.');
   I18N.set(document.getElementById('resume-btn'),tr('繼續本關','Resume stage'));
   I18N.set(document.getElementById('restart-game-btn'),tr('從頭挑戰','Restart'));
   I18N.set(document.getElementById('return-eyebrow'),tr('歡迎回來','WELCOME BACK'));
   I18N.set(document.getElementById('return-title'),tr('接著剛才的節奏','Ready to resume'));
-  document.getElementById('return-desc').innerHTML=tr('已保留你的關卡與進度。<br>點一下繼續，聲音與計時才會恢復。','Your stage and score are saved.<br>Tap Continue to restore sound and timing.');
+  document.getElementById('return-desc').innerHTML=tr('<span class="clause">已保留你的關卡與進度。</span><br><span class="clause">點一下繼續，聲音與計時才會恢復。</span>','Your stage and score are saved.<br>Tap Continue to restore sound and timing.');
   I18N.set(document.getElementById('resume-host-btn'),tr('繼續遊戲','Continue'));
   I18N.set(document.getElementById('restart-host-btn'),tr('重新遊玩','Start over'));
-  I18N.set(document.getElementById('return-note'),tr('重新遊玩會回到起始關卡，最高分仍會保留。','Starting over resets progress but keeps your best score.'));
+  setRich('return-note','<span class="clause">重新遊玩會回到起始關卡，</span><span class="clause">最高分仍會保留。</span>','Starting over resets progress but keeps your best score.');
 }
 
 function showMessage(text,strong=false,autoHide=true,duration=1000){

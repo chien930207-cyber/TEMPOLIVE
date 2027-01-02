@@ -140,6 +140,14 @@
             if (row.node.textContent !== value)
                 row.node.textContent = value;
         }
+        else if (row.type === 'semantic') {
+            if (lang === 'en') {
+                if (row.node.textContent !== value)
+                    row.node.textContent = value;
+            }
+            else if (row.node.innerHTML !== value)
+                row.node.innerHTML = value;
+        }
         else if (row.node.getAttribute(row.type) !== value)
             row.node.setAttribute(row.type, value);
     }
@@ -170,8 +178,16 @@
         }
         return node;
     }
-    function set(node, value) { const source = String(value ?? ''); node.dataset.i18nDynamic = ''; return remember(node, 'content', () => t(source), source); }
-    function bind(node, get) { node.dataset.i18nDynamic = ''; return remember(node, 'content', get, null); }
+    function dropSemantic(node) {
+        const map = byNode.get(node);
+        const sem = map?.get('semantic');
+        if (sem) {
+            rows.delete(sem);
+            map.delete('semantic');
+        }
+    }
+    function set(node, value) { dropSemantic(node); const source = String(value ?? ''); node.dataset.i18nDynamic = ''; return remember(node, 'content', () => t(source), source); }
+    function bind(node, get) { dropSemantic(node); node.dataset.i18nDynamic = ''; return remember(node, 'content', get, null); }
     function attr(node, key, value) { const source = String(value ?? ''); return remember(node, key, () => lang !== 'zh-Hant' && key === 'aria-label' && source === '\u95dc\u9589' ? ('Close') : t(source), source); }
     function bindAttr(node, key, get) { return remember(node, key, get, null); }
     function option(text, value) { const n = new Option('', value); if (typeof text === 'function')
@@ -181,6 +197,16 @@
     function mount(doc) {
         documents.add(doc);
         doc.documentElement.lang = lang;
+        for (const el of doc.querySelectorAll('[data-i18n-block]')) {
+            if (byNode.get(el)?.has('semantic') || el.closest('script,style,template'))
+                continue;
+            const zhHtml = el.innerHTML;
+            const source = el.textContent;
+            el.dataset.i18nDynamic = '';
+            if (!hasHan(source))
+                continue;
+            remember(el, 'semantic', () => (lang === 'en' ? t(source, 'en') : zhHtml), source);
+        }
         const walker = doc.createTreeWalker(doc.documentElement, NodeFilter.SHOW_TEXT);
         let n;
         while (n = walker.nextNode()) {

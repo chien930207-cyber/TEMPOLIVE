@@ -592,19 +592,25 @@
     style.textContent = `
       #tlMigrateOverlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(15,17,21,.64);backdrop-filter:blur(6px);font-family:inherit}
       #tlMigrateCard{width:min(460px,100%);max-height:92dvh;overflow-y:auto;background:var(--panel,var(--card,#ffffff));color:var(--ink,#171717);border:1px solid var(--line,#d8d8d4);border-radius:20px;padding:24px 20px;box-shadow:0 24px 64px rgba(0,0,0,.32);display:grid;gap:12px}
-      #tlMigrateCard h2{margin:0;font-size:20px;line-height:1.35;font-weight:700}
-      #tlMigrateCard p{margin:0;font-size:13.5px;line-height:1.65;color:var(--muted,#5e5e5a)}
+      #tlMigrateCard h2{margin:0;font-size:20px;line-height:1.35;font-weight:700;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
+      #tlMigrateCard p{margin:0;font-size:13.5px;line-height:1.65;color:var(--muted,#5e5e5a);text-wrap:balance;line-break:strict;overflow-wrap:break-word}
+      #tlMigrateCard .clause{display:inline-block;max-width:100%}
+      #tlMigrateCard .keep{white-space:nowrap}
+      html[lang="en"] #tlMigrateCard .clause,html[lang="en"] #tlMigrateBanner .clause{display:inline}
+      html[lang="en"] #tlMigrateCard .keep,html[lang="en"] #tlMigrateBanner .keep{white-space:normal}
       .tl-mig-actions{display:grid;gap:10px;margin-top:4px}
-      .tl-mig-divider{text-align:center;font-size:12px;color:var(--muted,#6b6b66);margin:2px 0}
-      #tlMigrateCard textarea{width:100%;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#d4d4cf);background:var(--soft,#f5f5f2);color:var(--ink,#171717);font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45;resize:vertical;box-sizing:border-box}
-      .tl-mig-status{font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;background:var(--soft,#f3f3ef);border:1px solid var(--line,#d8d8d4);color:var(--ink,#171717)}
+      .tl-mig-divider{text-align:center;font-size:12px;color:var(--muted,#6b6b66);margin:2px 0;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
+      #tlMigrateCard textarea{width:100%;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#d4d4cf);background:var(--soft,#f5f5f2);color:var(--ink,#171717);font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45;resize:vertical;box-sizing:border-box;overflow-wrap:anywhere}
+      .tl-mig-status{font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;background:var(--soft,#f3f3ef);border:1px solid var(--line,#d8d8d4);color:var(--ink,#171717);text-wrap:balance;line-break:strict;overflow-wrap:break-word}
       .tl-mig-status[data-kind="err"]{border-color:#c2410c;color:#9a3412;background:#fff7ed}
       html[data-theme="dark"] .tl-mig-status[data-kind="err"]{background:#3a1d10;color:#fed7aa;border-color:#ea580c}
       .tl-mig-spinner{width:28px;height:28px;margin:4px auto;border:3px solid var(--line,#d8d8d4);border-top-color:var(--ink,#171717);border-radius:50%;animation:tlMigSpin .8s linear infinite}
       @keyframes tlMigSpin{to{transform:rotate(360deg)}}
       @media(prefers-reduced-motion:reduce){.tl-mig-spinner{animation:none}}
       body.tl-migrate-banner-open #installHint{display:none!important}
-      #tlMigrateBanner{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99998;width:min(540px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--ink,#171717);color:var(--bg,#ffffff);box-shadow:0 16px 40px rgba(0,0,0,.28);font-size:13.5px;line-height:1.5}
+      #tlMigrateBanner{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99998;width:min(540px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--ink,#171717);color:var(--bg,#ffffff);box-shadow:0 16px 40px rgba(0,0,0,.28);font-size:13.5px;line-height:1.5;text-wrap:balance;line-break:strict;overflow-wrap:break-word}
+      #tlMigrateBanner .clause{display:inline-block;max-width:100%}
+      #tlMigrateBanner .keep{white-space:nowrap}
       #tlMigrateBanner button{flex-shrink:0;border:1px solid currentColor;background:transparent;color:inherit;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
     `;
     doc.head.appendChild(style);
@@ -643,6 +649,24 @@
     return { overlay, card };
   }
 
+  function setZhSemantic(el, text) {
+    if (!el) return;
+    if (getLang() !== 'zh-Hant') { el.textContent = text; return; }
+    const ZH_HTML = {
+      [STRINGS['zh-Hant'].modalDesc]: '<span class="clause">貼上在舊網址複製的<span class="keep">「搬家代碼」</span>，</span><span class="clause">或選擇下載的 <span class="keep">.json 紀錄檔</span>；</span><span class="clause">系統會安全合併現有資料，不會覆蓋較高遊戲分數。</span>',
+      [STRINGS['zh-Hant'].importingMsg]: '<span class="clause">請稍候，</span><span class="clause">正在本機安全合併至目前瀏覽器。</span>',
+      [STRINGS['zh-Hant'].failMsg]: '<span class="clause">請確認貼上的是完整的搬家代碼，</span><span class="clause">或選擇 <span class="keep">TEMPOLIVE</span> 匯出的 <span class="keep">.json 檔案</span>。</span>',
+      [STRINGS['zh-Hant'].emptyClip]: '<span class="clause">剪貼簿目前是空的，</span><span class="clause">請先回舊網址點<span class="keep">「複製搬家代碼」</span>。</span>',
+      [STRINGS['zh-Hant'].manualPasteHint]: '<span class="clause">請長按上方輸入框點<span class="keep">「貼上」</span>，</span><span class="clause">再按<span class="keep">「匯入貼上的代碼」</span>。</span>',
+      [STRINGS['zh-Hant'].recvMsg]: '<span class="clause">請保持這個視窗開啟，</span><span class="clause">完成後會自動回到 <span class="keep">TEMPOLIVE</span>。</span>',
+      [STRINGS['zh-Hant'].fallbackMsg]: '<span class="clause">沒有自動收到舊網址資料</span><span class="clause">（<span class="keep">iOS 主畫面 App</span> 或隱私設定會隔離跨網域視窗）。</span><span class="clause">請貼上搬家代碼或選擇 <span class="keep">.json 檔案</span>匯入。</span>',
+      [STRINGS['zh-Hant'].errMsg]: '<span class="clause">請改用搬家代碼或下載的 <span class="keep">.json 檔案</span>重新匯入，</span><span class="clause">原本在舊網址的資料仍完整保留。</span>',
+      [STRINGS['zh-Hant'].hashFailMsg]: '<span class="clause">請改用搬家代碼或下載的 <span class="keep">.json 檔案</span>匯入，</span><span class="clause">舊網址的紀錄不會遺失。</span>'
+    };
+    if (Object.prototype.hasOwnProperty.call(ZH_HTML, text)) el.innerHTML = ZH_HTML[text];
+    else el.textContent = text;
+  }
+
   function showLoadingOverlay(title, message) {
     const { card } = createOverlay();
     const spinner = doc.createElement('div');
@@ -653,7 +677,7 @@
     h.textContent = title;
     const p = doc.createElement('p');
     p.style.textAlign = 'center';
-    p.textContent = message;
+    setZhSemantic(p, message);
     card.append(spinner, h, p);
   }
 
@@ -668,7 +692,7 @@
     title.id = 'tlMigrateHeading';
     title.textContent = opts.title || T('modalTitle');
     const desc = doc.createElement('p');
-    desc.textContent = opts.message || T('modalDesc');
+    setZhSemantic(desc, opts.message || T('modalDesc'));
 
     const actions = doc.createElement('div');
     actions.className = 'tl-mig-actions';
@@ -712,7 +736,7 @@
 
     function setStatus(text, kind) {
       statusEl.hidden = !text;
-      statusEl.textContent = text || '';
+      setZhSemantic(statusEl, text || '');
       if (kind) statusEl.dataset.kind = kind;
       else delete statusEl.dataset.kind;
     }
