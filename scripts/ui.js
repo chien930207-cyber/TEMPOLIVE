@@ -480,7 +480,7 @@ function renderRoom() {
     I18N.set($('roomCode'), room.code);
     I18N.set($('roomHeading'), room.role === 'host' ? '我的團隊房間' : '已加入團隊房間');
     const relayTag = room.relayLabel ? '（' + room.relayLabel + '）' : '';
-    I18N.set($('roomConnection'), room.recovering ? (room.progress || '中繼中斷，重連中') : room.role === 'guest' && !room.synced ? '已連線，校時中' + relayTag : '已連線 · 中繼同步' + relayTag);
+    I18N.set($('roomConnection'), room.recovering ? (room.progress || '中繼中斷，重連中') : room.role === 'guest' && room.hostAway ? '已加入 · 等待主持人回到畫面' + relayTag : room.role === 'guest' && !room.synced ? '已連線，校時中' + relayTag : '已連線 · 中繼同步' + relayTag);
     I18N.set($('memberCount'), (room.roster.length || 1) + ' 人在房間');
     $('memberList').replaceChildren();
     for (const person of room.roster) {
@@ -500,7 +500,7 @@ function renderRoom() {
     }
     $('roomStats').hidden = room.role !== 'guest';
     I18N.set($('rttValue'), room.rtt === null ? '--' : room.rtt + ' ms');
-    I18N.set($('syncValue'), !room.synced ? '校時中' : room.rtt > 150 || room.spread > 20 ? '網路波動' : '已校時');
+    I18N.set($('syncValue'), room.hostAway ? '等待主持人' : !room.synced ? '校時中' : room.rtt > 150 || room.spread > 20 ? '網路波動' : '已校時');
     I18N.set($('connectionNote'), room.role === 'host' ? '四位數字是邀請碼，不是密碼。知道代碼的人可加入；關閉網頁會結束房間。' : '顯示的是網路往返延遲，不是耳機的實際聲音誤差。');
     I18N.set($('leaveRoom'), room.role === 'host' ? '結束房間' : '離開房間');
 }
@@ -589,7 +589,12 @@ function animate() {
         if (!ev.playing)
             status = TEXT.waiting;
     }
-    if (room.role === 'guest' && !room.synced) {
+    if (room.role === 'guest' && room.hostAway) {
+        status = I18N.t('等待主持人');
+        info = '已加入房間，主持人回到畫面後自動同步。';
+        beat = -1;
+    }
+    else if (room.role === 'guest' && !room.synced) {
         status = TEXT.syncing;
         info = '正在校正裝置時間…';
         beat = -1;
@@ -1249,6 +1254,10 @@ document.addEventListener('visibilitychange', () => {
     engine.schedule();
     if (document.hidden) {
         lastHiddenAt = Date.now();
+        if (room.role === 'host' && room.peer?.relay?.type === 'cf' && !room.recovering) {
+            room.broadcastSnapshot();
+            room.updateRoster(true);
+        }
     }
     else {
         lastHiddenAt = 0;

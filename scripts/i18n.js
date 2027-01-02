@@ -59,6 +59,9 @@
         "\u9ede\u9078\u62cd\u9ede\uff1a\u4e00\u822c \u2192 \u91cd\u97f3 \u2192 \u975c\u97f3": "Tap a beat: unaccented > accented > muted",
         "\u9ede\u9078\u62cd\u9ede\uff0c\u4f9d\u5e8f\u5207\u63db\u300c\u4e00\u822c \u2192 \u91cd\u97f3 \u2192 \u975c\u97f3\u300d\u3002": "Tap a beat to cycle unaccented > accented > muted.",
         "\u4e0a\u4e00\u9996": "Previous song",
+        "\u5df2\u52a0\u5165 \u00b7 \u7b49\u5f85\u4e3b\u6301\u4eba\u56de\u5230\u756b\u9762": "Joined | Waiting for host to return",
+        "\u7b49\u5f85\u4e3b\u6301\u4eba": "Waiting for host",
+        "\u5df2\u52a0\u5165\u623f\u9593\uff0c\u4e3b\u6301\u4eba\u56de\u5230\u756b\u9762\u5f8c\u81ea\u52d5\u540c\u6b65\u3002": "Joined the room. Sync starts automatically when the host returns.",
         "\u653e\u5927\u5f8c\u4fdd\u7559 BPM \u8207\u52a0\u6e1b\u9375\u3001\u7cbe\u7c21\u62cd\u9ede\u3001\u97f3\u7b26\u7d30\u5206\u3001\u64ad\u653e\u3001\u5927\u578b\u4e0a\u4e00\u9996\uff0f\u4e0b\u4e00\u9996\u6309\u9215\u3001\u6e2c\u901f\u3001\u76ee\u524d\u6b4c\u540d\u8207\u623f\u9593\u50b3\u8a71\u3002\u62cd\u865f\u3001\u9810\u5099\u62cd\u8207\u97f3\u91cf\u8acb\u9084\u539f\u5f8c\u8abf\u6574\uff1b\u518d\u6309\u65b9\u6846\u5716\u793a\u6216 F \u53ef\u9084\u539f\uff0c\u4e0d\u5f71\u97ff\u64ad\u653e\u3002": "Stage view keeps BPM and +/− buttons, compact beat markers, subdivisions, playback, large previous/next song buttons, Tap tempo, current song title, and room Live talk. Restore normal view to adjust time signature, count-in, or volume; press the frame icon or F to exit without stopping playback."
     });
     ;
@@ -103,6 +106,7 @@
         [/^\u5207\u63db\u81f3\u5099\u63f4\u4e2d\u7e7c\uff08(.+)\uff09\u91cd\u9023\u4e2d\u2026$/, (_, label) => `Switching to backup relay (${label}) to reconnect...`],
         [/^\u9023\u7dda\u4e2d\u65b7\uff0c\u6b63\u5728\u91cd\u9023 (.+?)(\uff08\d+\/\d+\uff09)?\u2026$/, (_, label, part = '') => `Connection lost. Reconnecting to ${label}${part ? ' ' + part.replace('\uff08', '(').replace('\uff09', ')') : ''}...`],
         [/^\u5df2\u9023\u7dda \u00b7 \u4e2d\u7e7c\u540c\u6b65\uff08(.+)\uff09$/, (_, label) => `Connected | Relay sync (${label})`],
+        [/^\u5df2\u52a0\u5165 \u00b7 \u7b49\u5f85\u4e3b\u6301\u4eba\u56de\u5230\u756b\u9762\uff08(.+)\uff09$/, (_, label) => `Joined | Waiting for host to return (${label})`],
         [/^\u5df2\u9023\u7dda\uff0c\u6821\u6642\u4e2d\uff08(.+)\uff09$/, (_, label) => `Connected. Syncing clocks (${label})`]
     ];
     function t(value, language = lang) {

@@ -25,6 +25,10 @@ export class RoomRelay extends DurableObject {
     webSocketError(ws, error) {
         return this.core.webSocketError(ws, error);
     }
+
+    alarm() {
+        return this.core.alarm();
+    }
 }
 
 export default {

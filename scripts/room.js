@@ -810,6 +810,10 @@ class RelayPeer extends SignalBus {
         }
         if (c.remoteUid !== m.uid || m.toUid !== this.uid)
             return;
+        if (m.kind === 'data' && m.parked === true && m.seq === 0) {
+            c.emit('data', m.data);
+            return;
+        }
         if (m.kind === 'data' && Number.isSafeInteger(m.seq) && m.seq > c.received) {
             c.received = m.seq;
             c.emit('data', m.data);
@@ -828,7 +832,7 @@ const ROOM_RESUME_FALLBACK_KEY = 'tempolive.room.resume.fallback.v1';
 const ROOM_TAB_CHANNEL = 'tempolive-room-tab';
 class Room {
     constructor() {
-        this.role = 'solo'; this.code = ''; this.name = ''; this.relayId = ''; this.relayLabel = ''; this.peer = null; this.connection = null; this.clients = new Map(); this.offset = 0; this.samples = []; this.pendingPings = new Map(); this.synced = false; this.session = ''; this.generation = 0; this.connecting = false; this.recovering = false; this.signalOnline = true; this.roster = []; this.backup = null; this.lastSeen = 0; this.lastSeenWall = Date.now(); this.lastPing = 0; this.lastSyncBurst = 0; this.lastSnapshotVersion = 0; this.snapshotVersion = 0; this.acceptedSession = false; this.connectedAt = 0; this.rtt = null; this.spread = null; this.progress = ''; this.startToken = 0; this.startPending = false; this.clockTarget = 0; this.lastClockAdjust = wallNow(); this.lastRetimeOffset = 0; this.rttTail = 0; this.recoveryStreak = 0; this.lastRosterSig = ''; this.lastRosterSentAt = 0; this.lastStatusSig = ''; this.lastStatusSentAt = 0; this.lastHeartbeatSnapshot = 0; this.tabId = id(); this.tabChannel = null; this.syncTimers = []; this.repeatTimers = [];
+        this.role = 'solo'; this.code = ''; this.name = ''; this.relayId = ''; this.relayLabel = ''; this.peer = null; this.connection = null; this.clients = new Map(); this.offset = 0; this.samples = []; this.pendingPings = new Map(); this.synced = false; this.hostAway = false; this.rejoiningAwakeHost = false; this.lastAwakeRejoinAt = 0; this.session = ''; this.generation = 0; this.connecting = false; this.recovering = false; this.signalOnline = true; this.roster = []; this.backup = null; this.lastSeen = 0; this.lastSeenWall = Date.now(); this.lastPing = 0; this.lastSyncBurst = 0; this.lastSnapshotVersion = 0; this.snapshotVersion = 0; this.acceptedSession = false; this.connectedAt = 0; this.rtt = null; this.spread = null; this.progress = ''; this.startToken = 0; this.startPending = false; this.clockTarget = 0; this.lastClockAdjust = wallNow(); this.lastRetimeOffset = 0; this.rttTail = 0; this.recoveryStreak = 0; this.lastRosterSig = ''; this.lastRosterSentAt = 0; this.lastStatusSig = ''; this.lastStatusSentAt = 0; this.lastHeartbeatSnapshot = 0; this.tabId = id(); this.tabChannel = null; this.syncTimers = []; this.repeatTimers = [];
         try {
             if (typeof BroadcastChannel === 'function') {
                 this.tabChannel = new BroadcastChannel(ROOM_TAB_CHANNEL);
@@ -974,6 +978,7 @@ class Room {
         else {
             this.recovering = false;
             this.broadcastSnapshot();
+            this.updateRoster(true);
         }
     }
     handlePageResume() {
@@ -1012,13 +1017,31 @@ class Room {
             previous.close(false);
         const conn = this.peer.connect(CONFIG.roomPrefix + this.code);
         this.connection = conn;
+        let helloTimer = 0;
+        const stopHelloRetry = () => { if (helloTimer) { clearInterval(helloTimer); helloTimer = 0; } };
+        const sendHello = () => {
+            if (current() && conn.open)
+                this.send(conn, { app: 'tw-beat', v: 2, type: 'hello', name: this.name, bcast: this.peer?.roomBroadcastSubscribed ? 1 : 0, audio: this.localAudioStatus(), timing: this.timingStatus() });
+        };
         const current = () => generation === this.generation && this.connection === conn;
-        conn.on('open', () => { if (current())
-            this.send(conn, { app: 'tw-beat', v: 2, type: 'hello', name: this.name, bcast: this.peer?.roomBroadcastSubscribed ? 1 : 0, audio: this.localAudioStatus(), timing: this.timingStatus() }); });
+        conn.on('open', () => {
+            if (!current())
+                return;
+            sendHello();
+            stopHelloRetry();
+            helloTimer = setInterval(() => {
+                if (!current() || !conn.open) {
+                    stopHelloRetry();
+                    return;
+                }
+                sendHello();
+            }, 1000);
+        });
         conn.on('data', data => {
             if (!current() || data?.app !== 'tw-beat' || data.v !== 2)
                 return;
             if (data.type === 'denied') {
+                stopHelloRetry();
                 if (onFailure && !this.acceptedSession)
                     onFailure(networkError(cleanText(data.message, 160)));
                 else {
@@ -1028,6 +1051,8 @@ class Room {
                 return;
             }
             if (data.type === 'welcome') {
+                stopHelloRetry();
+                const isHostAway = data.hostAway === true;
                 const first = !this.acceptedSession;
                 if (!first && data.session !== this.session) {
                     this.hold('different-session');
@@ -1046,6 +1071,8 @@ class Room {
                     this.synced = false;
                     this.samples = [];
                 }
+                this.hostAway = isHostAway;
+                this.rejoiningAwakeHost = false;
                 this.lastSeen = wallNow();
                 this.lastSeenWall = Date.now();
                 this.recoveryStreak = 0;
@@ -1055,9 +1082,11 @@ class Room {
                 this.receiveSnapshot(data);
                 this.roster = Array.isArray(data.roster) ? data.roster.slice(0, CONFIG.maxPeople) : [];
                 onJoin?.();
-                this.burstSync();
-                if (this.roster.length > SYNC_CONFIG.largeRoomThreshold)
-                    this.lastSyncBurst = wallNow() - Math.floor(Math.random() * 15000);
+                if (!isHostAway) {
+                    this.burstSync();
+                    if (this.roster.length > SYNC_CONFIG.largeRoomThreshold)
+                        this.lastSyncBurst = wallNow() - Math.floor(Math.random() * 15000);
+                }
                 this.remember();
                 engine.schedule();
                 renderRoom();
@@ -1066,12 +1095,12 @@ class Room {
             }
             this.receiveGuest(data);
         });
-        conn.on('close', () => { if (!current())
+        conn.on('close', () => { stopHelloRetry(); if (!current())
             return; if (!this.acceptedSession)
             onFailure?.(networkError(TEXT.lost));
         else
             this.hold('peer-closed'); });
-        conn.on('error', e => { if (!current())
+        conn.on('error', e => { stopHelloRetry(); if (!current())
             return; if (!this.acceptedSession)
             onFailure?.(e);
         else
@@ -1086,7 +1115,8 @@ class Room {
     } }
     packet(type, extra = {}) { return { app: 'tw-beat', v: 2, type, session: this.session, ...extra }; }
     broadcast(data) {
-        let hasBcast = false;
+        const isCfStateSync = this.peer?.relay?.type === 'cf' && ['snapshot', 'roster', 'bye'].includes(data?.type);
+        let hasBcast = isCfStateSync;
         for (const c of this.clients.values()) {
             if (!c.hello)
                 continue;
@@ -1124,6 +1154,9 @@ class Room {
         this.lastStatusSig = '';
         this.lastStatusSentAt = 0;
         this.lastHeartbeatSnapshot = 0;
+        this.hostAway = false;
+        this.rejoiningAwakeHost = false;
+        this.lastAwakeRejoinAt = 0;
         if (resume) {
             this.role = role;
             this.session = resume.session;
@@ -1197,6 +1230,7 @@ class Room {
                         this.roster = [];
                         success();
                         this.updateRoster(true);
+                        this.broadcastSnapshot();
                         this.remember();
                         renderRoom();
                         renderControls();
@@ -1322,6 +1356,11 @@ class Room {
         this.recoveryStreak = 0;
         this.recovering = false;
         this.signalOnline = true;
+        if (data.type === 'bye') {
+            this.leave(true, '主持人已結束房間，節拍已停止。');
+            return;
+        }
+        const wasHostAway = this.hostAway;
         if (data.type === 'snapshot')
             this.receiveSnapshot(data);
         else if (data.type === 'pong')
@@ -1336,8 +1375,18 @@ class Room {
             this.roster = Array.isArray(data.people) ? data.people.slice(0, CONFIG.maxPeople) : [];
             renderRoom();
         }
-        else if (data.type === 'bye')
-            this.leave(true, '主持人已結束房間，節拍已停止。');
+        if (wasHostAway && ['snapshot', 'roster', 'sync-refresh', 'pong'].includes(data.type)) {
+            this.hostAway = false;
+            const nowMs = wallNow();
+            if (!this.rejoiningAwakeHost && nowMs - (this.lastAwakeRejoinAt || 0) > 3000) {
+                this.rejoiningAwakeHost = true;
+                this.lastAwakeRejoinAt = nowMs;
+                this.connectGuest(this.generation);
+                return;
+            }
+            renderRoom();
+            renderControls();
+        }
     }
     receiveSnapshot(data) {
         if (!Number.isSafeInteger(data.sequence) || data.sequence <= this.lastSnapshotVersion || !Array.isArray(data.events) || !data.events.length || data.events.length > 20)
@@ -1504,6 +1553,10 @@ class Room {
             return;
         }
         if (this.role === 'guest') {
+            if (this.hostAway) {
+                renderRecoveryControl();
+                return;
+            }
             if (now - this.lastSeen > 12000 || wall - (this.lastSeenWall || wall) > 15000) {
                 this.hold('host-heartbeat');
                 this.kickRecovery();
@@ -1530,7 +1583,8 @@ class Room {
             }
         }
         else if (this.role === 'host') {
-            if (now - (this.lastHeartbeatSnapshot || 0) >= SYNC_CONFIG.hostSnapshotMs) {
+            const snapInterval = this.clients.size === 0 && this.peer?.relay?.type === 'cf' ? 60000 : SYNC_CONFIG.hostSnapshotMs;
+            if (now - (this.lastHeartbeatSnapshot || 0) >= snapInterval) {
                 this.lastHeartbeatSnapshot = now;
                 this.broadcastSnapshot();
             }
@@ -1596,6 +1650,9 @@ class Room {
         this.lastRetimeOffset = 0;
         this.lastGoodClockAt = 0;
         this.synced = false;
+        this.hostAway = false;
+        this.rejoiningAwakeHost = false;
+        this.lastAwakeRejoinAt = 0;
         this.samples = [];
         this.pendingPings.clear();
         this.rtt = null;
@@ -1605,6 +1662,9 @@ class Room {
         this.lastStatusSig = '';
         this.lastStatusSentAt = 0;
         this.lastHeartbeatSnapshot = 0;
+        this.hostAway = false;
+        this.rejoiningAwakeHost = false;
+        this.lastAwakeRejoinAt = 0;
         this.lastSnapshotVersion = 0;
         this.acceptedSession = false;
         this.signalOnline = true;
